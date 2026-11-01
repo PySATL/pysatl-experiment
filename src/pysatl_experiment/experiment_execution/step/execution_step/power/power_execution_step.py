@@ -72,6 +72,8 @@ class PowerExecutionStep(
     @override
     def _to_model(self, result: PowerExecutionResult) -> PowerModel:
         spec = result.spec
+        if spec.significance_level is None:
+            raise ValueError("significance_level is required for power tasks")
         return PowerModel(
             experiment_name=spec.sample_set.experiment_name,
             alternative_code=spec.sample_set.generator_code,
