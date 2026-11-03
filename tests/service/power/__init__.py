@@ -1,0 +1,1 @@
+"""Power experiment regression tests."""

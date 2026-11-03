@@ -1,0 +1,87 @@
+{
+  "experiment_type": "power",
+  "experiment_name": "normal_power",
+  "storage_connection": "sqlite:///../../data/normal_critical_values.sqlite",
+  "run_mode": "reuse",
+  "generate": {
+    "seed": 73,
+    "samples_count": 200,
+    "sample_sizes": [
+      32,
+      128,
+      512
+    ],
+    "write_batch_size": 100,
+    "parallel_workers": 1
+  },
+  "scenarios": [
+    {
+      "name": "normal_control",
+      "hypothesis": {
+        "distribution_type": "normal",
+        "distribution_params": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      "distribution": {
+        "distribution_type": "normal",
+        "distribution_params": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      "criteria": [
+        {
+          "criterion_code": "SW",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "AD",
+          "parameters": {}
+        }
+      ]
+    },
+    {
+      "name": "uniform_alternative",
+      "hypothesis": {
+        "distribution_type": "normal",
+        "distribution_params": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      "distribution": {
+        "distribution_type": "uniform"
+      },
+      "criteria": [
+        {
+          "criterion_code": "SW",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "AD",
+          "parameters": {}
+        }
+      ]
+    }
+  ],
+  "execute": {
+    "significance_levels": [
+      0.05
+    ],
+    "read_batch_size": 100,
+    "write_batch_size": 100,
+    "parallel_workers": 1,
+    "calibration_min_samples": 200,
+    "catalog_max_statistics": 100000
+  },
+  "reports": [
+    {
+      "template": "power_template",
+      "results_path": "../../reports/power",
+      "report_mode": "with-chart",
+      "output_format": "pdf"
+    }
+  ]
+}

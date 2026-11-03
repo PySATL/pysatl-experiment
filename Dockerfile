@@ -9,16 +9,16 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONFAULTHANDLER=1
 ENV PATH=/home/appuser/.local/bin:$PATH
 ENV PYSATL_APP_ENV=docker
+ENV PYSATL_EXPERIMENT_REGISTRY=/app/user_data/registry.sqlite
 
 # Prepare environment
 RUN mkdir /app \
   && apt-get update \
-  && apt-get -y install --no-install-recommends sudo curl sqlite3 libgomp1 libpq5 libcairo2 \
+  && apt-get -y install --no-install-recommends libgomp1 libpq5 libcairo2 \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/* \
-  && useradd -u 1000 -G sudo -U -m -s /bin/bash appuser \
-  && chown appuser:appuser /app \
-  && echo "appuser ALL=(ALL) NOPASSWD: /bin/chown" >> /etc/sudoers
+  && useradd -u 1000 -U -m -s /bin/bash appuser \
+  && chown appuser:appuser /app
 
 WORKDIR /app
 
@@ -54,28 +54,45 @@ COPY pyproject.toml poetry.lock README.md /app/
 
 # --only main: dev tools (pytest, ruff, mypy, mkdocs) are not needed inside
 # the experiment image. poetry.lock is the single source of truth — the exact
-# pinned versions (e.g. pysatl-criterion 1.1.0.dev47) are respected.
+# pinned versions (including pysatl-criterion) are respected.
 # Two steps for cache efficiency: dependencies first (rebuilt only when the
 # lock changes), then the project itself (rebuilt on every source edit, but
 # fast since dependencies are already satisfied).
-RUN poetry install --no-root --only main
+RUN poetry install --no-root --only main --extras postgres
 
 # Project source is small and changes often — copy it last for cache efficiency.
-COPY src /app/src
+COPY src/pysatl_experiment /app/src/pysatl_experiment
+COPY resources /app/resources
 
-RUN poetry install --only main
+# Install the distribution, including bundled templates, without editable paths.
+RUN poetry build --format wheel \
+  && python -m pip install --no-deps --no-cache-dir dist/*.whl
+
+# Prune only reviewed test suites before COPY creates the runtime layer.
+# Keep numba tests (runtime helpers) and scipy.special.tests (precompute imports).
+# Names such as numpy.testing and native *_tests modules are deliberately kept.
+RUN find \
+    /usr/local/lib/python3.12/site-packages/numpy \
+    /usr/local/lib/python3.12/site-packages/scipy \
+    /usr/local/lib/python3.12/site-packages/pandas \
+    /usr/local/lib/python3.12/site-packages/matplotlib \
+    /usr/local/lib/python3.12/site-packages/networkx \
+    -path '*/scipy/special/tests' -prune -o \
+    -type d -name tests -prune -exec rm -rf '{}' +
 
 # Runtime image: project source + already-resolved environment
 FROM base AS runtime-image
 
 COPY --from=python-deps /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=python-deps /usr/local/bin /usr/local/bin
-COPY --from=python-deps /app/src /app/src
-COPY --from=python-deps /app/pyproject.toml /app/README.md /app/
+
+# Library caches must also work when --user overrides appuser's UID.
+ENV NUMBA_CACHE_DIR=/tmp/pysatl-numba-cache
+ENV MPLCONFIGDIR=/tmp/pysatl-matplotlib
 
 USER appuser
 
-RUN mkdir -p /app/user_data
+RUN mkdir -p /app/user_data /app/locks
 
 ENTRYPOINT ["experiment"]
 CMD ["--help"]

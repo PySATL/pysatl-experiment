@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="2200" viewBox="0 0 2200 2200"><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#56718b" stroke-width="1.4"/></marker><marker id="inherit" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#56718b" stroke-width="1.4"/></marker></defs><rect width="2200" height="2200" fill="#f5f8fc"/><style>text{font-family:Arial,Helvetica,sans-serif;fill:#20344b}.title{font-size:34px;font-weight:700}.sub{font-size:20px;fill:#526780}.name{font-size:21px;font-weight:700}.body{font-size:19px}.tag{font-size:17px;fill:#526780}.label{font-size:18px;fill:#365b7c;paint-order:stroke;stroke:#f5f8fc;stroke-width:7px;stroke-linejoin:round}</style>
+<text x="50" y="58" class="title">Эксперимент Time Complexity — классы и поток выполнения</text>
+<text x="50" y="94" class="sub">Согласованная архитектура • контракты и один вид эксперимента • не схема текущей реализации</text>
+<text x="50" y="146" class="sub">1. КОНФИГУРАЦИЯ</text>
+<rect x="50" y="175" width="360" height="125" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M60 175 H400 Q410 175 410 185 V233 H50 V185 Q50 175 60 175" fill="#e8edff"/>
+<text x="66" y="197" class="tag">«abstract»</text>
+<text x="66" y="222" class="name">AbstractConfigReader</text>
+<text x="66" y="259" style="font-size:19px">+ read(content: str) → RawConfig</text>
+<text x="66" y="285" style="font-size:19px">JSON, YAML и новые форматы</text>
+<rect x="480" y="175" width="300" height="125" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M490 175 H770 Q780 175 780 185 V233 H480 V185 Q480 175 490 175" fill="#e4f5ee"/>
+<text x="496" y="197" class="tag">«class»</text>
+<text x="496" y="222" class="name">RawConfig</text>
+<text x="496" y="259" style="font-size:19px">Исходные данные</text>
+<text x="496" y="285" style="font-size:19px">Без бизнес-логики</text>
+<rect x="860" y="175" width="480" height="155" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M870 175 H1330 Q1340 175 1340 185 V233 H860 V185 Q860 175 870 175" fill="#e4f5ee"/>
+<text x="876" y="197" class="tag">«class»</text>
+<text x="876" y="222" class="name">TimeComplexityExperimentFactory</text>
+<text x="876" y="259" style="font-size:16.90566037735849px">+ create_config_parser() → AbstractConfigParser[C]</text>
+<text x="876" y="285" style="font-size:17.250673854447438px">+ create_planner() → AbstractExperimentPlanner[C]</text>
+<text x="876" y="311" style="font-size:14.08805031446541px">+ create_steps(config: C) → Sequence[AbstractExperimentStep]</text>
+<rect x="1450" y="175" width="680" height="125" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M1460 175 H2120 Q2130 175 2130 185 V233 H1450 V185 Q1450 175 1460 175" fill="#e4f5ee"/>
+<text x="1466" y="197" class="tag">«class»</text>
+<text x="1466" y="222" class="name">TimeComplexityExperimentConfig</text>
+<text x="1466" y="259" style="font-size:19px">Параметры генерации и замеров; шаблоны отчётов</text>
+<text x="1466" y="285" style="font-size:19px">Провалидированная Pydantic-модель</text>
+<polyline points="410,235 480,235" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="414" y="218" class="label">читает</text>
+<rect x="50" y="365" width="360" height="110" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M60 365 H400 Q410 365 410 375 V423 H50 V375 Q50 365 60 365" fill="#e8edff"/>
+<text x="66" y="387" class="tag">«abstract»</text>
+<text x="66" y="412" class="name">AbstractConfigParser[ConfigT]</text>
+<text x="66" y="449" style="font-size:14.734950584007187px">+ parse(raw: RawConfig) → ConfigT</text>
+<rect x="480" y="365" width="340" height="125" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M490 365 H810 Q820 365 820 375 V423 H480 V375 Q480 365 490 365" fill="#e4f5ee"/>
+<text x="496" y="387" class="tag">«class»</text>
+<text x="496" y="412" class="name">TimeComplexityConfigParser</text>
+<text x="496" y="449" style="font-size:16.142557651991613px">+ parse(raw: RawConfig) → C</text>
+<text x="496" y="475" style="font-size:19px">AbstractConfigParser[C]</text>
+<polyline points="630,300 630,365" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="640" y="340" class="label">RawConfig</text>
+<polyline points="480,420 410,420" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#inherit)"/>
+<polyline points="860,280 835,280 835,340 750,340 750,365" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="846" y="328" class="label">создаёт парсер</text>
+<polyline points="650,490 650,495 1370,495 1370,235 1450,235" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="1130" y="485" class="label">возвращает конфиг</text>
+<rect x="860" y="365" width="480" height="145" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M870 365 H1330 Q1340 365 1340 375 V423 H860 V375 Q860 365 870 365" fill="#e8edff"/>
+<text x="876" y="387" class="tag">«abstract»</text>
+<text x="876" y="412" class="name">AbstractExperimentFactory[ConfigT]</text>
+<text x="876" y="449" style="font-size:15.09433962264151px">+ create_config_parser() → AbstractConfigParser[ConfigT]</text>
+<text x="876" y="475" style="font-size:15.368782161234991px">+ create_planner() → AbstractExperimentPlanner[ConfigT]</text>
+<text x="876" y="501" style="font-size:12.807318467695826px">+ create_steps(config: ConfigT) → Sequence[AbstractExperimentStep]</text>
+<rect x="1450" y="365" width="420" height="110" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M1460 365 H1860 Q1870 365 1870 375 V423 H1450 V375 Q1450 365 1460 365" fill="#e8edff"/>
+<text x="1466" y="387" class="tag">«abstract»</text>
+<text x="1466" y="412" class="name">AbstractExperimentConfig</text>
+<text x="1466" y="449" style="font-size:19px">Общие поля и валидация</text>
+<rect x="1910" y="365" width="220" height="110" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M1920 365 H2120 Q2130 365 2130 375 V423 H1910 V375 Q1910 365 1920 365" fill="#e4f5ee"/>
+<text x="1926" y="387" class="tag">«class»</text>
+<text x="1926" y="412" class="name">ConfigModel</text>
+<text x="1926" y="449" style="font-size:19px">Pydantic BaseModel</text>
+<polyline points="1100,330 1100,365" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#inherit)"/>
+<polyline points="1660,300 1660,365" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#inherit)"/>
+<polyline points="1870,420 1910,420" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#inherit)"/>
+<text x="50" y="535" class="sub">2. ПЛАНИРОВАНИЕ — чтение БД, без изменения данных</text>
+<rect x="50" y="575" width="510" height="130" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M60 575 H550 Q560 575 560 585 V633 H50 V585 Q50 575 60 575" fill="#e4f5ee"/>
+<text x="66" y="597" class="tag">«class»</text>
+<text x="66" y="622" class="name">TimeComplexityExperimentPlanner</text>
+<text x="66" y="659" style="font-size:19px">+ plan(config: C) → ExperimentPlan</text>
+<text x="66" y="685" style="font-size:19px">AbstractExperimentPlanner[C]</text>
+<rect x="50" y="770" width="510" height="110" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M60 770 H550 Q560 770 560 780 V828 H50 V780 Q50 770 60 770" fill="#e8edff"/>
+<text x="66" y="792" class="tag">«abstract»</text>
+<text x="66" y="817" class="name">AbstractExperimentPlanner[ConfigT]</text>
+<text x="66" y="854" style="font-size:19px">+ plan(config: ConfigT) → ExperimentPlan</text>
+<rect x="705" y="575" width="560" height="130" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M715 575 H1255 Q1265 575 1265 585 V633 H705 V585 Q705 575 715 575" fill="#e4f5ee"/>
+<text x="721" y="597" class="tag">«class»</text>
+<text x="721" y="622" class="name">ExperimentPlan</text>
+<text x="721" y="659" style="font-size:19px">Упорядоченная коллекция заданий StepTask</text>
+<text x="721" y="685" style="font-size:19px">Порядок элементов = порядок выполнения</text>
+<rect x="1450" y="575" width="680" height="185" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M1460 575 H2120 Q2130 575 2130 585 V633 H1450 V585 Q1450 575 1460 575" fill="#e8edff"/>
+<text x="1466" y="597" class="tag">«abstract»</text>
+<text x="1466" y="622" class="name">AbstractExperimentStorage[RecordT]</text>
+<text x="1466" y="659" style="font-size:19px">+ read_state() → ExperimentState</text>
+<text x="1466" y="685" style="font-size:19px">+ read_batch(query: ReadQuery) → Sequence[RecordT]</text>
+<text x="1466" y="711" style="font-size:19px">+ write_batch(items: Sequence[RecordT]) → None</text>
+<text x="1466" y="737" style="font-size:19px">+ delete(scope: CleanupScope) → None</text>
+<polyline points="860,280 810,280 810,520 305,520 305,575" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="420" y="505" class="label">фабрика создаёт планировщик</text>
+<polyline points="1450,280 1400,280 1400,548 560,548 560,615" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="1120" y="535" class="label">конфиг</text>
+<polyline points="560,640 705,640" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="579" y="624" class="label">составляет</text>
+<polyline points="305,705 305,770" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#inherit)"/>
+<polyline points="1265,680 1380,680 1380,740 620,740 620,680 560,680" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="750" y="760" class="label">состояние БД → планировщику</text>
+<polyline points="1450,660 1380,660 1380,680" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<rect x="705" y="785" width="560" height="120" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M715 785 H1255 Q1265 785 1265 795 V843 H705 V795 Q705 785 715 785" fill="#e4f5ee"/>
+<text x="721" y="807" class="tag">«class»</text>
+<text x="721" y="832" class="name">StepTask[TaskT]</text>
+<text x="721" y="869" style="font-size:19px">step_key: str — ключ реализации шага</text>
+<text x="721" y="895" style="font-size:19px">task: TaskT — параметры работы для этого шага</text>
+<polyline points="985,705 985,785" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="1000" y="750" class="label">содержит 0..* заданий</text>
+<text x="705" y="935" class="tag">План учитывает очистку и состояние БД после неё.</text>
+<text x="1450" y="795" class="tag">Условное объединение нескольких DAO.</text>
+<text x="1450" y="823" class="tag">Реализации SQLAlchemy скрыты за контрактами.</text>
+<path d="M1690 873 C1690 843 2070 843 2070 873 L2070 943 C2070 973 1690 973 1690 943 Z" fill="#c8e4ff" stroke="#2676bd" stroke-width="2.5"/>
+<ellipse cx="1880" cy="873" rx="190" ry="23" fill="#7fbaf0" stroke="#2676bd" stroke-width="2.5"/>
+<text x="1780" y="920" class="name">База данных</text>
+<text x="1745" y="949" class="tag">Выборки • результаты • метаданные</text>
+<polyline points="1590,760 1590,911 1690,911" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="1460" y="890" class="label">SQLAlchemy</text>
+<text x="50" y="955" class="sub">3. ИСПОЛНЕНИЕ — шаг получает подготовленное задание</text>
+<rect x="50" y="995" width="420" height="130" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M60 995 H460 Q470 995 470 1005 V1053 H50 V1005 Q50 995 60 995" fill="#e4f5ee"/>
+<text x="66" y="1017" class="tag">«class»</text>
+<text x="66" y="1042" class="name">ExperimentExecutor</text>
+<text x="66" y="1079" style="font-size:11.620245582509733px">+ execute(plan, steps: Sequence[AbstractExperimentStep]) → None</text>
+<text x="66" y="1105" style="font-size:19px">Сопоставляет задания и шаги по ключу</text>
+<rect x="625" y="995" width="500" height="130" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M635 995 H1115 Q1125 995 1125 1005 V1053 H625 V1005 Q625 995 635 995" fill="#e8edff"/>
+<text x="641" y="1017" class="tag">«abstract»</text>
+<text x="641" y="1042" class="name">AbstractExperimentStep[TaskT]</text>
+<text x="641" y="1079" style="font-size:19px">+ execute(task: TaskT) → None</text>
+<text x="641" y="1105" style="font-size:19px">step_key: str; TaskT — тип задания</text>
+<polyline points="705,680 660,680 660,920 260,920 260,995" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="375" y="905" class="label">передаёт план</text>
+<polyline points="470,1060 625,1060" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="494" y="1044" class="label">вызывает</text>
+<text x="1260" y="1016" class="body">Фабрика поставляет реализации шагов.</text>
+<text x="1260" y="1048" class="body">Планировщик определяет участие и порядок.</text>
+<text x="1260" y="1080" class="body">Исполнитель следует подготовленному плану.</text>
+<rect x="50" y="1220" width="420" height="115" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M60 1220 H460 Q470 1220 470 1230 V1278 H50 V1230 Q50 1220 60 1220" fill="#e4f5ee"/>
+<text x="66" y="1242" class="tag">«class»</text>
+<text x="66" y="1267" class="name">CleanupStep</text>
+<text x="66" y="1304" style="font-size:19px">+ execute(task: CleanupTask) → None</text>
+<rect x="570" y="1220" width="420" height="115" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M580 1220 H980 Q990 1220 990 1230 V1278 H570 V1230 Q570 1220 580 1220" fill="#e4f5ee"/>
+<text x="586" y="1242" class="tag">«class»</text>
+<text x="586" y="1267" class="name">GenerationStep</text>
+<text x="586" y="1304" style="font-size:19px">+ execute(task: GenerationTask) → None</text>
+<rect x="1090" y="1220" width="500" height="115" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M1100 1220 H1580 Q1590 1220 1590 1230 V1278 H1090 V1230 Q1090 1220 1100 1220" fill="#e4f5ee"/>
+<text x="1106" y="1242" class="tag">«class»</text>
+<text x="1106" y="1267" class="name">TimeComplexityExecutionStep</text>
+<text x="1106" y="1304" style="font-size:19px">+ execute(task: MeasurementTask) → None</text>
+<rect x="1690" y="1220" width="440" height="115" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M1700 1220 H2120 Q2130 1220 2130 1230 V1278 H1690 V1230 Q1690 1220 1700 1220" fill="#e4f5ee"/>
+<text x="1706" y="1242" class="tag">«class»</text>
+<text x="1706" y="1267" class="name">ReportStep</text>
+<text x="1706" y="1304" style="font-size:19px">+ execute(task: ReportTask) → None</text>
+<polyline points="260,1220 260,1170 875,1170 875,1125" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#inherit)"/>
+<polyline points="780,1220 780,1170 875,1170 875,1125" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#inherit)"/>
+<polyline points="1340,1220 1340,1170 875,1170 875,1125" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#inherit)"/>
+<polyline points="1910,1220 1910,1170 875,1170 875,1125" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#inherit)"/>
+<text x="50" y="1382" class="sub">Пример плана: Cleanup (опционально) → Generation → TimeComplexityExecution → Report</text>
+<text x="50" y="1450" class="sub">4. ОБРАБОТКА ПОРЦИЯМИ — переиспользуемый механизм внутри шагов</text>
+<rect x="50" y="1490" width="330" height="130" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M60 1490 H370 Q380 1490 380 1500 V1548 H50 V1500 Q50 1490 60 1490" fill="#e4f5ee"/>
+<text x="66" y="1512" class="tag">«class»</text>
+<text x="66" y="1537" class="name">BatchRunner[InT, OutT]</text>
+<text x="66" y="1574" style="font-size:19px">+ run() → None</text>
+<text x="66" y="1600" style="font-size:16.064690026954178px">Связывает reader, processor, writer</text>
+<rect x="480" y="1490" width="470" height="130" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M490 1490 H940 Q950 1490 950 1500 V1548 H480 V1500 Q480 1490 490 1490" fill="#e8edff"/>
+<text x="496" y="1512" class="tag">«abstract»</text>
+<text x="496" y="1537" class="name">AbstractItemReader[InT]</text>
+<text x="496" y="1574" style="font-size:19px">+ read_batch() → Sequence[InT]</text>
+<text x="496" y="1600" style="font-size:19px">Пустая порция — конец данных</text>
+<rect x="1040" y="1490" width="480" height="130" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M1050 1490 H1510 Q1520 1490 1520 1500 V1548 H1040 V1500 Q1040 1490 1050 1490" fill="#e8edff"/>
+<text x="1056" y="1512" class="tag">«abstract»</text>
+<text x="1056" y="1537" class="name">AbstractItemProcessor[InT, OutT]</text>
+<text x="1056" y="1574" style="font-size:19px">+ process(item: InT) → OutT</text>
+<text x="1056" y="1600" style="font-size:19px">Без processor: OutT = InT</text>
+<rect x="1620" y="1490" width="510" height="130" rx="10" fill="white" stroke="#b4c4d6" stroke-width="2"/><path d="M1630 1490 H2120 Q2130 1490 2130 1500 V1548 H1620 V1500 Q1620 1490 1630 1490" fill="#e8edff"/>
+<text x="1636" y="1512" class="tag">«abstract»</text>
+<text x="1636" y="1537" class="name">AbstractItemWriter[OutT]</text>
+<text x="1636" y="1574" style="font-size:19px">+ write_batch(items: Sequence[OutT]) → None</text>
+<text x="1636" y="1600" style="font-size:19px">Сохранение пачками в БД</text>
+<polyline points="380,1550 480,1550" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="390" y="1534" class="label">читает</text>
+<polyline points="950,1550 1040,1550" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="952" y="1534" class="label">обработка</text>
+<polyline points="1520,1550 1620,1550" fill="none" stroke="#56718b" stroke-width="2.3" marker-end="url(#arrow)"/>
+<text x="1540" y="1534" class="label">запись</text>
+<text x="50" y="1680" class="body">GenerationStep и TimeComplexityExecutionStep используют BatchRunner; CleanupStep не обязан использовать batch.</text>
+<text x="50" y="1718" class="body">RAM ограничена размером порций. Параллелизм независимых заданий задаётся конфигурацией и учитывает точность замеров.</text>
+<text x="50" y="1756" class="body">ReportStep выполняется последовательно, при необходимости читает данные порциями или агрегирует их.</text>
+<text x="50" y="1820" class="sub">ПАРАМЕТРЫ ТИПОВ И СВЯЗИ</text>
+<text x="50" y="1860" class="body">C = TimeComplexityExperimentConfig; ConfigT ограничен AbstractExperimentConfig.</text>
+<text x="50" y="1898" class="body">TimeComplexityExperimentFactory специализирует AbstractExperimentFactory[C].</text>
+<text x="50" y="1936" class="body">Каждый шаг специализирует AbstractExperimentStep своим типом задания: CleanupTask, GenerationTask, MeasurementTask, ReportTask.</text>
+<text x="50" y="1974" class="body">ExperimentPlan — данные, без выполнения; StepTask связывает ключ шага с заданием. Исполнитель ищет шаг по step_key.</text>
+<text x="50" y="2012" class="body">Sequence[AbstractExperimentStep] — сокращение: строгая типизация связи разнородных шагов с заданиями ещё не согласована.</text>
+<text x="50" y="2050" class="body">Пример замеров: BatchRunner[GeneratedSample, TimeComplexityResult]; processor: GeneratedSample → TimeComplexityResult.</text>
+<text x="50" y="2088" class="body">InT — вход; OutT — результат; RecordT — запись DAO. read_batch возвращает ограниченную порцию. None — нет результата.</text>
+<text x="50" y="2126" class="body">ExperimentConfigService: загрузка → разрешение путей → parse(raw); LoadedConfig хранит raw и source_path.</text>
+<text x="50" y="2150" class="tag">Легенда: стрелка с подписью — поток или использование; пустой треугольник — наследование. Имена методов — проектируемые контракты.</text>
+</svg>

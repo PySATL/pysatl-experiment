@@ -1,0 +1,162 @@
+# Matches the current TimeComplexitySchema; does not implement the proposed measurement protocol.
+# The current worker times one call per sample without warmup or repeated calls.
+# The matching JSON file contains identical data; parameter comments are provided in this YAML file.
+# The schema was validated in isolation; the full experiment was not run.
+# Normal schema imports are currently blocked by a constants.py versus constants/ conflict:
+# the constants package does not export RESULTS_DIR and USER_DATA_DIR.
+# Experiment type: measure statistic computation time.
+experiment_type: time_complexity
+# Experiment name used to identify persisted data.
+experiment_name: normal_10_criteria_timing_current
+# SQLAlchemy URL; the SQLite file path is relative to the working directory.
+storage_connection: sqlite:///normal_time_complexity_current.sqlite
+# reuse reuses existing results; overwrite selects overwrite mode.
+run_mode: reuse
+# Input sample generation settings.
+generate:
+  # Current standard generator implementation.
+  generator_type: standard
+  # Number of worker processes for this step; kept at 1 for timing measurements.
+  parallel_workers: 1
+  # Current format: a shared distribution list, containing only the normal distribution here.
+  distributions:
+  # Generator code from the installed pysatl-criterion library.
+  - distribution_type: normal
+    # Generator parameters using the actual argument names mean and var.
+    distribution_params:
+      # Mean of the normal distribution.
+      mean: 0
+      # Variance, not standard deviation; must be positive.
+      var: 1
+  # Input sample sizes; a geometric grid for investigating runtime growth.
+  sample_sizes:
+  - 32
+  - 64
+  - 128
+  - 256
+  - 512
+  - 1024
+  - 2048
+  # Number of independent samples for each sample size and distribution.
+  samples_count: 100
+# Computation step settings.
+execute:
+  # Null distribution family; criteria are resolved from the normal-distribution registry.
+  hypothesis: normal
+  # Shared criterion arguments; individual criterion parameters take precedence.
+  hypothesis_params:
+    # Mean of the normal distribution.
+    mean: 0
+    # Variance, not standard deviation; must be positive.
+    var: 1
+  # Normality criteria; codes were verified against the installed pysatl-criterion library.
+  criteria:
+  # Short code identifying the statistical criterion implementation.
+  # Shapiro-Wilk criterion.
+  - criterion_code: SW
+    # Criterion constructor arguments; mean and var specify N(0, 1) here.
+    parameters:
+      # Mean of the normal distribution.
+      mean: 0
+      # Variance, not standard deviation; must be positive.
+      var: 1
+  # Short code identifying the statistical criterion implementation.
+  # Shapiro-Francia criterion.
+  - criterion_code: SF
+    # Criterion constructor arguments; mean and var specify N(0, 1) here.
+    parameters:
+      # Mean of the normal distribution.
+      mean: 0
+      # Variance, not standard deviation; must be positive.
+      var: 1
+  # Short code identifying the statistical criterion implementation.
+  # Anderson-Darling criterion.
+  - criterion_code: AD
+    # Criterion constructor arguments; mean and var specify N(0, 1) here.
+    parameters:
+      # Mean of the normal distribution.
+      mean: 0
+      # Variance, not standard deviation; must be positive.
+      var: 1
+  # Short code identifying the statistical criterion implementation.
+  # Cramer-von Mises criterion.
+  - criterion_code: CVM
+    # Criterion constructor arguments; mean and var specify N(0, 1) here.
+    parameters:
+      # Mean of the normal distribution.
+      mean: 0
+      # Variance, not standard deviation; must be positive.
+      var: 1
+  # Short code identifying the statistical criterion implementation.
+  # Lilliefors criterion.
+  - criterion_code: LILLIE
+    # Criterion constructor arguments; mean and var specify N(0, 1) here.
+    parameters:
+      # Mean of the normal distribution.
+      mean: 0
+      # Variance, not standard deviation; must be positive.
+      var: 1
+  # Short code identifying the statistical criterion implementation.
+  # Jarque-Bera criterion.
+  - criterion_code: JB
+    # Criterion constructor arguments; mean and var specify N(0, 1) here.
+    parameters:
+      # Mean of the normal distribution.
+      mean: 0
+      # Variance, not standard deviation; must be positive.
+      var: 1
+  # Short code identifying the statistical criterion implementation.
+  # D'Agostino-Pearson criterion.
+  - criterion_code: DAP
+    # Criterion constructor arguments; mean and var specify N(0, 1) here.
+    parameters:
+      # Mean of the normal distribution.
+      mean: 0
+      # Variance, not standard deviation; must be positive.
+      var: 1
+  # Short code identifying the statistical criterion implementation.
+  # Doornik-Hansen criterion.
+  - criterion_code: DH
+    # Criterion constructor arguments; mean and var specify N(0, 1) here.
+    parameters:
+      # Mean of the normal distribution.
+      mean: 0
+      # Variance, not standard deviation; must be positive.
+      var: 1
+  # Short code identifying the statistical criterion implementation.
+  # Chen-Shapiro criterion.
+  - criterion_code: CS
+    # Criterion constructor arguments; mean and var specify N(0, 1) here.
+    parameters:
+      # Mean of the normal distribution.
+      mean: 0
+      # Variance, not standard deviation; must be positive.
+      var: 1
+  # Short code identifying the statistical criterion implementation.
+  # Epps-Pulley criterion.
+  - criterion_code: EP
+    # Criterion constructor arguments; mean and var specify N(0, 1) here.
+    parameters:
+      # Mean of the normal distribution.
+      mean: 0
+      # Variance, not standard deviation; must be positive.
+      var: 1
+  # Current standard computation step implementation.
+  executor_type: standard
+  # In the current planner, samples to read per criterion and size, not repeated calls on one sample.
+  monte_carlo_count: 100
+  # Number of worker processes for this step; kept at 1 for timing measurements.
+  parallel_workers: 1
+  # Result write buffer size, independent of the measurement repetition count.
+  write_batch_size: 20
+  # Required by the current shared schema; not used when timing execute_statistic.
+  significance_levels:
+  - 0.05
+# Report settings for the current implementation.
+report:
+  # Current standard report builder implementation.
+  report_builder_type: standard
+  # with-chart includes a chart; without-chart produces tables only.
+  report_mode: with-chart
+  # Report output directory relative to the working directory; run this example from the project root.
+  results_path: experiment_example/reports/time_complexity

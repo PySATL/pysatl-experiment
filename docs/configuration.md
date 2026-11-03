@@ -1,0 +1,336 @@
+# Configuration
+
+For configuration creation, validation, plan inspection, and historical snapshot
+export, see the [CLI guide](cli.md).
+
+> Only configurations for the current `pysatl_experiment` architecture are supported.
+> Run them with `poetry run experiment run CONFIG`. The previous implementation
+> and its tests are available in Git history; the old package and CLI are not shipped.
+> Legacy configuration compatibility and automatic conversion are not provided.
+> Default checks target the current package and `tests`.
+
+
+## New time complexity runner
+
+```bash
+poetry install
+poetry run experiment run experiment_example/configs/time_complexity/normal_time_complexity.yaml
+# Equivalent entry point:
+poetry run python -m pysatl_experiment run path/to/config.yaml
+```
+
+Each configured report fills an HTML template, optionally with an embedded chart.
+Set `output_format: pdf` to convert temporary rendered HTML into PDF; only the
+PDF is saved. The supplied example generates PDF. Reuse
+mode preserves completed samples and measurements; overwrite explicitly deletes
+the selected experiment's stored data before recomputation. Relative storage,
+template, and output paths are based on the configuration directory.
+
+`--environment-id ID` supplies an explicit timing environment identity; without
+it, the runtime records a stable description of host, OS, processor, and Python.
+Use a new identity when relevant execution conditions change. Other experiment
+kinds can register their own lifecycle handlers; the new CLI currently registers
+time complexity, power, and critical values. Docker uses the same `experiment` CLI by default.
+
+
+## Critical values with the library catalog
+
+```bash
+poetry run python -m pysatl_experiment run experiment_example/configs/critical_values/normal_critical_value.yaml
+```
+
+The example generates null samples and delegates statistic evaluation to criterion.
+`pysatl-criterion` receives these prepared statistics, saves the accepted source,
+calculates critical bounds for all requested levels, and archives the result.
+The JSON file with the same singular filename contains identical settings.
+
+The experiment stores only references to immutable library calculations. Reports
+read these saved results, including the actual source identifier and count.
+The shared catalog retains an equal-count or larger source; bounds are calculated
+from that accepted source. Overwrite and deletion preserve the library catalog
+and archived calculations. `execute.catalog_max_statistics` explicitly bounds
+the library's whole-array operation (default 100000).
+
+
+[![Freqtrade CI](https://github.com/PySATL/pysatl-experiment/workflows/PySATL%20CI/badge.svg)](https://github.com/PySATL/pysatl-experiment/actions)
+[![Coverage Status](https://coveralls.io/repos/github/PySATL/pysatl-experiment/badge.svg?branch=main)](https://coveralls.io/github/PySATL/pysatl-experiment?branch=main)
+[![Documentation](https://readthedocs.org/projects/pysatl-experiment/badge)](https://pysatl-experiment.readthedocs.io)
+
+This is a test framework for goodness-of-fit statistic tests.
+
+## Architecture
+
+The package separates configuration, experiment orchestration, sample processing,
+storage contracts, and SQLAlchemy implementations. See [project structure and
+module responsibilities](architecture.md).
+
+### Experiment architecture
+
+![PYSATL architecture](diagrams/experiment_architecture.png "PYSATL architecture")
+
+## Default components
+
+### Generators
+
+### Storages
+SQLAlchemy implementations live in `persistence/sqlalchemy`:
+
+- `AlchemyRandomValuesStorage` — experiment-owned samples.
+- `AlchemyExperimentStorage` — configuration signatures and run progress.
+- `AlchemyPowerStorage` — power estimates.
+- `AlchemyTimeComplexityStorage` — timing measurements.
+
+Storage contracts live in `persistence/contracts`; records and queries live in
+`persistence/models`. Critical value distributions use the implementation from
+`pysatl-criterion`.
+
+### Workers
+
+PowerCalculationWorker - calculates goodness-of-fit test power
+
+### Report builders
+
+### Weibull distribution
+
+| №  | Test                                           | Status |
+|----|------------------------------------------------|--------|
+| 1  | Anderson–Darling                               | Done   |
+| 2  | Chi square                                     | Done   |
+| 3  | Kolmogorov–Smirnov                             | Done   |
+| 4  | Lilliefors                                     | Done   |
+| 5  | Cramér–von Mises                               | Done   |
+| 6  | Min-Toshiyuki                                  | Done   |
+| 7  | Smith and Brian                                | Done   |
+| 8  | Ozturk and Korukoglu                           | Done   |
+| 9  | Tiku-Singh                                     | Done   |
+| 10 | Lockhart-O'Reilly-Stephens                     | Done   |
+| 11 | Mann-Scheuer-Fertig                            | Done   |
+| 12 | Evans, Johnson and Green                       | Done   |
+| 13 | Skewness                                       | Done   |
+| 14 | Kurtosis                                       | Done   |
+| 15 | Statistic based on stabilized probability plot | Done   |
+| 16 | Test statistic of Shapiro Wilk                 | Done   |
+
+### Exponential distribution
+
+| Test                 | Second Header |
+|----------------------|---------------|
+| Ozturk and Korukoglu | Content Cell  |
+| Jackson              | Content Cell  |
+| Lewis                | Content Cell  |
+
+### Normal distribution
+
+| Test               | Second Header |
+|--------------------|---------------|
+| Anderson–Darling   | Content Cell  |
+| Kolmogorov–Smirnov | Content Cell  |
+| Chi square         | Content Cell  |
+| skewness           | Content Cell  |
+| kurtosis           | Content Cell  |
+
+## Configuration
+
+### Configuration example
+
+### Installation
+
+```bash
+git clone https://github.com/PySATL/pysatl-experiment
+cd pysatl-experiment
+git submodule add https://github.com/PySATL/pysatl-criterion.git pysatl_criterion
+git submodule update --init --recursive
+```
+
+Install dependencies:
+
+```bash
+poetry install
+```
+
+### Development
+
+Install requirements
+
+```bash
+poetry install --with dev
+```
+
+### Pre-commit
+
+Install pre-commit hooks:
+
+```shell
+poetry run pre-commit install
+```
+
+Starting manually:
+
+```shell
+poetry run pre-commit run --all-files --color always --verbose --show-diff-on-failure
+```
+
+### Quick Start example
+
+```bash
+poetry run experiment init user_data/critical.yaml --type critical_value
+# Review and edit user_data/critical.yaml before running.
+poetry run experiment validate user_data/critical.yaml
+poetry run experiment plan user_data/critical.yaml
+poetry run experiment run user_data/critical.yaml
+```
+
+See the [CLI guide](cli.md) for all commands.
+
+
+## Empirical critical-value experiments
+
+The new `critical_value` handler uses the same loading, path resolution,
+execution service and CLI as time complexity. New examples are
+`configs/critical_values/normal_critical_value.yaml` and its JSON counterpart.
+The older plural `normal_critical_values.json` uses the unsupported legacy schema.
+
+Configuration contains `generate`, associated `scenarios`, `execute`, and
+multiple `reports`. `execute.significance_levels` is a nonempty unique list of
+exact decimals in (0, 1), with at most ten fractional decimal places, matching
+the library store precision. `generate.samples_count` is the sole simulation
+count; no separate monte_carlo_count is configured.
+
+The source distribution must belong to the tested null family, and any fixed
+null coordinates must match the resolved generator parameters. Unknown null
+coordinates remain unknown. Library calibration guards and declared critical
+areas determine whether a criterion can be published and whether lower,
+upper, or both bounds are calculated. The parser validates structure without
+library discovery; compatibility is checked during planning.
+
+`execute.read_batch_size`, `write_batch_size`, and `parallel_workers` control
+statistic processing. Samples are saved in atomic batches; scalar statistics
+are transient. Reuse fills missing samples, including when the simulation count
+grows. Changing significance levels retains samples and uses native library
+calculations for the requested levels.
+
+Generated samples are evaluated through criterion in bounded batches by
+`PreparedStatisticDistributionResolver`, which supplies the native `DistributionService`. No additional Monte Carlo
+simulation is started. The library owns source persistence, linear empirical
+quantiles with repeated-value weights, critical-bound caching, and immutable
+result archives. `execute.catalog_max_statistics` bounds both the prepared
+population and accepted source; increase it explicitly for larger populations.
+The library requires a complete bounded array, so this operation is not streaming.
+
+The catalog retains an equal-count or larger source. The native service rereads
+the source actually accepted by storage before calculating bounds. Consequently,
+the report may describe a larger or previously accepted source rather than the
+newly prepared statistics. It shows the actual count and immutable source ID.
+
+The experiment-owned `critical_value_reference` table contains only the experiment
+name, exact work identity, and library calculation ID. Work identity includes the
+statistic range, resolved criterion revision, null identity, and significance level.
+Reports retrieve archived calculations through `AbstractCriticalValueService`;
+they do not use current catalog rows or recalculate bounds. Reuse keeps existing
+references. New levels are calculated from the then-current accepted source and
+receive new references. A missing referenced archive is an error.
+
+Overwrite deletes experiment-owned references and samples.
+Full deletion also removes registration, configuration, and execution history.
+Both preserve the shared catalog and library archives. Library persistence and
+reference writes use separate transactions: a failure can leave an unreferenced
+library archive, and a retry can safely complete the reference write.
+The `critical_value_template` generates PDF from temporary HTML, with optional
+critical-bound curves. Only the final PDF is retained.
+
+
+## Power
+
+Новый тип `experiment_type: power` использует общую цепочку загрузки и разрешения
+путей. Примеры новой схемы: `experiment_example/configs/power/normal_power_current.yaml`
+и одноимённый JSON. Старый `normal_power.json` относится к прежней реализации.
+
+В сценарии `hypothesis` — объект с `distribution_type` и `distribution_params`,
+описывающий H₀ для калибровки; `distribution` имеет такую же структуру и описывает
+генератор проверяемых выборок. Эти распределения могут принадлежать разным семействам.
+Критерии разрешаются относительно семейства H₀. Фиксированные параметры критерия
+проверяются на совместимость с генератором нулевой гипотезы.
+
+`execute` содержит `significance_levels`, `read_batch_size`, `write_batch_size`,
+`parallel_workers`, `calibration_min_samples` (по умолчанию 1000) и
+`catalog_max_statistics` (по умолчанию 100000). Минимум не может превышать максимум.
+Источник калибровки переиспользуется из библиотечного каталога той же БД.
+Если его нет, вычислительный шаг запускает библиотечный Монте-Карло с
+`calibration_min_samples` симуляциями, сохраняет распределение и кеширует границы.
+Существующий источник вне заданных ограничений считается ошибкой и не заменяется.
+Для управления seed и генератором калибровки заранее выполните `critical_value`:
+автоматический резервный расчёт использует генератор библиотеки и не управляется
+`generate.seed`, который задаёт выборки проверяемого сценария. Полностью заданные границы сохраняются за экспериментом;
+обновление каталога не меняет их при `reuse`.
+
+Шаблон `power_template` формирует график и таблицы; пример задаёт `output_format: pdf`.
+Интервалы Уилсона отражают только погрешность доли отклонений при фиксированной
+калибровке. Для оценки уровня теста можно добавить контрольный сценарий с генерацией
+под H₀ и отдельным seed относительно калибровочного эксперимента.
+
+## Experiment identity and permanent deletion
+
+The new CLI registers a validated configuration before execution. An experiment
+name identifies one kind, configuration file, and database in the user registry;
+changing its kind, configuration location, or database under the same name is
+rejected, including in overwrite mode. Runtime factories also retain the name's
+kind in the experiment database. Overwrite preserves both identities.
+
+```bash
+poetry run experiment run path/to/config.yaml
+poetry run experiment delete experiment-name
+# Adopt an existing configuration without executing it:
+poetry run experiment register path/to/config.yaml
+```
+
+`delete` displays the registered configuration and database and requires an
+interactive confirmation, with **No** as the default. Through the deletion facade
+it removes all registered experiment-owned database records in one transaction,
+then the configuration file, then the registration. Other experiments, shared
+library calibrations, generated reports, and the database file are preserved.
+The name can be reused for a new experiment after permanent deletion completes.
+
+The default registry is `~/.pysatl-experiment/registry.sqlite`. Select another
+registry with `experiment --registry /path/registry.sqlite ...` or the
+`PYSATL_EXPERIMENT_REGISTRY` environment variable. Use the same registry for all
+commands managing the same experiments. It records absolute configuration paths
+and database URLs, so it should stay with the user's execution environment.
+
+An active CLI run reserves its name, preventing concurrent runs and permanent
+deletion. Reservations are released on success or failure; a crashed local
+process is detected by its PID and creation time. If deletion fails, its
+registration is retained, and new runs are blocked until `delete` is retried.
+A missing configuration or SQLite database does not prevent cleanup. Database
+and filesystem changes are not one atomic transaction. If the configuration
+path now contains another experiment, deletion refuses to remove it.
+
+Overwrite still uses the experiment's scoped deletion step. In particular,
+`TimeComplexityDeletionStep` delegates to `TimeComplexityDeletionFacade`; it does
+not remove the configuration or registry entry and requires no CLI confirmation.
+Extensions register their deletion DAO with `ExperimentDeletionFacade`; the
+SQLAlchemy deletion factory accepts additional experiment-owned tables.
+Programmatic `ConfiguredExperimentRunner` callers can supply a
+`registration_scope` returning the registry's `execution(registration)` context
+manager to share the CLI's global name ownership and active-run protection.
+
+In Docker, persist the registry with the configuration and database volume:
+
+```bash
+docker run --rm -it \
+  -e PYSATL_EXPERIMENT_REGISTRY=/app/user_data/registry.sqlite \
+  -v "$PWD/user_data:/app/user_data" IMAGE delete experiment-name
+```
+
+Use the same mount location when registering, running, and deleting. `-it` allows
+interactive confirmation. `register CONFIG` accepts only the current configuration
+schema; legacy registrations and configurations are unsupported.
+
+
+## Interactive creation
+
+Use `experiment init configs/experiment.yaml --interactive` to select the kind
+and configure its settings in an arrow-key terminal wizard. Scenarios and reports
+can be added, edited, or removed. The final review menu supports preview and
+returning to sections; validation runs before saving, with relative paths resolved
+against the destination file. See the [CLI guide](cli.md#create-and-edit-configurations)
+for controls, parameter input, cancellation, and script usage.

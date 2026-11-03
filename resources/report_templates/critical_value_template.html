@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>{{ report_name }}</title>
+<style>
+@page { size: A4 landscape; margin: 26pt 32pt; }
+body { font-family: Helvetica, Arial, sans-serif; color: #15263e; font-size: 9pt; }
+h1 { font-size: 24pt; color: #15263e; margin: 8pt 0; }
+h2 { font-size: 16pt; margin: 6pt 0; }
+.kicker { color: #087f8c; font-size: 8pt; font-weight: bold; }
+.muted { color: #64748b; font-size: 8pt; margin: 6pt 0; }
+table { width: 100%; }
+th { background-color: #15263e; color: white; padding: 6pt; text-align: left; }
+td { padding: 3pt 6pt; font-size: 8pt; border-bottom: 0.5pt solid #dbe3ec; }
+.stripe { background-color: #f3f6fa; }
+.page-break { page-break-before: always; }
+</style></head>
+<body>
+<p class="kicker">PYSATL / EMPIRICAL CRITICAL VALUES</p>
+<h1>{{ report_name }}</h1>
+<p class="muted">Generated {{ timestamp }}. Exact linear-interpolated quantiles retain the multiplicity of equal statistic values.</p>
+{% if plot_image %}<div style="text-align:center;"><img src="{{ plot_image }}" width="900" height="477"></div><div class="page-break"></div>{% endif %}
+<h2>Critical bounds under the null hypothesis</h2>
+<table cellspacing="0" repeat="1">
+<tr><th>Scenario</th><th>Criterion</th><th>Sample size</th><th>Simulations</th><th>Alpha</th><th>Critical area</th><th>Lower bound</th><th>Upper bound</th><th>Source version</th></tr>
+{% for item in estimates %}
+<tr{% if loop.index is even %} class="stripe"{% endif %}>
+<td>{{ item.series.scenario_name }}</td><td>{{ series_labels[item.series] }}</td>
+<td>{{ item.series.calibration.sample_size }}</td><td>{{ item.samples_count }}</td>
+<td>{{ item.significance_level }}</td><td>{{ item.series.calibration.alternative }}</td>
+<td>{% if item.lower is not none %}{{ '%.6g'|format(item.lower) }}{% else %}—{% endif %}</td>
+<td>{% if item.upper is not none %}{{ '%.6g'|format(item.upper) }}{% else %}—{% endif %}</td>
+<td>{{ item.source_id[:12] }}</td></tr>
+{% endfor %}</table>
+<p class="muted">Bounds and simulation counts come from immutable pysatl-criterion calculations. The library may reuse a larger or equal-count existing source instead of the submitted local statistics. The source version identifies the population actually used. Later catalog updates do not change this report's saved result.</p>
+<p class="muted">A left-tail test rejects below the lower bound; a right-tail test rejects above the upper bound. Two-tailed bounds use alpha/2 and 1-alpha/2. No confidence intervals are estimated.</p>
+<p class="muted">PDF generated from the selected HTML template. Source configuration records seed, null-generator parameters and processing limits.</p>
+</body></html>

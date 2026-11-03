@@ -1,6 +1,6 @@
 """Bounded parallel execution with a context created once per worker."""
 
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Generator, Iterable
 from concurrent.futures import FIRST_COMPLETED, Executor, Future, ProcessPoolExecutor, ThreadPoolExecutor, wait
 from itertools import islice
 from multiprocessing import get_context
@@ -115,7 +115,7 @@ class Scheduler(Generic[C]):
         """Submit one task; its context is supplied by the worker."""
         return self._running_executor().submit(_execute_task, task)
 
-    def iterate_results(self, tasks: Iterable[Callable[[C], R]]) -> Iterator[R]:
+    def iterate_results(self, tasks: Iterable[Callable[[C], R]]) -> Generator[R, None, None]:
         """Lazily execute tasks with bounded buffering and yield ready results.
 
         Close the iterator when abandoning it early to cancel its pending work.

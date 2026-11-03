@@ -1,0 +1,59 @@
+{
+  "experiment_type": "critical_value",
+  "experiment_name": "normal_critical_values",
+  "storage_connection": "sqlite:///../../data/normal_critical_values.sqlite",
+  "run_mode": "reuse",
+  "generate": {
+    "seed": 42,
+    "samples_count": 200,
+    "sample_sizes": [
+      32,
+      128,
+      512
+    ],
+    "write_batch_size": 100,
+    "parallel_workers": 1
+  },
+  "scenarios": [
+    {
+      "name": "standard_normal",
+      "hypothesis": "normal",
+      "distribution": {
+        "distribution_type": "normal",
+        "distribution_params": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      "criteria": [
+        {
+          "criterion_code": "SW",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "AD",
+          "parameters": {}
+        }
+      ]
+    }
+  ],
+  "execute": {
+    "significance_levels": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "read_batch_size": 100,
+    "write_batch_size": 100,
+    "parallel_workers": 1,
+    "catalog_max_statistics": 100000
+  },
+  "reports": [
+    {
+      "template": "critical_value_template",
+      "results_path": "../../reports/critical_values",
+      "report_mode": "with-chart",
+      "output_format": "pdf"
+    }
+  ]
+}

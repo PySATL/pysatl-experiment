@@ -1,4 +1,5 @@
 {
+  "schema_version": 1,
   "experiment_name": "normal_critical_values",
   "storage_connection": "sqlite:///pysatl.sqlite",
   "experiment_type": "critical_value",
@@ -6,8 +7,8 @@
   "generate": {
     "distributions": [
       {
-        "distribution_type": "normal",
-        "distribution_params": {
+        "distribution": "normal",
+        "parameters": {
           "mean": 0,
           "var": 1
         }
@@ -15,7 +16,6 @@
     ],
     "samples_count": 1000,
     "parallel_workers": 1,
-    "generator_type": "standard",
     "sample_sizes": [
       200,
       400,
@@ -23,11 +23,6 @@
       800,
       1000
     ]
-  },
-  "report": {
-    "report_builder_type": "standard",
-    "report_mode": "with-chart",
-    "results_path": "user_data/.results"
   },
   "execute": {
     "hypothesis": "normal",
@@ -42,12 +37,15 @@
         "parameters": {}
       }
     ],
-    "executor_type": "standard",
     "monte_carlo_count": 1000,
     "significance_levels": [
       0.01,
       0.05,
       0.1
     ]
+  },
+  "report": {
+    "report_mode": "with-chart",
+    "results_path": "user_data/.results"
   }
 }

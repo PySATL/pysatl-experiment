@@ -1,241 +1,107 @@
 {
-  "experiment_name": "normal_time_complexity",
-  "storage_connection": "sqlite:///pysatl.sqlite",
   "experiment_type": "time_complexity",
+  "experiment_name": "normal_10_criteria_timing",
+  "storage_connection": "sqlite:///../../data/normal_time_complexity.sqlite",
   "run_mode": "reuse",
   "generate": {
-    "distributions": [
-      {
-        "distribution_type": "normal",
-        "distribution_params": {
-          "mean": [
-            0,
-            1
-          ],
-          "var": [
-            1,
-            2
-          ]
-        }
-      },
-      {
-        "distribution_type": "normal",
-        "distribution_params": {
-          "mean": [
-            2,
-            3
-          ],
-          "var": [
-            2,
-            4
-          ]
-        }
-      }
-    ],
-    "samples_count": 1000,
-    "parallel_workers": 10,
-    "generator_type": "standard",
-    "sample_sizes": [
-      1000,
-      2000,
-      5000
-    ]
-  },
-  "report": {
-    "report_builder_type": "standard",
-    "report_mode": "with-chart",
-    "results_path": "user_data/.results"
-  },
-  "execute": {
-    "hypothesis": "normal",
-    "hypothesis_params": {},
-    "criteria": [
-      {
-        "criterion_code": "RJB",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "ZQ",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "DLDMZEPD",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "KURTOSIS",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "HOSKING1",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "BM1",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "AVGDEGREE",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "COIN",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "LILLIE",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "DAP",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "HOSKING3",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "EDGESNUMBER",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "BM2",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "GLB",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "CC2",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "MAXDEGREE",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "FILLI",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "BHS",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "HOSKING4",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "SKEW",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "BS",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "CLIQUENUMBER",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "SW",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "HOSKING2",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "ZQS",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "MI",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "CVM",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "SWRG",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "RJ",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "ZWA",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "CONNECTEDCOMPONENTS",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "CC1",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "GMG",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "KS",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "JB",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "SF",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "D",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "SH",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "AD",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "EP",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "INDEPENDENCENUMBER",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "DH",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "LG",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "CS",
-        "parameters": {}
-      },
-      {
-        "criterion_code": "ZWC",
-        "parameters": {}
-      }
-    ],
-    "executor_type": "standard",
-    "monte_carlo_count": 1000,
+    "seed": 42,
+    "write_batch_size": 1000,
     "parallel_workers": 1,
-    "significance_levels": [
-      0.05
+    "samples_count": 30,
+    "sample_sizes": [
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048
     ]
-  }
+  },
+  "scenarios": [
+    {
+      "name": "standard_normal",
+      "distribution": {
+        "distribution_type": "normal",
+        "distribution_params": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      "criteria": [
+        {
+          "criterion_code": "SW",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "SF",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "AD",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "CVM",
+          "parameters": {
+            "parameters": {
+              "mean": 0,
+              "var": 1
+            }
+          }
+        },
+        {
+          "criterion_code": "LILLIE",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "JB",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "DAP",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "DH",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "CS",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "EP",
+          "parameters": {}
+        }
+      ]
+    }
+  ],
+  "execute": {
+    "measurement": {
+      "operation": "execute_statistic",
+      "mode": "calibrated_loop",
+      "timer": "perf_counter_ns",
+      "warmup_calls": 5,
+      "repeats_per_sample": 1,
+      "target_block_duration_ms": 10,
+      "process_runs": 1,
+      "concurrent_measurements": 1,
+      "library_threads": 1,
+      "order_seed": 123,
+      "order_window_size": 100,
+      "calibration_max_calls": 1048576,
+      "calibration_max_attempts": 21
+    },
+    "read_batch_size": 10,
+    "write_batch_size": 100
+  },
+  "reports": [
+    {
+      "template": "tc_template",
+      "results_path": "../../reports/time_complexity",
+      "report_mode": "with-chart",
+      "output_format": "pdf"
+    }
+  ]
 }

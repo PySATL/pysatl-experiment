@@ -66,14 +66,18 @@ you can manually run pre-commit with `pre-commit run -a`.
 * Have docstrings on all public methods
 * Use double-quotes for docstrings
 * Multiline docstrings should be indented to the level of the first quote
-* Doc-strings should follow the reST format (`:param xxx: ...`, `:return: ...`, `:raises KeyError: ... `)
+* Docstrings should follow the NumPy style configured in Ruff and mkdocstrings, with sections such as `Parameters`, `Returns`, and `Raises` as needed.
+
+Checks target `src/pysatl_experiment` and `tests`. The previous implementation
+and its tests are available in Git history. Legacy configuration compatibility
+is not supported.
 
 ### 3. Test if all type-hints are correct
 
 #### Run mypy
 
 ``` bash
-mypy statistic-test
+poetry run mypy src/pysatl_experiment
 ```
 
 ### 4. Ensure formatting is correct
@@ -167,3 +171,22 @@ When updating dependencies:
 - **Adding a new dependency**: `poetry add <package> --group dev` then `poetry lock`
 - **Minor version bump**: `poetry update <package>` then `poetry lock`
 - **Major version change**: Review changes carefully, run full test suite, discuss in team if breaking changes are expected
+
+
+### PostgreSQL integration
+
+`tests/integration/test_postgresql_lifecycle.py` runs when
+`PYSATL_TEST_POSTGRES_URL` is set. Use a dedicated test database and a role allowed
+to create schemas. Each test creates a uniquely named schema and removes only
+that schema afterward. Install the driver with `poetry install --with dev --extras postgres`.
+
+```bash
+PYSATL_TEST_POSTGRES_URL='postgresql+psycopg2://experiment:experiment@127.0.0.1:5432/experiments' \
+  poetry run pytest tests/integration/test_postgresql_lifecycle.py -q
+```
+
+CI runs these tests against PostgreSQL 16, covering all experiment kinds, reuse,
+overwrite, history, owned-data deletion, and conflicting-batch rollback.
+Docker smoke additionally checks exclusion across two containers and lock
+recovery after killing the owner. Its temporary native lock volume is removed
+when the script exits.

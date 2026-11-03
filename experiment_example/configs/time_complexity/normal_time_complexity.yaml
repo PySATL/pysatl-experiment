@@ -1,0 +1,143 @@
+# Complete time complexity configuration for the new experiment run command.
+# The matching JSON file contains identical data; parameter comments are provided in this YAML file.
+# For the current schema, see normal_time_complexity_current.yaml/json.
+# Repeated calls require unchanged input data and correct reset of criterion state.
+# Experiment type: measure statistic computation time.
+experiment_type: time_complexity
+# Experiment name used to identify persisted data.
+experiment_name: normal_10_criteria_timing
+# SQLAlchemy URL; relative SQLite file paths are resolved from this configuration directory.
+storage_connection: sqlite:///../../data/normal_time_complexity.sqlite
+# reuse reuses existing results; overwrite selects overwrite mode.
+run_mode: reuse
+# Input sample generation settings.
+generate:
+  # Random seed for reproducible generation, separate from measurement ordering.
+  seed: 42
+  # Generation writes and workers, independent of timing execution settings.
+  write_batch_size: 1000
+  parallel_workers: 1
+  # Number of independent samples for each sample size and distribution.
+  samples_count: 30
+  # Input sample sizes; a geometric grid for investigating runtime growth.
+  sample_sizes:
+  - 32
+  - 64
+  - 128
+  - 256
+  - 512
+  - 1024
+  - 2048
+# Each scenario explicitly associates a source distribution with its criteria.
+scenarios:
+# Unique scenario name.
+- name: standard_normal
+  # Optional hypothesis selects the tested family; omitted here, it defaults to the source family.
+  # Source distribution for this scenario; all its criteria receive the same samples.
+  distribution:
+    # Generator code from the installed pysatl-criterion library.
+    distribution_type: normal
+    # Generator parameters using the actual argument names mean and var.
+    distribution_params:
+      # Mean of the normal distribution.
+      mean: 0
+      # Variance, not standard deviation; must be positive.
+      var: 1
+  # Normality criteria; codes were verified against the installed pysatl-criterion library.
+  criteria:
+  # Short code identifying the statistical criterion implementation.
+  # Shapiro-Wilk criterion.
+  - criterion_code: SW
+    # Unknown null parameters; no generator defaults are supplied to the criterion.
+    parameters: {}
+  # Short code identifying the statistical criterion implementation.
+  # Shapiro-Francia criterion.
+  - criterion_code: SF
+    # Unknown null parameters; no generator defaults are supplied to the criterion.
+    parameters: {}
+  # Short code identifying the statistical criterion implementation.
+  # Anderson-Darling criterion.
+  - criterion_code: AD
+    # Unknown null parameters; no generator defaults are supplied to the criterion.
+    parameters: {}
+  # Short code identifying the statistical criterion implementation.
+  # Cramer-von Mises criterion.
+  - criterion_code: CVM
+    # Cramer-von Mises uses the fully specified null hypothesis here.
+    parameters:
+      parameters:
+        mean: 0
+        var: 1
+  # Short code identifying the statistical criterion implementation.
+  # Lilliefors criterion.
+  - criterion_code: LILLIE
+    # Unknown null parameters; no generator defaults are supplied to the criterion.
+    parameters: {}
+  # Short code identifying the statistical criterion implementation.
+  # Jarque-Bera criterion.
+  - criterion_code: JB
+    # Unknown null parameters; no generator defaults are supplied to the criterion.
+    parameters: {}
+  # Short code identifying the statistical criterion implementation.
+  # D'Agostino-Pearson criterion.
+  - criterion_code: DAP
+    # Unknown null parameters; no generator defaults are supplied to the criterion.
+    parameters: {}
+  # Short code identifying the statistical criterion implementation.
+  # Doornik-Hansen criterion.
+  - criterion_code: DH
+    # Unknown null parameters; no generator defaults are supplied to the criterion.
+    parameters: {}
+  # Short code identifying the statistical criterion implementation.
+  # Chen-Shapiro criterion.
+  - criterion_code: CS
+    # Unknown null parameters; no generator defaults are supplied to the criterion.
+    parameters: {}
+  # Short code identifying the statistical criterion implementation.
+  # Epps-Pulley criterion.
+  - criterion_code: EP
+    # Unknown null parameters; no generator defaults are supplied to the criterion.
+    parameters: {}
+# Computation step settings.
+execute:
+  # Measurement protocol executed in isolated process sessions.
+  measurement:
+    # Measure execute_statistic(rvs), excluding generation, I/O, and criterion construction.
+    operation: execute_statistic
+    # Time a block of calls and divide by the call count; this does not measure individual-call latency.
+    mode: calibrated_loop
+    # Integer monotonic timer; nanoseconds are the storage unit, not guaranteed accuracy.
+    timer: perf_counter_ns
+    # Unrecorded warmup calls per criterion/sample pair in each session.
+    warmup_calls: 5
+    # Number of measured blocks per sample in each process session.
+    repeats_per_sample: 1
+    # Target block duration in milliseconds, used to calibrate the number of calls.
+    target_block_duration_ms: 10
+    # Number of independent process sessions, executed sequentially.
+    process_runs: 1
+    # Number of concurrent measurements; 1 prevents competing benchmark tasks.
+    concurrent_measurements: 1
+    # Number of computational library threads in each measurement process.
+    library_threads: 1
+    # Random seed for reproducible measurement ordering.
+    order_seed: 123
+    # Shuffle only within bounded windows to keep memory use limited.
+    order_window_size: 100
+    # Stop calibration explicitly if the duration target cannot be reached.
+    calibration_max_calls: 1048576
+    calibration_max_attempts: 21
+  # Maximum samples per read batch, not the number of observations in a sample.
+  read_batch_size: 10
+  # Result write buffer size, independent of the measurement repetition count.
+  write_batch_size: 100
+# Report definitions; one experiment may use multiple templates.
+reports:
+# Built-in template name; resolved from bundled resources without depending on the working directory.
+- template: tc_template
+  # Output directory relative to this configuration file, including inside a mounted Docker workspace.
+  results_path: ../../reports/time_complexity
+  # with-chart includes a chart; without-chart produces tables only.
+  report_mode: with-chart
+  # Render the filled HTML template, then convert the document to PDF.
+  output_format: pdf

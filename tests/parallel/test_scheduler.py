@@ -1,17 +1,24 @@
-"""Universal tasks, bounded scheduling and context ownership in real pools."""
+"""Test real process and thread pools through the public scheduler API."""
 
 import os
+from _thread import LockType
 from collections import defaultdict
+from collections.abc import Callable, Iterator
 from concurrent.futures import BrokenExecutor
 from dataclasses import dataclass, field
 from functools import partial
 from multiprocessing import get_context
+from multiprocessing.synchronize import Barrier as ProcessBarrier
 from threading import Barrier, Event, Lock, get_ident
+from typing import Literal, cast
 from uuid import uuid4
 
 import pytest
 
 from pysatl_experiment.parallel import Scheduler, no_context
+
+
+Backend = Literal["thread", "process"]
 
 
 def add(value: int, context: None, *, increment: int = 1) -> int:
@@ -38,60 +45,70 @@ class Multiply:
         return self.value * 2
 
 
+def worker_owner() -> tuple[int, int]:
+    return os.getpid(), get_ident()
+
+
+def context_token() -> str:
+    return uuid4().hex
+
+
 @dataclass
 class WorkerContext:
-    barrier: object
-    owner: tuple[int, int] = field(default_factory=lambda: (os.getpid(), get_ident()))
-    token: str = field(default_factory=lambda: uuid4().hex)
+    barrier: Barrier | ProcessBarrier | None
+    owner: tuple[int, int] = field(default_factory=worker_owner)
+    token: str = field(default_factory=context_token)
     calls: int = 0
-    # A context must stay in its worker: this lock cannot be pickled.
-    lock: object = field(default_factory=Lock)
+    # The context is intentionally unpicklable and must be created in its worker.
+    lock: LockType = field(default_factory=Lock)
 
 
-def make_context(barrier) -> WorkerContext:
+def make_context(barrier: Barrier | ProcessBarrier | None) -> WorkerContext:
     return WorkerContext(barrier)
 
 
-def visit(context: WorkerContext):
-    assert context.owner == (os.getpid(), get_ident())
+def visit(context: WorkerContext) -> tuple[tuple[int, int], str, int]:
+    assert context.owner == worker_owner()
+    assert context.barrier is not None
     context.calls += 1
     context.barrier.wait(timeout=10)
     return context.owner, context.token, context.calls
 
 
-def identify(context: WorkerContext):
+def identify(context: WorkerContext) -> tuple[str, int]:
+    assert context.owner == worker_owner()
     context.calls += 1
     return context.token, context.calls
 
 
 @pytest.mark.parametrize("backend", ["thread", "process"])
-def test_functions_callable_objects_and_none_results(backend):
+def test_functions_callable_objects_and_none_results(backend: Backend) -> None:
     with Scheduler(2, no_context, backend=backend) as scheduler:
         assert sorted(scheduler.run(Multiply(i) for i in range(20))) == list(range(0, 40, 2))
-        assert scheduler.submit(partial(add, 10, increment=5)).result() == 15
+        assert scheduler.submit(partial(add, 10, increment=5)).result(timeout=10) == 15
         assert scheduler.run([return_none]) == [None]
         assert scheduler.run(iter(())) == []
 
 
 @pytest.mark.parametrize("backend", ["thread", "process"])
-def test_context_is_created_in_each_worker_and_reused(backend):
+def test_context_is_worker_local_and_reused(backend: Backend) -> None:
     barrier = get_context("spawn").Barrier(2) if backend == "process" else Barrier(2)
     with Scheduler(2, partial(make_context, barrier), backend=backend) as scheduler:
         results = scheduler.run([visit] * 8)
-    workers = defaultdict(list)
+    workers: defaultdict[tuple[int, int], list[tuple[str, int]]] = defaultdict(list)
     for owner, token, count in results:
         workers[owner].append((token, count))
     assert len(workers) == 2
     for owner, calls in workers.items():
         assert len({token for token, _ in calls}) == 1
         assert sorted(count for _, count in calls) == [1, 2, 3, 4]
-        assert owner != (os.getpid(), get_ident())
+        assert owner != worker_owner()
         if backend == "process":
             assert owner[0] != os.getpid()
 
 
 @pytest.mark.parametrize("backend", ["thread", "process"])
-def test_lifecycle_and_repeated_runs(backend):
+def test_lifecycle_reuses_context_until_pool_restarts(backend: Backend) -> None:
     scheduler = Scheduler(1, partial(make_context, None), backend=backend)
     with pytest.raises(RuntimeError, match="not started"):
         scheduler.submit(identify)
@@ -112,8 +129,8 @@ def test_lifecycle_and_repeated_runs(backend):
 
 
 @pytest.mark.parametrize("backend", ["thread", "process"])
-def test_task_timeout_is_propagated_and_input_is_not_consumed_after_failure(backend):
-    def tasks():
+def test_task_failure_propagates_and_stops_consuming_input(backend: Backend) -> None:
+    def tasks() -> Iterator[Callable[[None], None]]:
         yield fail
         pytest.fail("The scheduler consumed input after a failed task")
 
@@ -123,62 +140,68 @@ def test_task_timeout_is_propagated_and_input_is_not_consumed_after_failure(back
 
 
 @pytest.mark.parametrize("backend", ["thread", "process"])
-def test_factory_failure_is_propagated(backend):
+def test_context_factory_failure_is_propagated(backend: Backend) -> None:
     with Scheduler(1, failed_factory, backend=backend) as scheduler:
         with pytest.raises(BrokenExecutor):
             scheduler.run([return_none])
 
 
-def test_input_is_lazy_and_pending_work_is_bounded():
-    produced = []
+@pytest.mark.parametrize("max_pending", [None, 1, 3])
+def test_input_is_lazy_and_submitted_work_is_bounded(max_pending: int | None) -> None:
+    produced: list[int] = []
+    bound = max_pending if max_pending is not None else 2
 
-    def tasks():
-        for i in range(100):
-            produced.append(i)
-            yield Multiply(i)
+    def tasks() -> Iterator[Multiply]:
+        for value in range(100):
+            produced.append(value)
+            yield Multiply(value)
 
-    with Scheduler(1, no_context, backend="thread", max_pending=2) as scheduler:
+    with Scheduler(1, no_context, backend="thread", max_pending=max_pending) as scheduler:
         results = scheduler.iterate_results(tasks())
-        assert produced == []
-        next(results)
-        assert produced == [0, 1]
-        next(results)
-        assert produced == [0, 1, 2]
-        results.close()
-        assert produced == [0, 1, 2]
+        try:
+            assert produced == []
+            next(results)
+            assert produced == list(range(bound))
+            next(results)
+            assert produced == list(range(bound + 1))
+        finally:
+            results.close()
+        assert produced == list(range(bound + 1))
 
 
-def test_fast_worker_keeps_receiving_tasks_while_another_is_busy():
+def test_ready_results_do_not_wait_for_slow_tasks() -> None:
     release = Event()
 
-    def slow(context):
-        assert release.wait(timeout=5), "Fast worker stopped refilling its queue"
+    def slow(context: None) -> str:
+        assert release.wait(timeout=10), "Ready tasks were blocked behind a slow task"
         return "slow"
 
-    def unblock(context):
+    def unblock(context: None) -> str:
         release.set()
         return "unblock"
 
+    tasks: list[Callable[[None], int | str]] = [slow, Multiply(1), Multiply(2), unblock]
     with Scheduler(2, no_context, backend="thread", max_pending=2) as scheduler:
         try:
-            results = scheduler.run([slow, Multiply(1), Multiply(2), unblock])
+            results = scheduler.run(tasks)
             assert set(results) == {"slow", 2, 4, "unblock"}
         finally:
             release.set()
 
 
-def test_closing_iterator_cancels_queued_tasks():
+def test_closing_iterator_cancels_queued_tasks() -> None:
     release = Event()
-    executed = []
+    executed: list[str] = []
 
-    def blocked(context):
-        assert release.wait(timeout=5)
+    def blocked(context: None) -> None:
+        assert release.wait(timeout=10)
 
-    def queued(context):
+    def queued(context: None) -> None:
         executed.append("queued")
 
+    tasks: list[Callable[[None], int | None]] = [Multiply(1), blocked, queued]
     with Scheduler(1, no_context, backend="thread", max_pending=3) as scheduler:
-        results = scheduler.iterate_results([Multiply(1), blocked, queued])
+        results = scheduler.iterate_results(tasks)
         try:
             assert next(results) == 2
             results.close()
@@ -187,8 +210,8 @@ def test_closing_iterator_cancels_queued_tasks():
     assert executed == []
 
 
-def test_input_failure_is_propagated():
-    def tasks():
+def test_input_failure_is_propagated() -> None:
+    def tasks() -> Iterator[Multiply]:
         yield Multiply(1)
         raise ValueError("input failed")
 
@@ -197,26 +220,30 @@ def test_input_failure_is_propagated():
             scheduler.run(tasks())
 
 
-def test_concurrent_thread_pools_have_independent_contexts():
+def test_concurrent_thread_pools_have_independent_contexts() -> None:
     with (
         Scheduler(1, partial(make_context, None), backend="thread") as first,
         Scheduler(1, partial(make_context, None), backend="thread") as second,
     ):
-        one = first.submit(identify).result()
-        two = second.submit(identify).result()
+        one = first.submit(identify).result(timeout=10)
+        two = second.submit(identify).result(timeout=10)
         assert one[0] != two[0]
-        assert first.submit(identify).result() == (one[0], 2)
-        assert second.submit(identify).result() == (two[0], 2)
+        assert first.submit(identify).result(timeout=10) == (one[0], 2)
+        assert second.submit(identify).result(timeout=10) == (two[0], 2)
 
 
-@pytest.mark.parametrize("field_name", ["max_workers", "max_pending"])
-@pytest.mark.parametrize("value", [0, -1, True, 1.5])
-def test_invalid_limits(field_name, value):
-    kwargs = {"max_workers": 1, "context_factory": no_context, field_name: value}
-    with pytest.raises(ValueError, match=field_name):
-        Scheduler(**kwargs)
+@pytest.mark.parametrize("value", [0, -1, True, False, 1.5, "2", None])
+def test_invalid_worker_counts_are_rejected(value: int | float | str | None) -> None:
+    with pytest.raises(ValueError, match="max_workers"):
+        Scheduler(cast(int, value), no_context)
 
 
-def test_invalid_backend():
+@pytest.mark.parametrize("value", [0, -1, True, False, 1.5, "2"])
+def test_invalid_pending_limits_are_rejected(value: int | float | str) -> None:
+    with pytest.raises(ValueError, match="max_pending"):
+        Scheduler(1, no_context, max_pending=cast(int, value))
+
+
+def test_invalid_backend_is_rejected() -> None:
     with pytest.raises(ValueError, match="backend"):
-        Scheduler(1, no_context, backend="unknown")
+        Scheduler(1, no_context, backend=cast(Backend, "unknown"))

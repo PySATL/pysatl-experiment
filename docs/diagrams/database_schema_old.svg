@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3100" height="3100" viewBox="0 0 3100 3100"><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#466b8b" stroke-width="1.5"/></marker></defs><rect width="3100" height="3100" fill="#f4f7fb"/><style>text{font-family:Arial,Helvetica,sans-serif;fill:#20344b}.title{font-size:43px;font-weight:700}.sub{font-size:25px;fill:#506b85}.section{font-size:28px;font-weight:700;fill:#35516e}.name{font-size:30px;font-weight:700}.field{font-size:26px}.note{font-size:24px;fill:#455e78}.rel{font-size:23px;paint-order:stroke;stroke:#f4f7fb;stroke-width:7px}</style>
+<text x="70" y="76" class="title">Историческая схема БД — предыдущая реализация из истории Git</text>
+<text x="70" y="125" class="sub">По текущим исходникам • без предложенных новых таблиц • это не снимок реально созданной базы данных</text>
+<text x="70" y="185" class="section">1. ОПИСАНИЕ ЭКСПЕРИМЕНТА, ЗАПУСКИ И ШАГИ</text>
+<rect x="70" y="225" width="900" height="272" rx="12" fill="white" stroke="#b0c2d4" stroke-width="2"/><path d="M82 225 H958 Q970 225 970 237 V315 H70 V237 Q70 225 82 225" fill="#dcecff"/>
+<text x="92" y="263" class="name">experiment_definition</text>
+<text x="92" y="298" class="note">sqlalchemy/models/experiment_definition_orm.py</text>
+<text x="92" y="355" class="field">PK  experiment_name : String</text>
+<text x="92" y="395" class="field">experiment_type : String</text>
+<text x="92" y="435" class="field">config : String</text>
+<text x="92" y="475" class="field">config_type : String</text>
+<rect x="1070" y="225" width="900" height="352" rx="12" fill="white" stroke="#b0c2d4" stroke-width="2"/><path d="M1082 225 H1958 Q1970 225 1970 237 V315 H1070 V237 Q1070 225 1082 225" fill="#dcecff"/>
+<text x="1092" y="263" class="name">experiment_execution</text>
+<text x="1092" y="298" class="note">sqlalchemy/models/experiment_execution_orm.py</text>
+<text x="1092" y="355" class="field">PK  execution_id : BigInteger</text>
+<text x="1092" y="395" class="field">FK  experiment_name → experiment_definition.experiment_name</text>
+<text x="1092" y="435" class="field">start_date : DateTime(timezone=True)</text>
+<text x="1092" y="475" class="field">end_date : DateTime(timezone=True)</text>
+<text x="1092" y="515" class="field">status : String</text>
+<text x="1092" y="555" class="field">details : String</text>
+<rect x="2070" y="225" width="900" height="312" rx="12" fill="white" stroke="#b0c2d4" stroke-width="2"/><path d="M2082 225 H2958 Q2970 225 2970 237 V315 H2070 V237 Q2070 225 2082 225" fill="#dcecff"/>
+<text x="2092" y="263" class="name">experiment_execution_steps</text>
+<text x="2092" y="298" class="note">sqlalchemy/models/experiment_execution_steps_orm.py</text>
+<text x="2092" y="355" class="field">PK/FK  execution_id → experiment_execution.execution_id</text>
+<text x="2092" y="395" class="field">PK  step_name : String</text>
+<text x="2092" y="435" class="field">step_order : Integer</text>
+<text x="2092" y="475" class="field">done : Boolean (default=False)</text>
+<text x="2092" y="515" class="field">details : String</text>
+<polyline points="970,360 1070,360" fill="none" stroke="#466b8b" stroke-width="3"  marker-end="url(#arrow)"/>
+<text x="986" y="341" class="rel">1 : N</text>
+<polyline points="1970,360 2070,360" fill="none" stroke="#466b8b" stroke-width="3"  marker-end="url(#arrow)"/>
+<text x="1986" y="341" class="rel">1 : N</text>
+<text x="70" y="740" class="section">2. ВЫБОРКИ И РЕЗУЛЬТАТЫ ОСНОВНЫХ ЭКСПЕРИМЕНТОВ</text>
+<rect x="70" y="790" width="900" height="352" rx="12" fill="white" stroke="#b0c2d4" stroke-width="2"/><path d="M82 790 H958 Q970 790 970 802 V880 H70 V802 Q70 790 82 790" fill="#dcecff"/>
+<text x="92" y="828" class="name">random_values</text>
+<text x="92" y="863" class="note">sqlalchemy/random_values.py</text>
+<text x="92" y="920" class="field">PK  id : Integer</text>
+<text x="92" y="960" class="field">experiment_name : String (не FK)</text>
+<text x="92" y="1000" class="field">generator_code : String</text>
+<text x="92" y="1040" class="field">generator_parameters : String [JSON]</text>
+<text x="92" y="1080" class="field">sample_size : Integer</text>
+<text x="92" y="1120" class="field">data : CompressedFloatArray</text>
+<rect x="1070" y="790" width="900" height="512" rx="12" fill="white" stroke="#b0c2d4" stroke-width="2"/><path d="M1082 790 H1958 Q1970 790 1970 802 V880 H1070 V802 Q1070 790 1082 790" fill="#dcecff"/>
+<text x="1092" y="828" class="name">power</text>
+<text x="1092" y="863" class="note">sqlalchemy/power.py</text>
+<text x="1092" y="920" class="field">PK  id : Integer</text>
+<text x="1092" y="960" class="field">experiment_name : String (не FK)</text>
+<text x="1092" y="1000" class="field">criterion_code : String</text>
+<text x="1092" y="1040" class="field">criterion_parameters : String [JSON]</text>
+<text x="1092" y="1080" class="field">sample_size : Integer</text>
+<text x="1092" y="1120" class="field">alternative_code : String</text>
+<text x="1092" y="1160" class="field">alternative_parameters : String [JSON]</text>
+<text x="1092" y="1200" class="field">monte_carlo_count : Integer</text>
+<text x="1092" y="1240" class="field">significance_level : Float</text>
+<text x="1092" y="1280" class="field">results_criteria : String [JSON-вектор]</text>
+<rect x="2070" y="790" width="900" height="432" rx="12" fill="white" stroke="#b0c2d4" stroke-width="2"/><path d="M2082 790 H2958 Q2970 790 2970 802 V880 H2070 V802 Q2070 790 2082 790" fill="#dcecff"/>
+<text x="2092" y="828" class="name">time_complexity</text>
+<text x="2092" y="863" class="note">sqlalchemy/time_complexity.py</text>
+<text x="2092" y="920" class="field">PK  id : Integer</text>
+<text x="2092" y="960" class="field">criterion_code : String</text>
+<text x="2092" y="1000" class="field">criterion_parameters : String [JSON]</text>
+<text x="2092" y="1040" class="field">sample_size : Integer</text>
+<text x="2092" y="1080" class="field">samples_count : Integer</text>
+<text x="2092" y="1120" class="field">experiment_name : String (не FK)</text>
+<text x="2092" y="1160" class="field">generator_code : String</text>
+<text x="2092" y="1200" class="field">results_times : String [JSON-вектор]</text>
+<polyline points="520,497 520,660 250,660 250,790" fill="none" stroke="#466b8b" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#arrow)"/>
+<text x="535" y="651" class="rel">Связь по имени; ForeignKey не объявлен</text>
+<text x="70" y="1450" class="section">3. КРИТИЧЕСКИЕ ЗНАЧЕНИЯ И ОТДЕЛЬНОЕ ХРАНИЛИЩЕ GENERATION-ONLY</text>
+<rect x="70" y="1500" width="900" height="392" rx="12" fill="white" stroke="#b0c2d4" stroke-width="2"/><path d="M82 1500 H958 Q970 1500 970 1512 V1590 H70 V1512 Q70 1500 82 1500" fill="#dcecff"/>
+<text x="92" y="1538" class="name">experiment_limit_distributions</text>
+<text x="92" y="1573" class="note">sqlalchemy/limit_distribution.py</text>
+<text x="92" y="1630" class="field">PK  id : Integer</text>
+<text x="92" y="1670" class="field">experiment_name : String (не FK)</text>
+<text x="92" y="1710" class="field">criterion_code : String</text>
+<text x="92" y="1750" class="field">criterion_parameters : String [JSON]</text>
+<text x="92" y="1790" class="field">sample_size : Integer</text>
+<text x="92" y="1830" class="field">monte_carlo_count : Integer</text>
+<text x="92" y="1870" class="field">results_statistics : String [JSON-вектор]</text>
+<rect x="1070" y="1500" width="900" height="472" rx="12" fill="white" stroke="#b0c2d4" stroke-width="2"/><path d="M1082 1500 H1958 Q1970 1500 1970 1512 V1590 H1070 V1512 Q1070 1500 1082 1500" fill="#dcf1e9"/>
+<text x="1092" y="1538" class="name">generation_runs</text>
+<text x="1092" y="1573" class="note">generated_samples_storage.py : AlchemyGenerationRun</text>
+<text x="1092" y="1630" class="field">PK  id : Integer (autoincrement)</text>
+<text x="1092" y="1670" class="field">name : String (не FK)</text>
+<text x="1092" y="1710" class="field">distribution : String</text>
+<text x="1092" y="1750" class="field">sample_sizes : JSON</text>
+<text x="1092" y="1790" class="field">samples_count : Integer</text>
+<text x="1092" y="1830" class="field">parameter_config : JSON</text>
+<text x="1092" y="1870" class="field">seed : BigInteger</text>
+<text x="1092" y="1910" class="field">UQ  config_fingerprint : String</text>
+<text x="1092" y="1950" class="field">is_complete : Boolean (default=False)</text>
+<rect x="2070" y="1500" width="900" height="432" rx="12" fill="white" stroke="#b0c2d4" stroke-width="2"/><path d="M2082 1500 H2958 Q2970 1500 2970 1512 V1590 H2070 V1512 Q2070 1500 2082 1500" fill="#dcf1e9"/>
+<text x="2092" y="1538" class="name">generated_samples — вариант A</text>
+<text x="2092" y="1573" class="note">generated_samples_storage.py : AlchemyGeneratedSample</text>
+<text x="2092" y="1630" class="field">PK  id : Integer (autoincrement)</text>
+<text x="2092" y="1670" class="field">FK  generation_run_id → generation_runs.id</text>
+<text x="2092" y="1710" class="field">sample_size : Integer</text>
+<text x="2092" y="1750" class="field">sample_num : Integer</text>
+<text x="2092" y="1790" class="field">parameters : JSON</text>
+<text x="2092" y="1830" class="field">sample_seed : BigInteger</text>
+<text x="2092" y="1870" class="field">data : CompressedFloatArray</text>
+<text x="2092" y="1910" class="field">UQ  (generation_run_id, sample_size, sample_num)</text>
+<polyline points="1970,1690 2070,1690" fill="none" stroke="#466b8b" stroke-width="3"  marker-end="url(#arrow)"/>
+<text x="1986" y="1671" class="rel">1 : N</text>
+<text x="1980" y="2050" class="note">FK: ON DELETE CASCADE</text>
+<text x="70" y="2180" class="section">4. ДРУГОЕ ОБЪЯВЛЕНИЕ ТОЙ ЖЕ ТАБЛИЦЫ И ОГРАНИЧЕНИЯ</text>
+<rect x="70" y="2230" width="900" height="392" rx="12" fill="white" stroke="#b0c2d4" stroke-width="2"/><path d="M82 2230 H958 Q970 2230 970 2242 V2320 H70 V2242 Q70 2230 82 2230" fill="#fff0cf"/>
+<text x="92" y="2268" class="name">generated_samples — вариант B</text>
+<text x="92" y="2303" class="note">sqlalchemy/models/generated_samples_orm.py</text>
+<text x="92" y="2360" class="field">experiment_name : String (не FK)</text>
+<text x="92" y="2400" class="field">distribution : String</text>
+<text x="92" y="2440" class="field">parameters : JSON</text>
+<text x="92" y="2480" class="field">sample_size : BigInteger</text>
+<text x="92" y="2520" class="field">details : String</text>
+<text x="92" y="2560" class="field">data : CompressedFloatArray</text>
+<text x="92" y="2600" class="field">Первичный ключ в этом классе не объявлен</text>
+<text x="1070" y="2265" class="note">В исходниках присутствуют два разных описания generated_samples.</text>
+<text x="1070" y="2305" class="note">Они показаны раздельно; объединять их поля в одну таблицу нельзя.</text>
+<text x="1070" y="2370" class="section">Уникальные ограничения в таблицах результатов:</text>
+<text x="1070" y="2415" class="note">power: UQ(experiment_name, criterion_code, criterion_parameters,</text>
+<text x="1070" y="2452" class="note">    sample_size, alternative_code, alternative_parameters,</text>
+<text x="1070" y="2489" class="note">    monte_carlo_count, significance_level)</text>
+<text x="1070" y="2526" class="note"></text>
+<text x="1070" y="2563" class="note">time_complexity: UQ(experiment_name, generator_code,</text>
+<text x="1070" y="2600" class="note">    criterion_code, criterion_parameters, sample_size, samples_count)</text>
+<text x="1070" y="2637" class="note"></text>
+<text x="1070" y="2674" class="note">experiment_limit_distributions: UQ(experiment_name, criterion_code,</text>
+<text x="1070" y="2711" class="note">    criterion_parameters, sample_size, monte_carlo_count)</text>
+<text x="70" y="2820" class="note">PK — первичный ключ; несколько PK в таблице образуют составной ключ. FK — явно объявленный внешний ключ. UQ — уникальность.</text>
+<text x="70" y="2865" class="note">Сплошные стрелки — ForeignKey. Пунктир — логическое совпадение experiment_name, не ограничение целостности БД.</text>
+<text x="70" y="2910" class="note">[JSON] — содержимое сериализовано в String; JSON без скобок — тип столбца SQLAlchemy JSON. Невекторные результаты не добавлены.</text>
+<text x="70" y="2955" class="note">Nullable и все вспомогательные индексы не отображены. В random_values объявлены CHECK для имён и sample_size &gt; 0.</text>
+<text x="70" y="3000" class="note">В старом коде есть незавершённые ORM и ошибки импортов; диаграмма отражает объявления, а не подтверждает их совместную работоспособность.</text>
+</svg>

@@ -1,0 +1,4 @@
+experiment_name: integer_sum_demo
+experiment_type: integer_sum
+storage_connection: sqlite:///results.sqlite
+upper_bound: 10

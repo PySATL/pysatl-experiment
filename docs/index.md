@@ -4,16 +4,19 @@ PySATL is a free and open source statistics library written in Python, designed 
 
 ## Quick-Start
 
-Follow the 4-step experimental workflow in `experiment_example/Quick-Start_Template.md`.
+Start with the [CLI quick start](cli.md#quick-start), then follow the [experiment workflow](experiments.md).
 
 ## Available Experiment Types
 
 - **critical_value** - Calculate critical values for statistical tests
 - **power** - Evaluate statistical power of tests
 - **time_complexity** - Measure performance and time complexity
-- **generation_only** - Generate samples without statistical evaluation
+
+Only the current configuration schema is supported. The previous implementation,
+including **generation_only**, is available in Git history.
 
 ## Documentation
 
 - [Docker Deployment](docker.md)
-- [Quick-Start Template](experiment_example/Quick-Start_Template.md)
+- [Experiment workflow](experiments.md)
+- [Command-line interface](cli.md)

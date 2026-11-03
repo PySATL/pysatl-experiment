@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="2800" viewBox="0 0 2800 2800">
+<rect width="2800" height="2800" fill="#f4f7fb"/>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#20344b}.title{font-size:44px;font-weight:bold}.sub{font-size:26px;fill:#506b85}.name{font-size:32px;font-weight:bold;fill:white}.field{font-size:28px}.note{font-size:27px;fill:#455e78}.section{font-size:31px;font-weight:bold}.rel{font-size:27px;paint-order:stroke;stroke:#f4f7fb;stroke-width:9px}</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#346da1" stroke-width="1.5"/></marker></defs>
+<text x="80" y="80" class="title">Схема БД: ядро эксперимента и результаты time complexity</text>
+<text x="80" y="132" class="sub">Предлагаемая схема • 5 таблиц • одна выборка → несколько критериев → повторные замеры</text>
+<rect x="80" y="210" width="1220" height="320" rx="14" fill="white" stroke="#95b6d5" stroke-width="2"/>
+<path d="M94 210 H1286 Q1300 210 1300 224 V280 H80 V224 Q80 210 94 210" fill="#28669b"/>
+<text x="106" y="256" class="name">experiment_definition</text>
+<text x="106" y="321" class="note">Определение эксперимента и его текущая конфигурация</text>
+<text x="106" y="367" class="field">PK  experiment_name : String</text>
+<text x="106" y="412" class="field">experiment_type : String</text>
+<text x="106" y="457" class="field">config : Text — исходное содержимое</text>
+<text x="106" y="502" class="field">config_format : String — json, yaml, …</text>
+<rect x="1500" y="210" width="1220" height="455" rx="14" fill="white" stroke="#95b6d5" stroke-width="2"/>
+<path d="M1514 210 H2706 Q2720 210 2720 224 V280 H1500 V224 Q1500 210 1514 210" fill="#28669b"/>
+<text x="1526" y="256" class="name">experiment_execution</text>
+<text x="1526" y="321" class="note">Каждый запуск — отдельная запись</text>
+<text x="1526" y="367" class="field">PK  execution_id : BigInteger</text>
+<text x="1526" y="412" class="field">FK  experiment_name : String</text>
+<text x="1526" y="457" class="field">config_snapshot : JSON — конфиг этого запуска</text>
+<text x="1526" y="502" class="field">status : String</text>
+<text x="1526" y="547" class="field">started_at : DateTime (UTC), nullable</text>
+<text x="1526" y="592" class="field">finished_at : DateTime (UTC), nullable</text>
+<text x="1526" y="637" class="field">details : Text, nullable</text>
+<rect x="1500" y="880" width="1220" height="590" rx="14" fill="white" stroke="#95b6d5" stroke-width="2"/>
+<path d="M1514 880 H2706 Q2720 880 2720 894 V950 H1500 V894 Q1500 880 1514 880" fill="#28669b"/>
+<text x="1526" y="926" class="name">experiment_execution_step</text>
+<text x="1526" y="991" class="note">Одна запись — один элемент плана конкретного запуска</text>
+<text x="1526" y="1037" class="field">PK  step_id : BigInteger</text>
+<text x="1526" y="1082" class="field">FK  execution_id : BigInteger</text>
+<text x="1526" y="1127" class="field">step_key : String — уникальный ключ в плане</text>
+<text x="1526" y="1172" class="field">step_type : String — реализация шага</text>
+<text x="1526" y="1217" class="field">step_order : Integer</text>
+<text x="1526" y="1262" class="field">status : String</text>
+<text x="1526" y="1307" class="field">started_at : DateTime (UTC), nullable</text>
+<text x="1526" y="1352" class="field">finished_at : DateTime (UTC), nullable</text>
+<text x="1526" y="1397" class="field">details : Text, nullable</text>
+<text x="1526" y="1442" class="field">UQ  (execution_id, step_key)</text>
+<rect x="80" y="880" width="1220" height="635" rx="14" fill="white" stroke="#95b6d5" stroke-width="2"/>
+<path d="M94 880 H1286 Q1300 880 1300 894 V950 H80 V894 Q80 880 94 880" fill="#28669b"/>
+<text x="106" y="926" class="name">default_generated_samples</text>
+<text x="106" y="991" class="note">Одна запись — одна выборка от DefaultGenerationStep</text>
+<text x="106" y="1037" class="field">PK  id : BigInteger — курсор порционного чтения</text>
+<text x="106" y="1082" class="field">FK  generation_step_id : BigInteger</text>
+<text x="106" y="1127" class="field">scenario_name : String</text>
+<text x="106" y="1172" class="field">generator_code : String</text>
+<text x="106" y="1217" class="field">generator_parameters : JSON — фактические параметры</text>
+<text x="106" y="1262" class="field">sample_size : Integer</text>
+<text x="106" y="1307" class="field">sample_index : Integer — номер выборки в группе</text>
+<text x="106" y="1352" class="field">sample_seed : BigInteger</text>
+<text x="106" y="1397" class="field">data : Binary — сериализованный массив</text>
+<text x="106" y="1442" class="field">UQ  (generation_step_id, scenario_name,</text>
+<text x="106" y="1487" class="field">         sample_size, sample_index)</text>
+<rect x="80" y="1700" width="1220" height="725" rx="14" fill="white" stroke="#95b6d5" stroke-width="2"/>
+<path d="M94 1700 H1286 Q1300 1700 1300 1714 V1770 H80 V1714 Q80 1700 94 1700" fill="#28669b"/>
+<text x="106" y="1746" class="name">time_complexity_results</text>
+<text x="106" y="1811" class="note">Одна запись — один измеренный блок вызовов</text>
+<text x="106" y="1857" class="field">PK  id : BigInteger</text>
+<text x="106" y="1902" class="field">FK  execution_step_id : BigInteger — вычислительный шаг</text>
+<text x="106" y="1947" class="field">FK  sample_id : BigInteger — исходная выборка</text>
+<text x="106" y="1992" class="field">criterion_key : String — устойчивый ключ критерия в сценарии</text>
+<text x="106" y="2037" class="field">criterion_code : String</text>
+<text x="106" y="2082" class="field">criterion_parameters : JSON</text>
+<text x="106" y="2127" class="field">process_run_index : Integer — сессия процесса</text>
+<text x="106" y="2172" class="field">repeat_index : Integer — повтор в сессии</text>
+<text x="106" y="2217" class="field">call_count : Integer — число вызовов в блоке</text>
+<text x="106" y="2262" class="field">elapsed_ns : BigInteger — время всего блока</text>
+<text x="106" y="2307" class="field">UQ  (execution_step_id, sample_id, criterion_key,</text>
+<text x="106" y="2352" class="field">         process_run_index, repeat_index)</text>
+<text x="106" y="2397" class="field">CHECK  call_count &gt; 0; elapsed_ns &gt;= 0</text>
+<polyline points="1300,370 1500,370" fill="none" stroke="#346da1" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="1330" y="350" class="rel">1 : 0..N</text>
+<text x="1330" y="410" class="note">запуски</text>
+<polyline points="2110,665 2110,880" fill="none" stroke="#346da1" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="2140" y="775" class="rel">1 : 0..N — шаги запуска</text>
+<polyline points="1500,1100 1300,1100" fill="none" stroke="#346da1" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="1330" y="1075" class="rel">1 : 0..N</text>
+<text x="1320" y="1150" class="note">выборки</text>
+<polyline points="690,1515 690,1700" fill="none" stroke="#346da1" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="720" y="1605" class="rel">1 : 0..N — замеры по выборке</text>
+<polyline points="1500,1270 1400,1270 1400,2050 1300,2050" fill="none" stroke="#346da1" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="1320" y="2020" class="rel">1 : 0..N</text>
+<text x="80" y="735" class="note">FK: execution.experiment_name → definition.experiment_name</text>
+<text x="80" y="780" class="note">FK: step.execution_id → execution.execution_id</text>
+<text x="80" y="825" class="note">FK: samples.generation_step_id → step.step_id</text>
+<text x="1500" y="1590" class="section">СВЯЗИ РЕЗУЛЬТАТОВ</text>
+<text x="1500" y="1645" class="note">execution_step_id → experiment_execution_step.step_id</text>
+<text x="1500" y="1690" class="note">sample_id → default_generated_samples.id</text>
+<text x="1500" y="1735" class="note">Вычислительный шаг и шаг генерации могут относиться</text>
+<text x="1500" y="1780" class="note">к разным запускам при переиспользовании выборок.</text>
+<text x="1500" y="1880" class="section">КАК ХРАНИТЬ ЗАМЕРЫ</text>
+<text x="1500" y="1935" class="note">calibrated_loop: время вызова = elapsed_ns / call_count.</text>
+<text x="1500" y="1980" class="note">single_call: call_count = 1.</text>
+<text x="1500" y="2025" class="note">Разогрев и калибровка не записываются как результаты.</text>
+<text x="1500" y="2070" class="note">Повторы и сессии сохраняются раздельно.</text>
+<text x="1500" y="2115" class="note">Медианы, квантили и графики вычисляются для отчёта.</text>
+<text x="1500" y="2160" class="note">Протокол замеров — в config_snapshot запуска.</text>
+<text x="1500" y="2205" class="note">criterion_key различает критерии с разными параметрами.</text>
+<text x="1500" y="2320" class="section">РАСШИРЕНИЕ И ВОСПРОИЗВОДИМОСТЬ</text>
+<text x="1500" y="2375" class="note">scenario_name соответствует scenarios[].name в конфиге.</text>
+<text x="1500" y="2420" class="note">sample_seed зависит от базового seed и ключа задания,</text>
+<text x="1500" y="2465" class="note">а не от порядка исполнения или номера воркера.</text>
+<text x="1500" y="2510" class="note">Собственная генерация может иметь свою таблицу;</text>
+<text x="1500" y="2555" class="note">эта таблица результатов рассчитана на default-выборки.</text>
+<text x="1500" y="2600" class="note">Для других хранилищ связь результатов адаптируется</text>
+<text x="1500" y="2645" class="note">в реализации persistence, без изменений общего запуска.</text>
+<text x="80" y="2535" class="note">Статусы запуска: pending → running → succeeded / failed.</text>
+<text x="80" y="2580" class="note">Статусы шага: те же, дополнительно skipped.</text>
+<text x="80" y="2625" class="note">config_snapshot сохраняет конфиг конкретного запуска.</text>
+<text x="80" y="2670" class="note">Версии ПО и оборудование нужны для интерпретации замеров.</text>
+<text x="80" y="2745" class="note">PK — первичный ключ; FK — внешний ключ; UQ — уникальность. Логические типы SQLAlchemy. Проект схемы, без миграции БД.</text>
+</svg>
