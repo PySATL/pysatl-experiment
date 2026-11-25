@@ -11,6 +11,7 @@ from typing import Literal
 from typing_extensions import override
 
 from pysatl_experiment.factory.abstract_batch_runner_factory import AbstractBatchRunnerFactory
+from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.loggers.multiprocessing import WorkerLogListener, configure_worker_logging
 from pysatl_experiment.parallel.scheduler import Scheduler, no_context
 from pysatl_experiment.service.abstract_batch_runner import AbstractBatchRunner
@@ -38,16 +39,34 @@ class BatchRunnerFactory(AbstractBatchRunnerFactory):
 
     @override
     @contextmanager
-    def create(self, *, write_batch_size: int, parallel_workers: int) -> Iterator[AbstractBatchRunner]:
+    def create(
+        self,
+        *,
+        write_batch_size: int,
+        parallel_workers: int,
+        failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST,
+        failure_threshold: float = 0.01,
+    ) -> Iterator[AbstractBatchRunner]:
         """Release a task's pool after success or failure without retaining sessions."""
         for name, value in (("write_batch_size", write_batch_size), ("parallel_workers", parallel_workers)):
             if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
                 raise ValueError(f"{name} must be a positive integer")
         if parallel_workers == 1:
-            yield BatchRunner(write_batch_size=write_batch_size, observer_factory=self._observer_factory)
+            yield BatchRunner(
+                write_batch_size=write_batch_size,
+                observer_factory=self._observer_factory,
+                failure_policy=failure_policy,
+                failure_threshold=failure_threshold,
+            )
         elif self._backend == "thread":
             with Scheduler(parallel_workers, no_context, backend=self._backend) as scheduler:
-                yield BatchRunner(scheduler, write_batch_size=write_batch_size, observer_factory=self._observer_factory)
+                yield BatchRunner(
+                    scheduler,
+                    write_batch_size=write_batch_size,
+                    observer_factory=self._observer_factory,
+                    failure_policy=failure_policy,
+                    failure_threshold=failure_threshold,
+                )
         else:
             # Spawned processes do not inherit the parent's handlers; forward
             # worker records through the shared queue and the parent listener.
@@ -59,5 +78,9 @@ class BatchRunnerFactory(AbstractBatchRunnerFactory):
                     backend=self._backend,
                 ) as scheduler:
                     yield BatchRunner(
-                        scheduler, write_batch_size=write_batch_size, observer_factory=self._observer_factory
+                        scheduler,
+                        write_batch_size=write_batch_size,
+                        observer_factory=self._observer_factory,
+                        failure_policy=failure_policy,
+                        failure_threshold=failure_threshold,
                     )

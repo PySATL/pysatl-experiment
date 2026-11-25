@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
+from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.types.planning.experiment_task import ExperimentTask
 from pysatl_experiment.types.power.power_series import PowerSeries
 
@@ -18,6 +19,8 @@ class PowerTask(ExperimentTask):
     read_batch_size: int = 100
     write_batch_size: int = 100
     parallel_workers: int = 1
+    failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST
+    failure_threshold: float = 0.01
 
     def __post_init__(self) -> None:
         """Require one experiment, explicit statistic ranges, and positive execution limits."""

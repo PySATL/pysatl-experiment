@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from pysatl_experiment.persistence.queries.generated_sample_query import GeneratedSampleQuery
 from pysatl_experiment.types.generation.resolved_generator_spec import ResolvedGeneratorSpec
+from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.types.planning.experiment_task import ExperimentTask
 
 
@@ -16,6 +17,8 @@ class GenerationTask(ExperimentTask):
     seed: int
     write_batch_size: int = 1000
     parallel_workers: int = 1
+    failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST
+    failure_threshold: float = 0.01
 
     def __post_init__(self) -> None:
         """Require exact selection and valid generation execution settings."""

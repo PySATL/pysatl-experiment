@@ -79,6 +79,8 @@ class PowerExperimentPlanner(AbstractExperimentPlanner[PowerExperimentConfig]):
                 config.execute.read_batch_size,
                 config.execute.write_batch_size,
                 config.execute.parallel_workers,
+                config.execute.failure_policy,
+                config.execute.failure_threshold,
             )
             work.append(ExperimentPlanItem("calculate_power", task))
             for report in config.reports:
