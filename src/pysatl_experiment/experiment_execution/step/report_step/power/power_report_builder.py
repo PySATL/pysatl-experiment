@@ -10,6 +10,7 @@ Charts may optionally be included in the report.
 
 import base64
 import io
+import logging
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -22,6 +23,9 @@ from pysatl_experiment.configuration.generator_registry import to_code
 from pysatl_experiment.configuration.models.alternative import Alternative
 from pysatl_experiment.configuration.models.report_mode import ReportMode
 from pysatl_experiment.utils.report_utils import convert_html_to_pdf, get_criterion_names, get_report_template_dir
+
+
+logger = logging.getLogger(__name__)
 
 
 class PowerReportBuilder:
@@ -111,9 +115,11 @@ class PowerReportBuilder:
                 if self.with_chart == ReportMode.WITH_CHART:
                     try:
                         chart_data = self._generate_chart_data(alternative, significance_level)
-                    except Exception as e:
-                        print(
-                            f"Failed to generate chart for {alternative.distribution_type}, α={significance_level}: {e}"
+                    except Exception:
+                        logger.exception(
+                            "Failed to generate chart for %s, alpha=%s",
+                            alternative.distribution_type,
+                            significance_level,
                         )
                         chart_data = None
                 tables.append(

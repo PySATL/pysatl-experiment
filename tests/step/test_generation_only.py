@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from pysatl_criterion import DistributionType
 
+from pysatl_experiment.experiment_execution.step import generation_only
 from pysatl_experiment.experiment_execution.step.generation_only import GenerationOnlyStep, GenerationOnlyStepData
 from pysatl_experiment.persistence.generated_samples_storage import GeneratedSamplesStorage
 from pysatl_experiment.persistence.models.generated_samples import GeneratedSampleModel, GenerationRunModel
@@ -324,3 +325,20 @@ def test_results_are_flushed_in_batches_of_one_hundred(tmp_path: Path) -> None:
     assert [len(batch) for batch in recording.batches] == [100, 50]
     assert [model.sample_num for model in recording.batches[0]] == list(range(1, 101))
     assert [model.sample_num for model in recording.batches[1]] == list(range(101, 151))
+
+
+def test_parallel_generation_configures_worker_logging(mocker, tmp_path: Path) -> None:
+    storage, run_id = _storage_and_run(tmp_path / "logging.sqlite", count=1)
+    log_ctx = mocker.MagicMock()
+    listener_type = mocker.patch.object(generation_only, "WorkerLogListener")
+    listener_type.return_value.__enter__.return_value = log_ctx
+    executor_type = mocker.patch.object(generation_only, "ProcessPoolExecutor")
+    executor_type.return_value.__enter__.return_value.map.return_value = []
+
+    _step(storage, run_id, count=1, parallel_workers=2).run()
+
+    executor_type.assert_called_once_with(
+        max_workers=2,
+        initializer=generation_only.configure_worker_logging,
+        initargs=(log_ctx.queue, log_ctx.level),
+    )
