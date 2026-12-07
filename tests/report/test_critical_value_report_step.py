@@ -176,14 +176,27 @@ def test_get_limit_distribution_builds_query(step_factory, storage, mock_criteri
     assert result == [0.1, 0.2, 0.3]
 
 
-# Checks that a missing limit distribution raises a ValueError mentioning the query.
-def test_get_limit_distribution_raises_when_missing(step_factory, storage, mock_criterion_config) -> None:
+# Checks that a missing distribution produces N/A cells without invoking the calculator.
+def test_run_marks_missing_distribution_as_na(step_factory, storage, builder, calculator) -> None:
+    storage.get_data.return_value = None
+    step = step_factory()
+
+    step.run()
+
+    assert builder.call_args.kwargs["cv_values"] == [None]
+    calculator.return_value.calculate.assert_not_called()
+    builder.return_value.build.assert_called_once_with()
+
+
+# Checks that a missing limit distribution is returned as an unavailable result.
+def test_get_limit_distribution_returns_none_when_missing(step_factory, storage, mock_criterion_config) -> None:
     storage.get_data.return_value = None
 
-    with pytest.raises(ValueError, match="Limit distribution for query"):
-        CriticalValueReportBuildingStep._get_limit_distribution_from_storage(
-            storage=storage,
-            criterion_config=mock_criterion_config,
-            sample_size=10,
-            monte_carlo_count=100,
-        )
+    result = CriticalValueReportBuildingStep._get_limit_distribution_from_storage(
+        storage=storage,
+        criterion_config=mock_criterion_config,
+        sample_size=10,
+        monte_carlo_count=100,
+    )
+
+    assert result is None

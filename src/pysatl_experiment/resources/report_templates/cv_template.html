@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -100,7 +100,7 @@
                 <tr>
                     <td>{{ row.size }}</td>
                     {% for value in row['values'] %}
-                        <td>{{ "%.3f"|format(value) }}</td>
+                        <td>{% if value is none %}N/A{% else %}{{ "%.3f"|format(value) }}{% endif %}</td>
                     {% endfor %}
                 </tr>
             {% endfor %}

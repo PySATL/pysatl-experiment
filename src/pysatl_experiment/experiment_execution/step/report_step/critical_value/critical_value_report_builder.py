@@ -42,7 +42,7 @@ class CriticalValueReportBuilder:
         criteria_config: list[CriterionConfig],
         sample_sizes: list[int],
         significance_levels: list[float],
-        cv_values: list[float | tuple[float, float]],
+        cv_values: list[float | tuple[float, float] | None],
         results_path: Path,
         with_chart: ReportMode,
     ):
@@ -59,7 +59,7 @@ class CriticalValueReportBuilder:
             Evaluated sample sizes.
         significance_levels : list[float]
             Significance levels.
-        cv_values : list[float | tuple[float, float]]
+        cv_values : list[float | tuple[float, float] | None]
             Computed critical values.
         results_path : Path
             Directory for report output.
@@ -156,11 +156,14 @@ class CriticalValueReportBuilder:
             if cfg.criterion_code == criterion_code
         )
 
-        values_2d = np.array(values).reshape(len(self.sizes), len(self.significance_levels))
+        values_2d = np.array(values, dtype=object).reshape(len(self.sizes), len(self.significance_levels))
 
         rows = []
         for i, size in enumerate(self.sizes):
-            row = {"size": size, "values": [float(val) for val in values_2d[i]]}
+            row = {
+                "size": size,
+                "values": [float(value) if value is not None else None for value in values_2d[i]],
+            }
             rows.append(row)
 
         return {"rows": rows}
@@ -188,10 +191,10 @@ class CriticalValueReportBuilder:
 
         idx = next(i for i, cfg in enumerate(self.criteria_config) if cfg.criterion_code == criterion_code)
         values = chunked_values[idx]
-        values_2d = np.array(values).reshape(len(self.sizes), len(self.significance_levels))
+        values_2d = np.array(values, dtype=object).reshape(len(self.sizes), len(self.significance_levels))
 
         for j, alpha in enumerate(self.significance_levels):
-            cv_values = values_2d[:, j]
+            cv_values = [float("nan") if value is None else value for value in values_2d[:, j]]
             plt.plot(self.sizes, cv_values, marker="o", linestyle="-", label=f"α = {alpha}")
 
         plt.xlabel("Sample Size")
@@ -208,13 +211,13 @@ class CriticalValueReportBuilder:
 
         return str(chart_path.resolve().as_posix())
 
-    def _chunk_cv_values(self) -> list[list[float | tuple[float, float]]]:
+    def _chunk_cv_values(self) -> list[list[float | tuple[float, float] | None]]:
         """
         Split critical value sequence into criterion-specific groups.
 
         Returns
         -------
-        list[list[float | tuple[float, float]]]
+        list[list[float | tuple[float, float] | None]]
             Critical values grouped by criterion.
         """
         chunk_size = len(self.sizes) * len(self.significance_levels)

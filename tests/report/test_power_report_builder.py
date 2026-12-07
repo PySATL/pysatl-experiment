@@ -94,6 +94,25 @@ class TestPowerReportBuilder:
         assert row_size_20["KS"] == pytest.approx(2 / 3, 0.01)
         assert row_size_20["AD"] == pytest.approx(1 / 3, 0.01)
 
+    @patch(f"{BUILDER_PATH}.convert_html_to_pdf")
+    def test_build_marks_missing_power_as_na(self, mock_convert, mock_criterion_config, results_path) -> None:
+        builder = PowerReportBuilder(
+            report_name="test",
+            criteria_config=[mock_criterion_config],
+            sample_sizes=[10],
+            alternatives=[make_alternative(DistributionType.NORMAL)],
+            significance_levels=[0.05],
+            power_result={},
+            results_path=results_path,
+            with_chart=ReportMode.WITHOUT_CHART,
+        )
+
+        builder.build()
+
+        html = mock_convert.call_args.args[0]
+        assert "<td>N/A</td>" in html
+        assert "<td>0.000</td>" not in html
+
     @patch("pysatl_experiment.experiment_execution.step.report_step.power.power_report_builder.plt.savefig")
     @patch("pysatl_experiment.experiment_execution.step.report_step.power.power_report_builder.plt.close")
     def test_generate_chart_data_returns_base64_data_uri(

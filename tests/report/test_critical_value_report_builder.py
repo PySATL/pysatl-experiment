@@ -112,6 +112,26 @@ class TestCriticalValueReportBuilder:
         data = builder._generate_table_data("KS_")
         assert len(data["rows"][0]["values"]) == 2
 
+    def test_build_marks_missing_critical_value_as_na(self, mock_criterion_config, results_path) -> None:
+        builder = CriticalValueReportBuilder(
+            report_name="test",
+            criteria_config=[mock_criterion_config],
+            sample_sizes=[10],
+            significance_levels=[0.05],
+            cv_values=[None],
+            results_path=results_path,
+            with_chart=ReportMode.WITHOUT_CHART,
+        )
+
+        with patch(
+            "pysatl_experiment.experiment_execution.step.report_step.critical_value."
+            "critical_value_report_builder.convert_html_to_pdf"
+        ) as mock_convert:
+            builder.build()
+
+        html = mock_convert.call_args.args[0]
+        assert "<td>N/A</td>" in html
+
     def test_build_falls_back_to_table_when_chart_generation_fails(
         self,
         mock_criterion_config,

@@ -65,19 +65,20 @@ class CriticalValueReportBuildingStep(IExperimentStep):
     @profile
     @override
     def run(self) -> None:
-        """Calculate critical values and build report."""
-        cv_values = []
+        """Calculate available critical values and build a report with gaps for missing results."""
+        cv_values: list[float | tuple[float, float] | None] = []
         for criterion_config in self.criteria_config:
             for sample_size in self.sizes:
-                # TODO: check tests
                 limit_distribution = self._get_limit_distribution_from_storage(
                     self.result_storage, criterion_config, sample_size, self.monte_carlo_count
                 )
+                if limit_distribution is None:
+                    cv_values.extend([None] * len(self.significance_levels))
+                    continue
 
                 cv_calculator = LeftCriticalValueCalculator()  # TODO: choice of criteria!!!!
                 for significance_level in self.significance_levels:
                     cv_value = cv_calculator.calculate(limit_distribution, significance_level)
-
                     cv_values.append(cv_value)
 
         report_builder = CriticalValueReportBuilder(
@@ -97,7 +98,7 @@ class CriticalValueReportBuildingStep(IExperimentStep):
         criterion_config: CriterionConfig,
         sample_size: int,
         monte_carlo_count: int,
-    ) -> list[float]:
+    ) -> list[float] | None:
         """
         Load empirical limit distribution from storage.
 
@@ -114,13 +115,8 @@ class CriticalValueReportBuildingStep(IExperimentStep):
 
         Returns
         -------
-        list[float]
-            Empirical limit distribution.
-
-        Raises
-        ------
-        ValueError
-            If the distribution is not found.
+        list[float] | None
+            Empirical limit distribution, or ``None`` when it is missing.
         """
         query = LimitDistributionQuery(
             criterion_code=criterion_config.criterion_code,
@@ -131,8 +127,6 @@ class CriticalValueReportBuildingStep(IExperimentStep):
 
         result = storage.get_data(query)
         if result is None:
-            raise ValueError(f"Limit distribution for query {query} not found.")
+            return None
 
-        limit_distribution = result.results_statistics
-
-        return limit_distribution
+        return result.results_statistics

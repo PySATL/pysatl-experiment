@@ -81,18 +81,20 @@ class PowerReportBuildingStep(IExperimentStep):
         )
         builder.build()
 
-    def _collect_statistics(self) -> dict[str, dict[tuple[str, float], dict[int, list[bool]]]]:
+    def _collect_statistics(
+        self,
+    ) -> dict[str, dict[tuple[str, float], dict[int, list[bool] | None]]]:
         """
         Collect power experiment results from storage.
 
         Returns
         -------
-        dict[str, dict[tuple[str, float], dict[int, list[bool]]]]
-            Nested mapping of criterion results grouped by
-            alternative distribution, significance level,
-            and sample size.
+        dict[str, dict[tuple[str, float], dict[int, list[bool] | None]]]
+            Nested mapping of criterion results grouped by alternative
+            distribution, significance level, and sample size. Missing
+            results are represented by ``None``.
         """
-        power_data: dict[str, dict[tuple[str, float], dict[int, list[bool]]]] = {}
+        power_data: dict[str, dict[tuple[str, float], dict[int, list[bool] | None]]] = {}
 
         for criterion_config in self.criteria_config:
             for alternative in self.alternatives:
@@ -118,7 +120,7 @@ class PowerReportBuildingStep(IExperimentStep):
         sample_size: int,
         alternative: Alternative,
         significance_level: float,
-    ) -> list[bool]:
+    ) -> list[bool] | None:
         """
         Load power experiment result from storage.
 
@@ -135,13 +137,8 @@ class PowerReportBuildingStep(IExperimentStep):
 
         Returns
         -------
-        list[bool]
-            Criterion decisions.
-
-        Raises
-        ------
-        ValueError
-            If results are not found.
+        list[bool] | None
+            Criterion decisions, or ``None`` when the result is missing.
         """
         query = PowerQuery(
             criterion_code=criterion_config.criterion_code,
@@ -153,12 +150,8 @@ class PowerReportBuildingStep(IExperimentStep):
             significance_level=significance_level,
         )
 
-        storage = self.result_storage
-
-        result = storage.get_data(query)
+        result = self.result_storage.get_data(query)
         if result is None:
-            raise ValueError(f"Power for query {query} not found.")
+            return None
 
-        results_criteria = result.results_criteria
-
-        return results_criteria
+        return result.results_criteria

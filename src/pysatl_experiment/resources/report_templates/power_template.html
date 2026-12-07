@@ -103,7 +103,7 @@
                     <td>{{ criterion }}</td>
                     {% for size in sample_sizes %}
                         {% set power = table_data.table[size][criterion] %}
-                        <td>{{ "%.3f"|format(power) }}</td>
+                        <td>{% if power is none %}N/A{% else %}{{ "%.3f"|format(power) }}{% endif %}</td>
                     {% endfor %}
                 </tr>
             {% endfor %}

@@ -190,16 +190,24 @@ def test_get_times_from_storage_builds_query(step_factory, storage, sample_size:
     assert times == [0.1, 0.2, 0.3]
 
 
-# Checks that a missing timing result raises a ValueError mentioning the query.
-def test_get_times_from_storage_raises_when_missing(step_factory, storage) -> None:
+# Checks that a missing timing result leaves the corresponding report cell empty.
+def test_collect_statistics_skips_missing_result(step_factory, storage) -> None:
+    storage.get_data.return_value = None
+
+    assert step_factory()._collect_statistics().as_dict() == {}
+
+
+# Checks that a missing timing result is returned as an empty measurement list.
+def test_get_times_from_storage_returns_empty_list_when_missing(step_factory, storage) -> None:
     storage.get_data.return_value = None
     step = step_factory()
 
-    with pytest.raises(ValueError, match="Times for query"):
-        step._get_times_from_storage(
-            experiment_name="tc_exp",
-            criterion_code="KS_",
-            criterion_parameters=[],
-            sample_size=10,
-            samples_count=50,
-        )
+    times = step._get_times_from_storage(
+        experiment_name="tc_exp",
+        criterion_code="KS_",
+        criterion_parameters=[],
+        sample_size=10,
+        samples_count=50,
+    )
+
+    assert times == []

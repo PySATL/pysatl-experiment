@@ -122,12 +122,7 @@ class TimeComplexityReportBuildingStep(IExperimentStep):
         Returns
         -------
         list[float]
-            Execution times.
-
-        Raises
-        ------
-        ValueError
-            If timing results are not found.
+            Execution times, or an empty list when the result is missing.
         """
         query = TimeComplexityQuery(
             experiment_name=experiment_name,
@@ -139,8 +134,6 @@ class TimeComplexityReportBuildingStep(IExperimentStep):
 
         result = self.result_storage.get_data(query)
         if result is None:
-            raise ValueError(f"Times for query {query} not found.")
+            return []
 
-        times = result.results_times
-
-        return times
+        return result.results_times

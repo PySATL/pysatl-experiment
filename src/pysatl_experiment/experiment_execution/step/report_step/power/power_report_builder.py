@@ -45,7 +45,7 @@ class PowerReportBuilder:
         sample_sizes: list[int],
         alternatives: list[Alternative],
         significance_levels: list[float],
-        power_result: dict[str, dict[tuple[str, float], dict[int, list[bool]]]],
+        power_result: dict[str, dict[tuple[str, float], dict[int, list[bool] | None]]],
         results_path: Path,
         with_chart: ReportMode,
     ):
@@ -144,7 +144,7 @@ class PowerReportBuilder:
         self,
         alternative: Alternative,
         significance_level: float,
-    ) -> dict[int, dict[str, float]]:
+    ) -> dict[int, dict[str, float | None]]:
         """
         Generate power table data.
 
@@ -157,20 +157,20 @@ class PowerReportBuilder:
 
         Returns
         -------
-        dict[int, dict[str, float]]
-            Power values grouped by sample size
-            and criterion.
+        dict[int, dict[str, float | None]]
+            Power values grouped by sample size and criterion. Missing
+            results are represented by ``None`` instead of zero power.
         """
         table_data = {}
         for size in self.sample_sizes:
-            row_data: dict[str, float] = {}
+            row_data: dict[str, float | None] = {}
 
             for config in self.criteria_config:
                 key = (alternative.distribution_type, significance_level)
-                results = self.power_result[config.criterion_code].get(key, {}).get(size, [])
-                power = float(np.mean(results)) if results else 0.0
+                results = self.power_result.get(config.criterion_code, {}).get(key, {}).get(size)
+                power = round(float(np.mean(results)), 3) if results else None
                 short_criterion_name = config.criterion_code.partition("_")[0]
-                row_data[short_criterion_name] = round(power, 3)
+                row_data[short_criterion_name] = power
 
             table_data[size] = row_data
 
@@ -203,7 +203,7 @@ class PowerReportBuilder:
             powers = []
             key = (alternative.distribution_type, significance_level)
             for size in self.sample_sizes:
-                results = self.power_result[config.criterion_code].get(key, {}).get(size, [])
+                results = self.power_result.get(config.criterion_code, {}).get(key, {}).get(size)
                 if results:
                     sizes.append(size)
                     powers.append(np.mean(results))

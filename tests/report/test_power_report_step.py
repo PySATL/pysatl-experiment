@@ -118,12 +118,11 @@ def test_run_builds_report(mock_builder_cls, step_factory, storage, results_path
     mock_builder_cls.return_value.build.assert_called_once_with()
 
 
-# Checks that run propagates the error raised for missing storage results.
-def test_run_propagates_missing_result_error(step_factory, storage) -> None:
+# Checks that missing storage results are preserved as unavailable cells.
+def test_collect_statistics_marks_missing_result(step_factory, storage) -> None:
     storage.get_data.return_value = None
 
-    with pytest.raises(ValueError, match="Power for query"):
-        step_factory().run()
+    assert step_factory()._collect_statistics() == {"KS_": {(DistributionType.NORMAL, 0.05): {10: None}}}
 
 
 # Checks that statistics are grouped by criterion, alternative and sample size.
@@ -198,17 +197,18 @@ def test_get_power_result_from_storage_builds_query(
     assert result == [True]
 
 
-# Checks that a missing power result raises a ValueError mentioning the query.
-def test_get_power_result_from_storage_raises_when_missing(
+# Checks that a missing power result is returned as an unavailable result.
+def test_get_power_result_from_storage_returns_none_when_missing(
     step_factory, storage, mock_criterion_config, mock_alternative
 ) -> None:
     storage.get_data.return_value = None
     step = step_factory()
 
-    with pytest.raises(ValueError, match="Power for query"):
-        step._get_power_result_from_storage(
-            criterion_config=mock_criterion_config,
-            sample_size=10,
-            alternative=mock_alternative,
-            significance_level=0.05,
-        )
+    result = step._get_power_result_from_storage(
+        criterion_config=mock_criterion_config,
+        sample_size=10,
+        alternative=mock_alternative,
+        significance_level=0.05,
+    )
+
+    assert result is None
