@@ -166,7 +166,7 @@ def test_generation_run_status_storage_marks_only_generation_step(storage: Gener
     run_id = storage.create_run(_run())
     status_storage = GenerationRunStatusStorage(storage)
 
-    status_storage.set_step_status(run_id, ExperimentStep.GENERATION, StepStatus.DONE)
+    status_storage.set_step_status(experiment_id=run_id, step=ExperimentStep.GENERATION, status=StepStatus.DONE)
 
     stored = storage.get_run(run_id)
     assert stored is not None
