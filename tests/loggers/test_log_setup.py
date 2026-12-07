@@ -145,3 +145,16 @@ def test_setup_logging_adds_file_handler_to_user_config():
     # The JSON formatter must be defined even in a bare user config.
     assert passed_config["handlers"]["file"]["formatter"] == "json"
     assert "json" in passed_config["formatters"]
+
+
+def test_setup_logging_applies_notset_level():
+    config = {}
+
+    with patch("logging.config.dictConfig") as dict_config:
+        # logging.NOTSET is zero and must not be treated as a missing level.
+        setup_logging(config, level=0)
+
+    passed_config = dict_config.call_args.args[0]
+
+    assert passed_config["handlers"]["console"]["level"] == 0
+    assert passed_config["root"]["level"] == 0

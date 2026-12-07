@@ -95,7 +95,7 @@ def setup_logging(config: Any, level: int | str | None = None, filename: str | N
         }
         log_config.setdefault("root", {}).setdefault("handlers", []).append("file")
 
-    if level:
+    if level is not None:
         handlers = log_config.get("handlers")
         if isinstance(handlers, dict):
             for handler in handlers.values():

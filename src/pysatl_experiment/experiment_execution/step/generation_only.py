@@ -11,6 +11,7 @@ from pysatl_criterion.utils.generator import get_available_generator
 from typing_extensions import override
 
 from pysatl_experiment.experiment_execution.step.abstract_experiment_step import IExperimentStep
+from pysatl_experiment.loggers.multiprocessing import WorkerLogListener, configure_worker_logging
 from pysatl_experiment.persistence.generated_samples_storage import GeneratedSamplesStorage
 from pysatl_experiment.persistence.models.generated_samples import GeneratedSampleModel
 
@@ -107,8 +108,13 @@ class GenerationOnlyStep(IExperimentStep):
             self._store_results(map(_generate_sample, tasks))
         elif tasks:
             chunksize = max(1, len(tasks) // (self.step_data.parallel_workers * 4))
-            with ProcessPoolExecutor(max_workers=self.step_data.parallel_workers) as executor:
-                self._store_results(executor.map(_generate_sample, tasks, chunksize=chunksize))
+            with WorkerLogListener() as log_ctx:
+                with ProcessPoolExecutor(
+                    max_workers=self.step_data.parallel_workers,
+                    initializer=configure_worker_logging,
+                    initargs=(log_ctx.queue, log_ctx.level),
+                ) as executor:
+                    self._store_results(executor.map(_generate_sample, tasks, chunksize=chunksize))
 
     def _store_results(self, results) -> None:
         batch = []
