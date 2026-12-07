@@ -122,6 +122,29 @@ def test_init_marks_storage_as_initialized() -> None:
     assert storage._initialized is True
 
 
+# Checks that a legacy SQLite schema produces an actionable migration error.
+def test_init_rejects_legacy_schema_with_migration_hint(tmp_path) -> None:
+    import sqlite3
+
+    db_path = tmp_path / "legacy.sqlite"
+    with sqlite3.connect(db_path) as connection:
+        connection.execute(
+            "CREATE TABLE experiments ("
+            "id INTEGER PRIMARY KEY, "
+            "is_generation_done INTEGER DEFAULT 0, "
+            "is_execution_done INTEGER DEFAULT 0, "
+            "is_report_building_done INTEGER DEFAULT 0)"
+        )
+
+    storage = AlchemyExperimentStorage(db_url=f"sqlite:///{db_path.as_posix()}")
+
+    with pytest.raises(RuntimeError, match="migrate_step_statuses") as exc_info:
+        storage.init()
+
+    assert "generation_status" in str(exc_info.value)
+    assert storage._initialized is False
+
+
 # Checks that the ORM model name and composite unique key are as documented.
 def test_orm_model_table_and_unique_constraint() -> None:
     table = cast(Table, AlchemyExperiment.__table__)

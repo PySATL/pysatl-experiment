@@ -198,6 +198,22 @@ class AlchemyExperimentStorage(AbstractDbStore, IExperimentStorage):
         Must be called before any database operations.
         """
         super().init()
+
+        from sqlalchemy import inspect
+
+        engine = self.session.get_bind()
+        if engine.dialect.name == "sqlite":
+            columns = {column["name"] for column in inspect(engine).get_columns(AlchemyExperiment.__tablename__)}
+            required_columns = {*self._STEP_STATUS_FIELDS.values(), "tasks_failed", "tasks_total"}
+            missing_columns = sorted(required_columns.difference(columns))
+            if missing_columns:
+                missing = ", ".join(missing_columns)
+                raise RuntimeError(
+                    f"Database schema for table 'experiments' is outdated: missing columns: {missing}. "
+                    "Run `python -m pysatl_experiment.persistence.migrations.migrate_step_statuses <db_path>` "
+                    "before starting the experiment."
+                )
+
         self._initialized = True
 
     @staticmethod
