@@ -137,6 +137,44 @@ class TestAdaptiveScheduler:
         assert len(results) == 5
         assert set(results) == {0, 1, 2, 3, 4}
 
+    def test_newly_submitted_task_does_not_wait_for_initial_straggler(self, monkeypatch):
+        from concurrent.futures import ThreadPoolExecutor
+
+        class ControlledExecutor:
+            """Executor double whose futures are completed explicitly by the test."""
+
+            def __init__(self, max_workers=None, mp_context=None, initializer=None, initargs=()) -> None:
+                self.futures: list[Future] = []
+
+            def submit(self, fn, *args, **kwargs) -> Future:
+                future: Future = Future()
+                if len(self.futures) == 1:
+                    future.set_result("initial-fast")
+                elif len(self.futures) == 2:
+                    future.set_result("new-fast")
+                self.futures.append(future)
+                return future
+
+            def shutdown(self, wait=True) -> None:
+                pass
+
+        monkeypatch.setattr(scheduler_module, "ProcessPoolExecutor", ControlledExecutor)
+
+        with Scheduler(max_workers=2) as scheduler:
+            executor = scheduler._executor
+            assert isinstance(executor, ControlledExecutor)
+            iterator = scheduler.iterate_results([_test_success_task] * 3)
+
+            assert next(iterator) == "initial-fast"
+            assert len(executor.futures) == 2
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                pending_result = pool.submit(next, iterator)
+                try:
+                    assert pending_result.result(timeout=1) == "new-fast"
+                finally:
+                    executor.futures[0].set_result("initial-slow")
+
 
 # Checks that starting an already running scheduler is rejected.
 def test_start_twice_raises_runtime_error():

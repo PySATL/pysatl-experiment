@@ -2,7 +2,7 @@
 
 import logging
 from collections.abc import Callable, Iterator, Sequence
-from concurrent.futures import Future, ProcessPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from dataclasses import dataclass
 from multiprocessing.context import BaseContext
 from typing import Any
@@ -206,7 +206,8 @@ class Scheduler:
             submitted += 1
 
         while futures:
-            for future in as_completed(futures):
+            completed, _ = wait(futures, return_when=FIRST_COMPLETED)
+            for future in completed:
                 index = futures.pop(future)
                 try:
                     yield future.result()
