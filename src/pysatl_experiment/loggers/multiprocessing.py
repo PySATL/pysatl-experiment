@@ -175,7 +175,15 @@ class WorkerLogListener:
         exc_tb : object | None
             Exception traceback.
         """
-        if self._listener is not None:
-            self._listener.stop()
-            self._listener = None
+        listener = self._listener
+        queue = self._queue
+        self._listener = None
         self._queue = None
+
+        try:
+            if listener is not None:
+                listener.stop()
+        finally:
+            if queue is not None:
+                queue.close()
+                queue.join_thread()

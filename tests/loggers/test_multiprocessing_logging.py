@@ -135,3 +135,17 @@ def test_scheduler_runs_worker_initializer() -> None:
             assert scheduler.run([partial(_log_from_worker, 0)]) == [0]
 
     assert any(r.getMessage() == "worker message 0" for r in records)
+
+
+def test_worker_log_listener_releases_queue_resources(mocker) -> None:
+    """Stopping the listener must also release the queue's pipe and feeder thread."""
+    mp_context = mocker.MagicMock()
+    queue = mp_context.Queue.return_value
+    listener_type = mocker.patch("pysatl_experiment.loggers.multiprocessing.QueueListener")
+
+    with WorkerLogListener(mp_context=mp_context):
+        pass
+
+    listener_type.return_value.stop.assert_called_once_with()
+    queue.close.assert_called_once_with()
+    queue.join_thread.assert_called_once_with()
