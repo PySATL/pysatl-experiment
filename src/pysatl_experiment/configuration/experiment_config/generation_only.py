@@ -5,6 +5,7 @@ from typing import Any
 
 from pysatl_criterion import DistributionType
 
+from pysatl_experiment.configuration.defaults import DEFAULT_PARALLEL_WORKERS
 from pysatl_experiment.configuration.models.experiment_type import ExperimentType
 from pysatl_experiment.configuration.models.run_mode import RunMode
 
@@ -21,4 +22,4 @@ class GenerationOnlyExperimentConfig:
     samples_count: int
     parameter_config: dict[str, dict[str, Any]]
     seed: int
-    parallel_workers: int = 1
+    parallel_workers: int = DEFAULT_PARALLEL_WORKERS

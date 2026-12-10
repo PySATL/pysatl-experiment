@@ -2,6 +2,7 @@
 
 from click import BadParameter, argument, command, echo
 
+from pysatl_experiment.configuration.defaults import default_experiment_settings
 from pysatl_experiment.utils.experiment_utils import (
     is_experiment_exists,
     normalize_experiment_name,
@@ -38,15 +39,8 @@ def create(name: str) -> None:
 
     experiment_data = {
         "name": name,
-        "config": {
-            "generator_type": "standard",
-            "executor_type": "standard",
-            "report_builder_type": "standard",
-            "run_mode": "reuse",
-            "report_mode": "with-chart",
-            "parallel_workers": 1,
-        },
-    }  # TODO: default settings to constant?
+        "config": default_experiment_settings(),
+    }
 
     save_experiment_data(name, experiment_data)
 
