@@ -11,6 +11,7 @@ class ExperimentType(str, Enum):
     POWER = "power"
     TIME_COMPLEXITY = "time_complexity"
     GENERATION_ONLY = "generation_only"
+    EFFICIENCY = "efficiency"
 
     @classmethod
     def list(cls) -> list[str]:

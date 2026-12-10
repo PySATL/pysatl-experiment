@@ -26,9 +26,11 @@ from pysatl_experiment.cli.validation.schemas.experiment import CriticalValueCon
 from pysatl_experiment.cli.validation.schemas.experiment import ExperimentConfig as ExperimentInputSchema
 from pysatl_experiment.cli.validation.schemas.experiment import GenerationOnlyConfig as PydanticGenerationOnlyConfig
 from pysatl_experiment.cli.validation.schemas.experiment import PowerConfig as PydanticPowerConfig
+from pysatl_experiment.cli.validation.schemas.experiment import EfficiencyConfig as PydanticEfficiencyConfig
 from pysatl_experiment.cli.validation.schemas.experiment import TimeComplexityConfig as PydanticTimeComplexityConfig
 from pysatl_experiment.configuration.experiment_config import ExperimentConfig
 from pysatl_experiment.configuration.experiment_config import PowerExperimentConfig as LegacyPowerExperimentConfig
+from pysatl_experiment.configuration.experiment_config import EfficiencyExperimentConfig as LegacyEfficiencyExperimentConfig
 from pysatl_experiment.configuration.experiment_config.critical_value_experiment_config import (
     CriticalValueExperimentConfig as LegacyCriticalValueExperimentConfig,
 )
@@ -329,6 +331,7 @@ PYDANTIC_TO_LEGACY_MAP = {
     PydanticPowerConfig: LegacyPowerExperimentConfig,
     PydanticCriticalValueConfig: LegacyCriticalValueExperimentConfig,
     PydanticTimeComplexityConfig: LegacyTimeComplexityExperimentConfig,
+    PydanticEfficiencyConfig: LegacyEfficiencyExperimentConfig,
 }
 
 

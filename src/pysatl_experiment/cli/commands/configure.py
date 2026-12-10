@@ -195,6 +195,27 @@ def _configure_significance_levels(experiment_config: dict, levels: tuple[float,
     levels_list = list(levels)
     experiment_config["significance_levels"] = levels_list
 
+def _configure_measure(experiment_config: dict, measure: str | None):
+    if measure is None:
+        return
+
+    experiment_type = experiment_config.get("experiment_type")
+    if experiment_type != ExperimentType.EFFICIENCY.value:
+        raise BadParameter("Measure is only supported for efficiency experiments.")
+
+    experiment_config["measure"] = measure.lower()
+
+
+def _configure_method(experiment_config: dict, method: str | None):
+    if method is None:
+        return
+
+    experiment_type = experiment_config.get("experiment_type")
+    if experiment_type != ExperimentType.EFFICIENCY.value:
+        raise BadParameter("Computation method is only supported for efficiency experiments.")
+
+    experiment_config["method"] = method.lower()
+
 
 @command()
 @argument("name")
@@ -224,6 +245,18 @@ def _configure_significance_levels(experiment_config: dict, levels: tuple[float,
     type=Choice(DistributionType.list()),
     help="Hypothesis GoF type. Example: normal",
 )
+@option(
+    "-m",
+    "--measure",
+    type=Choice(["hl", "bahadur"]),
+    help="Efficiency measure. Example: hl",
+)
+@option(
+    "-meth",
+    "--method",
+    type=Choice(["numeric", "analytic"]),
+    help="Efficiency computation method. Example: numeric",
+)
 @option("-gt", "--generator-type", type=Choice(StepType.list()), help="Generator type. Example: standard")
 @option(
     "-expt",
@@ -246,6 +279,8 @@ def configure(
     name: str,
     alternative: tuple[str],
     connection: str,
+    measure: str | None,
+    method: str | None,
     levels: tuple[float, ...],
     size: tuple[int, ...],
     run_mode: str,
@@ -271,6 +306,10 @@ def configure(
         Alternative generators configuration strings.
     connection : str
         Storage connection string.
+    measure : str | None
+        Efficiency measure code.
+    method : str | None
+        Efficiency computation method.
     levels : tuple[float, ...]
         Significance levels.
     size : tuple[int, ...]
@@ -306,6 +345,8 @@ def configure(
 
     _configure_experiment_type(experiment_config, experiment_type)
     _configure_storage_connection(experiment_config, connection)
+    _configure_measure(experiment_config, measure)
+    _configure_method(experiment_config, method)
     _configure_significance_levels(experiment_config, levels)
     _configure_sample_sizes(experiment_config, size)
     _configure_run_mode(experiment_config, run_mode)
