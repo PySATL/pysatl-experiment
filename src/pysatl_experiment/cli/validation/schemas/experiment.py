@@ -16,6 +16,7 @@ from pysatl_criterion.utils.distribution import get_available_distribution_descr
 from pysatl_experiment.cli.validation.commands.checker import SQLiteCriticalValueChecker
 from pysatl_experiment.cli.validation.schemas.alternative import Alternative
 from pysatl_experiment.cli.validation.schemas.criteria import CriteriaConfig, Criterion
+from pysatl_experiment.configuration.defaults import DEFAULT_PARALLEL_WORKERS
 from pysatl_experiment.configuration.models.report_mode import ReportMode
 from pysatl_experiment.configuration.models.run_mode import RunMode
 from pysatl_experiment.configuration.models.step_type import StepType
@@ -359,7 +360,7 @@ class GenerationOnlyConfig(BaseModel):
     samples_count: int = Field(gt=0)
     parameters: dict[str, ParameterSpec]
     seed: int = Field(ge=0, le=2**63 - 1)
-    parallel_workers: int = Field(default=1, gt=0)
+    parallel_workers: int = Field(default=DEFAULT_PARALLEL_WORKERS, gt=0)
     run_mode: RunMode
     storage_connection: str = Field(min_length=1)
 
