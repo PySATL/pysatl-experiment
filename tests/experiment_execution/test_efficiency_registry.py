@@ -1,10 +1,13 @@
-﻿"""Tests for the efficiency registries."""
+"""Tests for the efficiency registries."""
 
-from pysatl_experiment.experiment_execution.step.execution_step.efficiency.efficiency_calculators import \
-    IEfficiencyCalculator
+from pysatl_experiment.experiment_execution.step.execution_step.efficiency.efficiency_calculators import (
+    IEfficiencyCalculator,
+)
 from pysatl_experiment.experiment_execution.step.execution_step.efficiency.efficiency_measures import IEfficiencyMeasure
-from pysatl_experiment.experiment_execution.step.execution_step.efficiency.efficiency_registry import MEASURES, \
-    CALCULATORS
+from pysatl_experiment.experiment_execution.step.execution_step.efficiency.efficiency_registry import (
+    CALCULATORS,
+    MEASURES,
+)
 
 
 # Checks that the Hodges-Lehmann measure is registered.

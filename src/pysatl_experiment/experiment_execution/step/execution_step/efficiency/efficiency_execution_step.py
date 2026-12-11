@@ -1,4 +1,4 @@
-﻿"""Efficiency experiment execution step."""
+"""Efficiency experiment execution step."""
 
 from dataclasses import dataclass
 

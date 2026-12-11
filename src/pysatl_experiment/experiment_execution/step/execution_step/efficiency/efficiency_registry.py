@@ -1,4 +1,4 @@
-﻿"""Efficiency measure and calculation registries."""
+"""Efficiency measure and calculation registries."""
 
 from pysatl_experiment.experiment_execution.step.execution_step.efficiency.efficiency_calculators import (
     AnalyticCalculator,
@@ -9,6 +9,7 @@ from pysatl_experiment.experiment_execution.step.execution_step.efficiency.effic
     HodgesLehmannMeasure,
     IEfficiencyMeasure,
 )
+
 
 MEASURES: dict[str, IEfficiencyMeasure] = {
     "hl": HodgesLehmannMeasure(),

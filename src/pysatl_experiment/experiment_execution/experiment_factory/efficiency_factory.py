@@ -1,8 +1,8 @@
-﻿"""Efficiency experiment factory."""
-
-from typing_extensions import override
+"""Efficiency experiment factory."""
 
 from pysatl_criterion.persistence.models.base import IDataStorage
+from typing_extensions import override
+
 from pysatl_experiment.configuration.experiment_data.efficiency import EfficiencyExperimentData
 from pysatl_experiment.experiment_execution.experiment_factory.abstract_experiment_factory import (
     AbstractExperimentFactory,
@@ -16,12 +16,11 @@ from pysatl_experiment.experiment_execution.step.execution_step.efficiency.effic
     CALCULATORS,
     MEASURES,
 )
+from pysatl_experiment.experiment_execution.step.execution_step.execution_step_data import HypothesisGeneratorData
 from pysatl_experiment.experiment_execution.step.report_step.efficiency.efficiency_report_step import (
     EfficiencyReportBuildingStep,
 )
 from pysatl_experiment.persistence.criterion_efficiency_storage import AlchemyEfficiencyStorage
-
-from pysatl_experiment.experiment_execution.step.execution_step.execution_step_data import HypothesisGeneratorData
 from pysatl_experiment.persistence.criterion_power_storage import AlchemyPowerStorage
 from pysatl_experiment.persistence.models.efficiency import IEfficiencyStorage
 from pysatl_experiment.persistence.models.experiment import IExperimentStorage

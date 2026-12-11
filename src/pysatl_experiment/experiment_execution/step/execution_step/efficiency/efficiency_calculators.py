@@ -1,9 +1,11 @@
-﻿"""Efficiency calculation strategies."""
+"""Efficiency calculation strategies."""
 
 from abc import ABC, abstractmethod
 
 from pysatl_experiment.experiment_execution.step.execution_step.efficiency.efficiency_measures import (
-    IEfficiencyMeasure, EfficiencyData)
+    EfficiencyData,
+    IEfficiencyMeasure,
+)
 
 
 class IEfficiencyCalculator(ABC):

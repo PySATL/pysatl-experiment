@@ -1,4 +1,4 @@
-﻿"""Efficiency experiment data model."""
+"""Efficiency experiment data model."""
 
 from dataclasses import dataclass
 

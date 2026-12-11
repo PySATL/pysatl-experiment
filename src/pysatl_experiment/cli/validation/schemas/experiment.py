@@ -314,6 +314,7 @@ class TimeComplexityConfig(BaseExperimentConfig):
     experiment_type: Literal["time_complexity"]
     pass
 
+
 class EfficiencyConfig(BaseExperimentConfig):
     """
     Configuration for efficiency estimation experiments.
@@ -337,6 +338,7 @@ class EfficiencyConfig(BaseExperimentConfig):
     significance_levels: list[float]
     measure: Literal["hl", "bahadur"] = "hl"
     method: Literal["numeric", "analytic"] = "numeric"
+
 
 class FixedParameter(BaseModel):
     """Fixed distribution parameter value."""
@@ -432,7 +434,7 @@ class GenerationOnlyConfig(BaseModel):
         return parameter.value if isinstance(parameter, FixedParameter) else parameter.high
 
 
-Experiment = (PowerConfig | CriticalValueConfig | TimeComplexityConfig | GenerationOnlyConfig | EfficiencyConfig)
+Experiment = PowerConfig | CriticalValueConfig | TimeComplexityConfig | GenerationOnlyConfig | EfficiencyConfig
 
 
 class ExperimentConfig(BaseModel):

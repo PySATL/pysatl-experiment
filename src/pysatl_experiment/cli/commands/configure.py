@@ -195,6 +195,7 @@ def _configure_significance_levels(experiment_config: dict, levels: tuple[float,
     levels_list = list(levels)
     experiment_config["significance_levels"] = levels_list
 
+
 def _configure_measure(experiment_config: dict, measure: str | None):
     if measure is None:
         return

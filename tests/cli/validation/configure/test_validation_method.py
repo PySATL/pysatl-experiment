@@ -1,4 +1,4 @@
-﻿"""Tests for the efficiency computation method configuration option."""
+"""Tests for the efficiency computation method configuration option."""
 
 from unittest.mock import MagicMock, patch
 

@@ -15,11 +15,11 @@ from pysatl_experiment.cli.validation.schemas.criteria import Criterion
 from pysatl_experiment.cli.validation.schemas.experiment import (
     BaseExperimentConfig,
     CriticalValueConfig,
+    EfficiencyConfig,
     ExperimentConfig,
     FixedParameter,
     GenerationOnlyConfig,
     PowerConfig,
-    EfficiencyConfig,
     RandomUniformParameter,
     TimeComplexityConfig,
 )
@@ -52,6 +52,7 @@ def power_config_data(**overrides: Any) -> dict[str, Any]:
     data = base_config_data(experiment_type="power", alternatives=[], significance_levels=[0.05])
     data.update(overrides)
     return data
+
 
 def efficiency_config_data(**overrides: Any) -> dict[str, Any]:
     """Build a fully valid raw mapping for an efficiency configuration."""

@@ -1,4 +1,4 @@
-﻿"""
+"""
 Efficiency measures and the shared evaluation context.
 
 This module defines the data container passed to every measure, the
