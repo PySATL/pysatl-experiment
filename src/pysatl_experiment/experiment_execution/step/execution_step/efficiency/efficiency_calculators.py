@@ -3,9 +3,7 @@
 from abc import ABC, abstractmethod
 
 from pysatl_experiment.experiment_execution.step.execution_step.efficiency.efficiency_measures import (
-    EfficiencyData,
-    IEfficiencyMeasure,
-)
+    IEfficiencyMeasure, EfficiencyData)
 
 
 class IEfficiencyCalculator(ABC):

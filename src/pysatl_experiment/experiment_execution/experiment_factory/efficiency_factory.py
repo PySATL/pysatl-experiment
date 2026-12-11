@@ -4,7 +4,6 @@ from typing_extensions import override
 
 from pysatl_criterion.persistence.models.base import IDataStorage
 from pysatl_experiment.configuration.experiment_data.efficiency import EfficiencyExperimentData
-from pysatl_experiment.configuration.generator_registry import to_code
 from pysatl_experiment.experiment_execution.experiment_factory.abstract_experiment_factory import (
     AbstractExperimentFactory,
 )
