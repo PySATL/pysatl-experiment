@@ -125,13 +125,7 @@ def test_run_mode_with_valid_mode(
 
 
 def test_run_mode_list_matches_enum() -> None:
-    """Tests the `RunMode.list()` contract directly.
-
-    The CLI builds its `click.Choice` from `RunMode.list()`, so a value that
-    exists in the enum but not in the list is rejected by the CLI, and a value
-    that exists in the list but not in the enum is accepted and then read from
-    an enum member that does not exist. This test fails when the two drift.
-    """
+    """The CLI choice list and the enum members must not drift apart."""
     assert RunMode.list() == [member.value for member in RunMode]
     assert len(RunMode.list()) == len(set(RunMode.list()))
 
@@ -143,12 +137,7 @@ def test_run_mode_list_values_are_accepted_by_the_cli(
     save_experiment_config: MagicMock,
     runner: CliRunner,
 ) -> None:
-    """Tests that every `RunMode.list()` value is a valid CLI choice.
-
-    A stale or hand-written list entry fails here even if the contract above
-    still holds for the enum, because Click validates the argument against the
-    list, not against the enum.
-    """
+    """Every `RunMode.list()` value must be accepted as a CLI choice."""
     for mode in RunMode.list():
         result = runner.invoke(
             configure,
