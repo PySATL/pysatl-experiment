@@ -70,13 +70,13 @@ def test_run_mode_with_invalid_mode(
 @patch("pysatl_experiment.cli.commands.configure.save_experiment_config")
 @patch("pysatl_experiment.cli.commands.configure.read_experiment_data")
 @patch("pysatl_experiment.cli.commands.configure.is_experiment_exists", return_value=True)
-@pytest.mark.parametrize("valid_mode", [e for e in RunMode])
+@pytest.mark.parametrize("valid_mode", RunMode.list())
 def test_run_mode_with_valid_mode(
     is_experiment_exists: MagicMock,
     read_experiment_data: MagicMock,
     save_experiment_config: MagicMock,
     runner: CliRunner,
-    valid_mode: RunMode,
+    valid_mode: str,
 ) -> None:
     """Tests the `run_mode` command logic in isolation with valid arguments.
 
@@ -96,7 +96,7 @@ def test_run_mode_with_valid_mode(
         [
             experiment_name,
             "-rm",
-            valid_mode.value,
+            valid_mode,
             "-cr",
             "KS",
             "-l",
@@ -117,10 +117,48 @@ def test_run_mode_with_valid_mode(
     assert result.exit_code == 0
     assert result.exception is None
 
-    assert initial_config["run_mode"] == valid_mode.value
+    assert initial_config["run_mode"] == valid_mode
 
     is_experiment_exists.assert_called_once_with(experiment_name)
     read_experiment_data.assert_called_once_with(experiment_name)
     save_experiment_config.assert_called_once_with(experiment_name, initial_config)
 
-    # TODO: keep RunMode.list() in sync with RunMode (tests parametrized by enum, not list)
+
+def test_run_mode_list_matches_enum() -> None:
+    """The CLI choice list and the enum members must not drift apart."""
+    assert RunMode.list() == [member.value for member in RunMode]
+    assert len(RunMode.list()) == len(set(RunMode.list()))
+
+
+@patch("pysatl_experiment.cli.commands.configure.save_experiment_config")
+@patch("pysatl_experiment.cli.commands.configure.is_experiment_exists")
+def test_run_mode_list_values_are_accepted_by_the_cli(
+    is_experiment_exists: MagicMock,
+    save_experiment_config: MagicMock,
+    runner: CliRunner,
+) -> None:
+    """Every `RunMode.list()` value must be accepted as a CLI choice."""
+    for mode in RunMode.list():
+        result = runner.invoke(
+            configure,
+            [
+                "my-test-experiment",
+                "-rm",
+                mode,
+                "-cr",
+                "KS",
+                "-l",
+                "0.05",
+                "-s",
+                "23",
+                "-c",
+                "154",
+                "-h",
+                "normal",
+                "-expt",
+                "critical_value",
+                "-con",
+                "sqlite:///pysatl.sqlite",
+            ],
+        )
+        assert "Invalid value for '-rm'" not in result.output, mode
