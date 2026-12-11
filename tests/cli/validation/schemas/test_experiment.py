@@ -19,6 +19,7 @@ from pysatl_experiment.cli.validation.schemas.experiment import (
     FixedParameter,
     GenerationOnlyConfig,
     PowerConfig,
+    EfficiencyConfig,
     RandomUniformParameter,
     TimeComplexityConfig,
 )
@@ -49,6 +50,18 @@ def base_config_data(**overrides: Any) -> dict[str, Any]:
 def power_config_data(**overrides: Any) -> dict[str, Any]:
     """Build a fully valid raw mapping for a power configuration."""
     data = base_config_data(experiment_type="power", alternatives=[], significance_levels=[0.05])
+    data.update(overrides)
+    return data
+
+def efficiency_config_data(**overrides: Any) -> dict[str, Any]:
+    """Build a fully valid raw mapping for an efficiency configuration."""
+    data = base_config_data(
+        experiment_type="efficiency",
+        alternatives=[{"generator_name": "NormalGenerator", "parameters": [0.04, 1.0]}],
+        significance_levels=[0.05],
+        measure="hl",
+        method="numeric",
+    )
     data.update(overrides)
     return data
 
@@ -539,3 +552,43 @@ def test_experiment_config_check_config_returns_present_config() -> None:
     config = generation_only_data()
 
     assert ExperimentConfig.check_config(config) is config
+
+
+# Checks that a valid efficiency configuration is accepted.
+def test_efficiency_config_accepts_valid_input() -> None:
+    config = EfficiencyConfig(**efficiency_config_data())
+
+    assert config.experiment_type == "efficiency"
+    assert config.measure == "hl"
+    assert config.method == "numeric"
+
+
+# Checks that measure and method have defaults.
+def test_efficiency_config_defaults() -> None:
+    data = efficiency_config_data()
+    data.pop("measure")
+    data.pop("method")
+
+    config = EfficiencyConfig(**data)
+
+    assert config.measure == "hl"
+    assert config.method == "numeric"
+
+
+# Checks that unknown measures are rejected.
+def test_efficiency_config_rejects_unknown_measure() -> None:
+    with pytest.raises(ValidationError):
+        EfficiencyConfig(**efficiency_config_data(measure="unknown"))
+
+
+# Checks that unknown methods are rejected.
+def test_efficiency_config_rejects_unknown_method() -> None:
+    with pytest.raises(ValidationError):
+        EfficiencyConfig(**efficiency_config_data(method="monte_carlo"))
+
+
+# Checks that the discriminated union resolves to the efficiency config.
+def test_experiment_config_resolves_efficiency() -> None:
+    parsed = ExperimentConfig.model_validate({"name": "eff", "config": efficiency_config_data()})
+
+    assert isinstance(parsed.config, EfficiencyConfig)
