@@ -15,6 +15,7 @@ from pysatl_experiment.experiment_execution.experiment_factory import (
     PowerExperimentFactory,
     TimeComplexityExperimentFactory,
 )
+from pysatl_experiment.experiment_execution.experiment_factory.efficiency_factory import EfficiencyExperimentFactory
 from pysatl_experiment.experiment_execution.experiment_steps import ExperimentSteps
 from pysatl_experiment.loggers import setup_logging
 from pysatl_experiment.utils.experiment_utils import is_experiment_exists, read_experiment_data
@@ -81,6 +82,7 @@ def _build_experiment(experiment_data: ExperimentData) -> ExperimentSteps:
         ExperimentType.CRITICAL_VALUE: CriticalValueExperimentFactory,
         ExperimentType.TIME_COMPLEXITY: TimeComplexityExperimentFactory,
         ExperimentType.GENERATION_ONLY: GenerationOnlyExperimentFactory,
+        ExperimentType.EFFICIENCY: EfficiencyExperimentFactory,
     }
 
     experiment_type = experiment_data.config.experiment_type
