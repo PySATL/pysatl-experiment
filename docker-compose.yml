@@ -1,6 +1,6 @@
 services:
   pysatl-experiment:
-    image: pysatl-experiment:latest
+    image: ${PYSATL_EXPERIMENT_IMAGE:-pysatl/pysatl-experiment:latest}
     build:
       context: .
     container_name: pysatl-experiment

@@ -5,9 +5,10 @@ configuration files are supported; the old package and CLI are not included.
 
 ## Build and inspect
 
-From the repository root, build using the committed dependency lock file:
+From the repository root, select a local image tag and build using the committed dependency lock file:
 
 ```bash
+export PYSATL_EXPERIMENT_IMAGE=pysatl-experiment:local
 docker compose build
 docker compose run --rm pysatl-experiment --help
 ```
@@ -190,7 +191,11 @@ Images are published to
 | `latest` | Last stable release |
 | `vX.Y.Z` | Specific release |
 
-For example:
+The repository's `docker-compose.yml` defaults to the published `latest` image. Use
+`docker compose pull pysatl-experiment` from the directory containing the file.
+Set `PYSATL_EXPERIMENT_IMAGE` to select a different tag.
+
+To pull and run the image directly with Docker:
 
 ```bash
 docker pull pysatl/pysatl-experiment:latest
