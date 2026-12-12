@@ -209,14 +209,9 @@ check pass. Prereleases and pushes to `main` do not publish Docker images.
 The image is built once for `linux/amd64`, tested, and pushed without rebuilding.
 BuildKit layers are cached between runs.
 
-On pull requests to `main`, Docker checks run only when `Dockerfile`,
-`.dockerignore`, `pyproject.toml`, `poetry.lock`, `README.md`,
-`scripts/smoke_docker.sh`, example configurations, or either CI workflow changes. Application source and
-resource changes alone do not trigger this check; they are checked in Docker
-on release or by a manual run. Superseded Docker runs for the same PR are cancelled.
-The **Docker image** workflow also supports **Run workflow** for a manual
-build and smoke check on the selected branch, without publishing or running the
-full Python CI matrix.
+Docker smoke checks run automatically for stable releases. Use **Run workflow**
+in **Docker image** to build and test an image for a PR or any selected branch
+without publishing it.
 
 To enable publishing, add repository secrets in GitHub under
 **Settings → Secrets and variables → Actions**:

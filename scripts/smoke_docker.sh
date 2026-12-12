@@ -16,16 +16,33 @@ trap cleanup EXIT
 
 locks_volume=$(docker volume create)
 owner="$(id -u):$(id -g)"
+# Keep the runner's ownership on the initially empty lock volume across containers.
+locks_mount="type=volume,source=$locks_volume,target=/app/locks,volume-nocopy"
 docker run --rm --user 0 --entrypoint sh \
-    --mount "type=volume,source=$locks_volume,target=/app/locks" \
+    --mount "$locks_mount" \
     "$image" -c 'chown "$1" /app/locks' sh "$owner"
 
+container_options=(
+    --user "$owner" --workdir /tmp
+    --mount "type=bind,source=$workspace,target=/app/user_data"
+    --mount "$locks_mount"
+    --env PYSATL_EXPERIMENT_LOCK_DIRECTORY=/app/locks
+)
+docker run --rm "${container_options[@]}" --entrypoint sh "$image" -ec '
+    for directory in /app/user_data /app/locks; do
+        if ! test -w "$directory"; then
+            printf "Smoke test user %s cannot write to %s\n" "$(id -u):$(id -g)" "$directory" >&2
+            ls -ld "$directory" >&2
+            exit 1
+        fi
+    done
+'
+
 run_cli() {
-    docker run --rm -i --user "$owner" --workdir /tmp \
-        --mount "type=bind,source=$workspace,target=/app/user_data" \
-        --mount "type=volume,source=$locks_volume,target=/app/locks" \
-        --env PYSATL_EXPERIMENT_LOCK_DIRECTORY=/app/locks \
-        "$image" "$@"
+    printf 'Smoke CLI:' >&2
+    printf ' %q' "$@" >&2
+    printf '\n' >&2
+    docker run --rm -i "${container_options[@]}" "$image" "$@"
 }
 
 examples=(

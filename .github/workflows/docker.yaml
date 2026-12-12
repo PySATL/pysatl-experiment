@@ -1,9 +1,6 @@
 name: Docker image
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
   workflow_call:
 
@@ -11,48 +8,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: docker-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: docker-${{ github.event_name }}-${{ github.ref }}
 
 env:
   DOCKER_IMAGE: pysatl/pysatl-experiment
 
 jobs:
-  changes:
-    name: Select Docker checks
-    runs-on: ubuntu-22.04
-    outputs:
-      changed: ${{ steps.filter.outputs.changed }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Check Docker build inputs
-        id: filter
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [[ "$EVENT_NAME" != pull_request ]]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          elif git diff --quiet "$BASE_SHA...$HEAD_SHA" -- \
-            Dockerfile .dockerignore pyproject.toml poetry.lock README.md experiment_example/configs \
-            .github/workflows/ci.yaml .github/workflows/docker.yaml scripts/smoke_docker.sh; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            status=$?
-            if [[ "$status" -ne 1 ]]; then
-              exit "$status"
-            fi
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
-
   docker-smoke:
     name: Docker image smoke check
-    needs: [changes]
-    if: needs.changes.outputs.changed == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
