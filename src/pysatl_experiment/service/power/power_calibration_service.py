@@ -43,6 +43,7 @@ class PowerCalibrationService:
                             alpha,
                             minimum=task.calibration_min_samples,
                             maximum=task.catalog_max_statistics,
+                            null_generator=series.null_generator,
                         )
                         if calibration.identity != series.calibration or calibration.significance_level != alpha:
                             raise ValueError("Catalog returned a mismatched calibration")

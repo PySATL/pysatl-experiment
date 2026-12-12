@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
+from pysatl_criterion.hypothesis_testing.limit_distribution import (
+    AbstractLimitDistributionResolver,
+    MonteCarloLimitDistributionResolver,
+)
 from pysatl_criterion.persistence.models.distribution_key import DistributionKey
 from pysatl_criterion.persistence.sqlalchemy.database import AlchemyDatabase
 from typing_extensions import override
@@ -17,9 +22,12 @@ from pysatl_experiment.service.criterion.unavailable_limit_distribution_resolver
 )
 from pysatl_experiment.types.criterion.resolved_criterion_spec import ResolvedCriterionSpec
 from pysatl_experiment.types.critical_value.calibration_identity import CalibrationIdentity
+from pysatl_experiment.types.generation.resolved_generator_spec import ResolvedGeneratorSpec
 
 
 if TYPE_CHECKING:
+    from pysatl_criterion.generator.model import AbstractRVSGenerator
+
     from pysatl_experiment.factory.criterion.pysatl_cached_decision_method_factory import (
         PysatlCachedDecisionMethodFactory,
     )
@@ -30,9 +38,15 @@ class PysatlCalibrationResolver(AbstractCalibrationResolver):
     """Generate only absent sources; invalid or undersized stored sources remain errors."""
 
     def __init__(
-        self, criteria: PysatlCriterionFactory, methods: PysatlCachedDecisionMethodFactory, database: AlchemyDatabase
+        self,
+        criteria: PysatlCriterionFactory,
+        methods: PysatlCachedDecisionMethodFactory,
+        database: AlchemyDatabase,
+        *,
+        create_generator: Callable[[ResolvedGeneratorSpec], AbstractRVSGenerator] | None = None,
     ) -> None:
         self._criteria, self._methods, self._database = criteria, methods, database
+        self._create_generator = create_generator
 
     @override
     def resolve(
@@ -44,6 +58,7 @@ class PysatlCalibrationResolver(AbstractCalibrationResolver):
         minimum: int,
         maximum: int,
         allow_simulation: bool = True,
+        null_generator: ResolvedGeneratorSpec | None = None,
     ) -> PowerCalibration:
         """Resolve native bounds without recomputing an observed sample statistic."""
         if minimum <= 0 or maximum < minimum:
@@ -60,11 +75,21 @@ class PysatlCalibrationResolver(AbstractCalibrationResolver):
             or native.alternative().type().value != identity.alternative
         ):
             raise ValueError("Criterion does not match calibration identity")
+        fallback: AbstractLimitDistributionResolver | None = None
+        if not allow_simulation:
+            fallback = UnavailableLimitDistributionResolver()
+        elif null_generator is not None:
+            create_generator = self._create_generator
+            if create_generator is None:
+                raise ValueError("A null generator factory is required for an explicit null generator")
+            fallback = MonteCarloLimitDistributionResolver(
+                minimum, generator_factory=lambda _: create_generator(null_generator)
+            )
         service = self._methods.create_service(
             minimum,
             max_statistics=maximum,
             minimum_statistics=minimum,
-            resolver=None if allow_simulation else UnavailableLimitDistributionResolver(),
+            resolver=fallback,
         )
         result = self._database.run(
             lambda: service.resolve_critical_values(native, identity.sample_size, (level,)), write=True

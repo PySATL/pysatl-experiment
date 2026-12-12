@@ -32,8 +32,8 @@ Because these configurations are in the same directory, their default
 hypothesis parameters, criterion options, sample sizes, and significance levels
 between calibration and power. The calibration's sample count must meet the
 power configuration's minimum requirement. If no source exists, power creates
-one using the criterion library Monte Carlo chain and
-`execute.calibration_min_samples` simulations, then saves the source and caches
+one using the scenario's null generator and
+`execute.calibration_min_samples` Monte Carlo simulations, then saves the source and caches
 bounds. An existing undersized source is an error. Run critical value first when
 you need to control calibration generation and seed.
 

@@ -105,7 +105,7 @@ class PowerExperimentProvider(SQLAlchemyExperimentProvider[PowerExperimentConfig
             if catalog is None:
                 raise RuntimeError("Execution components require an open criterion catalog")
             calibration_resolver = PysatlCalibrationResolver(
-                criteria, PysatlCachedDecisionMethodFactory(catalog), catalog
+                criteria, PysatlCachedDecisionMethodFactory(catalog), catalog, create_generator=generators.create_native
             )
             runners, converter = BatchRunnerFactory(), Xhtml2PDFConverter()
             return {

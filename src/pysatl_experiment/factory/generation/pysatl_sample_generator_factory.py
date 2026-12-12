@@ -46,13 +46,17 @@ class PysatlSampleGeneratorFactory(AbstractSampleGeneratorFactory):
 
     @override
     def create(self, spec: ResolvedGeneratorSpec) -> AbstractSampleGenerator:
-        """Reject backend, revision, implementation, or resolved parameter mismatches."""
+        """Create a framework generator from a resolved specification."""
+        return PysatlSampleGenerator(self.create_native(spec))
+
+    def create_native(self, spec: ResolvedGeneratorSpec) -> AbstractRVSGenerator:
+        """Create a validated native generator for the library Monte Carlo resolver."""
         if spec.backend != "pysatl-criterion" or spec.implementation_revision != self._revision:
             raise GeneratorResolutionError("Generator specification is incompatible with this backend or revision")
         generator = self._native(spec.distribution_type, dict(spec.parameters))
         if self._describe(generator) != spec:
             raise GeneratorResolutionError("Installed generator does not match the resolved specification")
-        return PysatlSampleGenerator(generator)
+        return generator
 
     def _describe(self, generator: AbstractRVSGenerator) -> ResolvedGeneratorSpec:
         implementation = type(generator)

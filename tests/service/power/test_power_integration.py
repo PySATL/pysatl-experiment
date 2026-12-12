@@ -180,19 +180,41 @@ def test_power_counts_pdf_reuse_recovery_and_overwrite(tmp_path: Path, workers: 
 def test_missing_calibration_simulates_once_and_reuses_cache(tmp_path: Path) -> None:
     from pysatl_criterion.hypothesis_testing.limit_distribution.base import MonteCarloLimitDistributionResolver
 
+    from pysatl_experiment.factory.generation.pysatl_sample_generator_factory import PysatlSampleGeneratorFactory
+
     _, power = configurations(tmp_path)
+    null_parameters = {"mean": 4.0, "var": 2.0}
+    scenarios = [
+        scenario.model_copy(
+            update={"hypothesis": scenario.hypothesis.model_copy(update={"distribution_params": null_parameters})}
+        )
+        for scenario in power.scenarios
+    ]
+    power = power.model_copy(update={"scenarios": scenarios})
     executor = SequentialExperimentExecutor()
-    with patch.object(
-        MonteCarloLimitDistributionResolver,
-        "resolve",
-        autospec=True,
-        side_effect=MonteCarloLimitDistributionResolver.resolve,
-    ) as simulate:
+    with (
+        patch.object(
+            MonteCarloLimitDistributionResolver,
+            "resolve",
+            autospec=True,
+            side_effect=MonteCarloLimitDistributionResolver.resolve,
+        ) as simulate,
+        patch.object(
+            PysatlSampleGeneratorFactory,
+            "create_native",
+            autospec=True,
+            side_effect=PysatlSampleGeneratorFactory.create_native,
+        ) as create_generator,
+    ):
         with PowerExperimentProvider().open(power) as factory:
             plan = factory.create_planner(power).plan(power)
             assert simulate.call_count == 0
             executor.execute(plan, factory.create_steps(power))
             assert simulate.call_count == 4  # Two criteria and two sizes, shared across scenarios and levels.
+            null_calls = [
+                call for call in create_generator.call_args_list if dict(call.args[1].parameters) == null_parameters
+            ]
+            assert len(null_calls) == 4
         with PowerExperimentProvider().open(power) as factory:
             executor.execute(factory.create_planner(power).plan(power), factory.create_steps(power))
             assert simulate.call_count == 4
