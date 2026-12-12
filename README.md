@@ -1,5 +1,9 @@
 # pysatl-experiment
 
+[![PySATL CI](https://github.com/PySATL/pysatl-experiment/workflows/PySATL%20CI/badge.svg)](https://github.com/PySATL/pysatl-experiment/actions)
+[![Coverage Status](https://coveralls.io/repos/github/PySATL/pysatl-experiment/badge.svg?branch=main)](https://coveralls.io/github/PySATL/pysatl-experiment?branch=main)
+[![Documentation](https://readthedocs.org/projects/pysatl-experiment/badge)](https://pysatl-experiment.readthedocs.io)
+
 Run reproducible experiments for statistical goodness-of-fit tests. PySATL reads
 YAML or JSON configurations, saves results and run history in a database, and
 builds HTML or PDF reports.
