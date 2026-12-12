@@ -10,6 +10,7 @@ from pysatl_experiment.service.abstract_config_path_resolver import AbstractConf
 from pysatl_experiment.service.abstract_config_reader import AbstractConfigReader
 from pysatl_experiment.service.abstract_criterion import AbstractCriterion
 from pysatl_experiment.service.abstract_critical_value_service import AbstractCriticalValueService
+from pysatl_experiment.service.abstract_efficiency_estimator import AbstractEfficiencyEstimator
 from pysatl_experiment.service.abstract_experiment_command_handler import AbstractExperimentCommandHandler
 from pysatl_experiment.service.abstract_experiment_executor import AbstractExperimentExecutor
 from pysatl_experiment.service.abstract_experiment_planner import AbstractExperimentPlanner
@@ -30,6 +31,7 @@ from pysatl_experiment.service.progress.abstract_progress_scope import AbstractP
 
 
 __all__ = [
+    "AbstractEfficiencyEstimator",
     "AbstractProgressObserver",
     "AbstractProgressScope",
     "AbstractCriticalValueService",

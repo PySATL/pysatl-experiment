@@ -1,0 +1,18 @@
+# Run the critical-value and power examples before this secondary analysis.
+experiment_type: efficiency
+experiment_name: normal_control_efficiency
+storage_connection: sqlite:///../../data/normal_critical_values.sqlite
+run_mode: reuse
+power_experiment: normal_power
+# The null control keeps empirical rejection rates away from saturation across sizes.
+# This is a workflow example; its fitted slope is not an alternative-efficiency benchmark.
+scenario: normal_control
+significance_levels: [0.05]
+measure: hl
+method: numeric
+min_power: 0
+reports:
+  - template: efficiency_template
+    results_path: ../../reports/efficiency
+    report_mode: without-chart
+    output_format: html

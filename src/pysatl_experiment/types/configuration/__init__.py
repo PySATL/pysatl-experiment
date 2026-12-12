@@ -9,6 +9,7 @@ from pysatl_experiment.types.configuration.criterion_config import CriterionConf
 from pysatl_experiment.types.configuration.critical_value_execution_config import CriticalValueExecutionConfig
 from pysatl_experiment.types.configuration.critical_value_experiment_config import CriticalValueExperimentConfig
 from pysatl_experiment.types.configuration.distribution_config import DistributionConfig
+from pysatl_experiment.types.configuration.efficiency_experiment_config import EfficiencyExperimentConfig
 from pysatl_experiment.types.configuration.file_config_source import FileConfigSource
 from pysatl_experiment.types.configuration.generation_config import GenerationConfig
 from pysatl_experiment.types.configuration.loaded_config import LoadedConfig
@@ -25,6 +26,7 @@ from pysatl_experiment.types.configuration.time_complexity_experiment_config imp
 
 
 __all__ = [
+    "EfficiencyExperimentConfig",
     "ConfigurationDraft",
     "CatalogEntry",
     "PowerExperimentConfig",

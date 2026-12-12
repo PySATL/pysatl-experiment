@@ -69,7 +69,7 @@ def catalog() -> AbstractComponentCatalog:
     return result
 
 
-@pytest.mark.parametrize("kind", ["time_complexity", "critical_value", "power"])
+@pytest.mark.parametrize("kind", ["time_complexity", "critical_value", "power", "efficiency"])
 @pytest.mark.parametrize("suffix", [".json", ".yaml"])
 def test_wizard_selects_kind_and_creates_valid_config_without_storage(
     tmp_path: Path, catalog: AbstractComponentCatalog, kind: str, suffix: str

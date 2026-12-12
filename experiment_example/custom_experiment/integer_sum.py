@@ -5,6 +5,7 @@ keeps its classes together; production extensions should separate configuration,
 planning, execution, and persistence into their corresponding packages.
 """
 
+import sys
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -202,4 +203,4 @@ cli = create_cli(application_factory.create)
 
 
 if __name__ == "__main__":
-    cli()
+    cli(args=["--help"] if len(sys.argv) == 1 else None)

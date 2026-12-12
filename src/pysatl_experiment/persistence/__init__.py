@@ -1,6 +1,7 @@
 """Data access contracts, storage implementations, and persistence models."""
 
 from pysatl_experiment.persistence.abstract_critical_value_reference_dao import AbstractCriticalValueReferenceDAO
+from pysatl_experiment.persistence.abstract_efficiency_result_dao import AbstractEfficiencyResultDAO
 from pysatl_experiment.persistence.abstract_execution_history_reader_factory import (
     AbstractExecutionHistoryReaderFactory,
 )
@@ -16,6 +17,7 @@ from pysatl_experiment.persistence.abstract_time_complexity_result_dao import Ab
 
 
 __all__ = [
+    "AbstractEfficiencyResultDAO",
     "AbstractCriticalValueReferenceDAO",
     "AbstractExperimentExecutionReader",
     "AbstractExperimentLock",

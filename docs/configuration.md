@@ -30,7 +30,7 @@ template, and output paths are based on the configuration directory.
 it, the runtime records a stable description of host, OS, processor, and Python.
 Use a new identity when relevant execution conditions change. Other experiment
 kinds can register their own lifecycle handlers; the new CLI currently registers
-time complexity, power, and critical values. Docker uses the same `experiment` CLI by default.
+time complexity, power, critical values, and efficiency. Docker uses the same `experiment` CLI by default.
 
 
 ## Critical values with the library catalog
@@ -51,6 +51,27 @@ from that accepted source. Overwrite and deletion preserve the library catalog
 and archived calculations. `execute.catalog_max_statistics` explicitly bounds
 the library's whole-array operation (default 100000).
 
+
+## Hodges–Lehmann efficiency
+
+Generate a starter with `experiment init efficiency.yaml --type efficiency`.
+Set `storage_connection` to the same database as the source power experiment.
+Select its name with `power_experiment`, one configured `scenario`, and the
+`significance_levels` to fit. The latest attempt for the source must have
+succeeded. Run the power experiment again if that attempt failed or its exact
+aggregates are missing.
+
+The `hl` measure with the `numeric` method fits the decay of
+`log(1 - power)` against sample size. It requires at least three distinct
+sizes with empirical power strictly between zero and one and at least
+`min_power` (default 0.4). Choose the power experiment's sample sizes and
+Monte Carlo counts to cover that range. The estimate is conditional on the
+source power results and their frozen calibration.
+
+Each estimate records its source execution and the counts used in the fit.
+Reuse retains exact estimates for the selected source and settings. Overwrite
+clears estimates owned by the efficiency experiment before recalculating.
+Use `efficiency_template` or custom templates for HTML or PDF reports.
 
 [![Freqtrade CI](https://github.com/PySATL/pysatl-experiment/workflows/PySATL%20CI/badge.svg)](https://github.com/PySATL/pysatl-experiment/actions)
 [![Coverage Status](https://coveralls.io/repos/github/PySATL/pysatl-experiment/badge.svg?branch=main)](https://coveralls.io/github/PySATL/pysatl-experiment?branch=main)

@@ -5,6 +5,7 @@ from pysatl_experiment.service.planning.configuration_time_complexity_identity_s
     ConfigurationTimeComplexityIdentityService,
 )
 from pysatl_experiment.service.planning.critical_value_experiment_planner import CriticalValueExperimentPlanner
+from pysatl_experiment.service.planning.efficiency_experiment_planner import EfficiencyExperimentPlanner
 from pysatl_experiment.service.planning.experiment_plan_builder import ExperimentPlanBuilder
 from pysatl_experiment.service.planning.missing_range_planner import MissingRangePlanner
 from pysatl_experiment.service.planning.power_experiment_planner import PowerExperimentPlanner
@@ -15,6 +16,7 @@ from pysatl_experiment.service.planning.time_complexity_experiment_planner impor
 
 
 __all__ = [
+    "EfficiencyExperimentPlanner",
     "ExperimentPlanBuilder",
     "MissingRangePlanner",
     "PowerExperimentPlanner",

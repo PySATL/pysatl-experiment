@@ -51,9 +51,12 @@ def test_catalog_calculates_and_caches_weighted_quantiles(
             CriticalValueLookupQuery(key, 4, Decimal(alpha), AlternativeType(tail))
         )
         assert cached is not None and cached.lower_value == lower and cached.upper_value == upper
-        assert service.get_critical_value(
-            key, Decimal(alpha), AlternativeType(tail), minimum_statistics=4, max_statistics=4
-        ) == result
+        assert (
+            service.get_critical_value(
+                key, Decimal(alpha), AlternativeType(tail), minimum_statistics=4, max_statistics=4
+            )
+            == result
+        )
         # Filtering must happen before reading/decoding even a corrupt oversized payload.
         with database.engine.begin() as connection:
             connection.execute(update(LimitDistributionORM).values(monte_carlo_count=5))

@@ -42,7 +42,27 @@ hypothesis. Edit the scenarios to represent the alternatives relevant to your
 research. Changing the shared catalog does not replace a power experiment's
 already frozen calibration in reuse mode.
 
-## 3. Measure statistic performance
+## 3. Estimate efficiency from saved power
+
+```bash
+poetry run experiment init configs/efficiency.yaml --type efficiency
+poetry run experiment plan configs/efficiency.yaml
+poetry run experiment run configs/efficiency.yaml
+```
+
+Set `power_experiment: power` if the source was created as `configs/power.yaml`.
+Verify the scenario name and significance levels match that source. The plan
+uses the power result counts, and the report shows the estimated exponent,
+its approximate interval, and the points used. See the
+[efficiency settings](configuration.md#hodgeslehmann-efficiency) for the
+required range of power values. The repository also contains a runnable
+[efficiency example](../experiment_example/configs/efficiency/normal_control_efficiency.yaml)
+for the YAML [critical values](../experiment_example/configs/critical_values/normal_critical_value.yaml)
+and [power](../experiment_example/configs/power/normal_power_current.yaml) examples.
+It uses the null-control scenario to demonstrate the workflow without interpreting
+the fitted slope as efficiency against a distinct alternative.
+
+## 4. Measure statistic performance
 
 ```bash
 poetry run experiment init configs/timing.yaml --type time_complexity

@@ -93,3 +93,19 @@ def test_invalid_example_config_has_no_storage_side_effects(tmp_path: Path, uppe
     assert "upper_bound" in result.stderr
     assert not (tmp_path / "results.sqlite").exists()
     assert not (tmp_path / "registry.sqlite").exists()
+
+
+def test_standalone_example_shows_help_without_arguments(tmp_path: Path) -> None:
+    """Let a direct script launch discover the example commands successfully."""
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT)],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Usage: integer_sum.py" in result.stdout
+    assert "run" in result.stdout
+    assert list(tmp_path.iterdir()) == []

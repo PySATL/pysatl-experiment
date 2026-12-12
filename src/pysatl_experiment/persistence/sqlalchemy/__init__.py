@@ -4,6 +4,7 @@ from pysatl_experiment.persistence.sqlalchemy.sample_binary_codec import SampleB
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_critical_value_reference_dao import (
     SQLAlchemyCriticalValueReferenceDAO,
 )
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_efficiency_result_dao import SQLAlchemyEfficiencyResultDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_execution_history_reader_factory import (
     SQLAlchemyExecutionHistoryReaderFactory,
 )
@@ -27,6 +28,7 @@ from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_time_complexity_result
 
 
 __all__ = [
+    "SQLAlchemyEfficiencyResultDAO",
     "SQLAlchemyExperimentRegistryDAO",
     "SQLAlchemyExperimentLock",
     "SQLAlchemyCriticalValueReferenceDAO",

@@ -66,9 +66,7 @@ class CriticalValueExperimentPlanner(AbstractExperimentPlanner[CriticalValueExpe
                     if query in generated:
                         continue
                     generated.add(query)
-                    for missing in self._ranges.missing_samples(
-                        query, config.execute.read_batch_size, empty=empty
-                    ):
+                    for missing in self._ranges.missing_samples(query, config.execute.read_batch_size, empty=empty):
                         yield ExperimentPlanItem(
                             "generate",
                             GenerationTask(

@@ -5,6 +5,7 @@ from pysatl_experiment.service.configuration.config_loader import ConfigLoader
 from pysatl_experiment.service.configuration.config_path_resolver import ConfigPathResolver
 from pysatl_experiment.service.configuration.configuration_document_service import ConfigurationDocumentService
 from pysatl_experiment.service.configuration.critical_value_config_parser import CriticalValueConfigParser
+from pysatl_experiment.service.configuration.efficiency_config_parser import EfficiencyConfigParser
 from pysatl_experiment.service.configuration.experiment_command_registry import ExperimentCommandRegistry
 from pysatl_experiment.service.configuration.experiment_config_service import ExperimentConfigService
 from pysatl_experiment.service.configuration.json_config_reader import JsonConfigReader
@@ -15,6 +16,7 @@ from pysatl_experiment.service.configuration.yaml_config_reader import YamlConfi
 
 
 __all__ = [
+    "EfficiencyConfigParser",
     "ConfigurationDocumentService",
     "ExperimentCommandRegistry",
     "ConfigDocumentWriter",

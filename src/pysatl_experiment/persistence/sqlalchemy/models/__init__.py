@@ -1,6 +1,7 @@
 """SQLAlchemy model declarations for persistence extensions."""
 
 from pysatl_experiment.persistence.sqlalchemy.models.critical_value_reference_orm import CriticalValueReferenceORM
+from pysatl_experiment.persistence.sqlalchemy.models.efficiency_result_orm import EfficiencyResultORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_execution_orm import ExperimentExecutionORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_identity_orm import ExperimentIdentityORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_registration_orm import ExperimentRegistrationORM
@@ -12,6 +13,7 @@ from pysatl_experiment.persistence.sqlalchemy.models.time_complexity_result_orm 
 
 
 __all__ = [
+    "EfficiencyResultORM",
     "ExperimentRegistrationORM",
     "CriticalValueReferenceORM",
     "ExperimentExecutionORM",

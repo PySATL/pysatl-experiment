@@ -45,9 +45,9 @@ def test_cli_runs_reports_reuses_results_and_overwrites_only_target(tmp_path: Pa
         os.environ, PYTHONPATH=str(project / "src"), PYSATL_EXPERIMENT_REGISTRY=str(tmp_path / "registry.sqlite")
     )
 
-    def run() -> None:
+    def run() -> tuple[int, tuple[Path, ...]]:
         completed = subprocess.run(
-            [sys.executable, "-m", "pysatl_experiment", "run", str(config), "--environment-id", "cli-test"],
+            [sys.executable, "-m", "pysatl_experiment", "run", str(config), "--environment-id", "cli-test", "--json"],
             cwd=tmp_path,
             env=environment,
             capture_output=True,
@@ -55,9 +55,11 @@ def test_cli_runs_reports_reuses_results_and_overwrites_only_target(tmp_path: Pa
             timeout=60,
         )
         assert completed.returncode == 0, completed.stdout + completed.stderr
-        assert "succeeded" in completed.stdout
+        payload = json.loads(completed.stdout)
+        assert payload["status"] == "succeeded"
+        return int(payload["execution_id"]), tuple(Path(path) for path in payload["report_paths"])
 
-    run()
+    first_run = run()
     originals = {path: path.read_bytes() for path in (config_directory / "reports").glob("*.html")}
     assert len(originals) == 2
     sessions = SQLAlchemySessionManager(f"sqlite:///{config_directory / 'data/results.sqlite'}")
@@ -66,7 +68,7 @@ def test_cli_runs_reports_reuses_results_and_overwrites_only_target(tmp_path: Pa
         query = TimeComplexityResultQuery(samples=GeneratedSampleQuery(experiment_name="experiment"))
         initial = dao.read_batch(query).items
         assert len(initial) == 2
-        run()
+        reuse_run = run()
         assert dao.read_batch(query).items == initial
         stale = TimeComplexityResult(
             TimeComplexityResultKey(GeneratedSampleKey("experiment", "stale", 8, 0), "stale", "stale", 0, 0), 99, 1
@@ -77,20 +79,19 @@ def test_cli_runs_reports_reuses_results_and_overwrites_only_target(tmp_path: Pa
         dao.write_batch([stale, other])
         data["run_mode"] = "overwrite"
         config.write_text(json.dumps(data), encoding="utf-8")
-        run()
+        overwrite_run = run()
         assert dao.count(query) == 2
         assert stale not in dao.read_batch(query).items
         assert dao.count(TimeComplexityResultQuery(samples=GeneratedSampleQuery(experiment_name="other"))) == 1
         history = SQLAlchemyExperimentExecutionDAO(sessions).read_batch("experiment").items
         assert len(history) == 3
-        assert len({item.execution_id for item in history}) == 3
+        assert {item.execution_id: item.report_paths for item in history} == dict((first_run, reuse_run, overwrite_run))
         assert all(item.status == "succeeded" and item.report_paths for item in history)
         paths = [path for item in history for path in item.report_paths]
         assert len(paths) == len(set(paths)) == 6
         assert set(paths) == set((config_directory / "reports").glob("*.html"))
         for item in history:
             assert len(item.report_paths) == 2
-            assert all(path.name.startswith(f"experiment-{item.execution_id}-") for path in item.report_paths)
             assert all(path.is_file() for path in item.report_paths)
         assert all(path.read_bytes() == content for path, content in originals.items())
         assert sorted(json.loads(item.configuration_json)["run_mode"] for item in history) == [

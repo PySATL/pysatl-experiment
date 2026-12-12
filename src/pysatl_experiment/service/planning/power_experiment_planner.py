@@ -11,18 +11,16 @@ from pysatl_experiment.persistence.abstract_generated_sample_dao import Abstract
 from pysatl_experiment.persistence.queries.generated_sample_query import GeneratedSampleQuery
 from pysatl_experiment.service.abstract_calibration_identity_resolver import AbstractCalibrationIdentityResolver
 from pysatl_experiment.service.abstract_experiment_planner import AbstractExperimentPlanner
-from pysatl_experiment.service.generation.indexed_sample_generator import IndexedSampleGenerator
 from pysatl_experiment.service.planning.checkpoint_range_planner import CheckpointRangePlanner
 from pysatl_experiment.service.planning.experiment_plan_builder import ExperimentPlanBuilder
+from pysatl_experiment.service.power.power_series_resolver import PowerSeriesResolver
 from pysatl_experiment.types.configuration.power_experiment_config import PowerExperimentConfig
-from pysatl_experiment.types.generation.resolved_generator_spec import ResolvedGeneratorSpec
 from pysatl_experiment.types.planning.experiment_plan import ExperimentPlan
 from pysatl_experiment.types.planning.experiment_plan_item import ExperimentPlanItem
 from pysatl_experiment.types.planning.generation_task import GenerationTask
 from pysatl_experiment.types.planning.power_deletion_task import PowerDeletionTask
 from pysatl_experiment.types.planning.power_report_task import PowerReportTask
 from pysatl_experiment.types.planning.power_task import PowerTask
-from pysatl_experiment.types.power.power_series import PowerSeries
 
 
 if TYPE_CHECKING:
@@ -41,13 +39,13 @@ class PowerExperimentPlanner(AbstractExperimentPlanner[PowerExperimentConfig]):
         calibrations: AbstractCalibrationIdentityResolver,
     ) -> None:
         self._ranges = CheckpointRangePlanner(samples)
-        self._generators, self._criteria, self._calibrations = generators, criteria, calibrations
+        self._series = PowerSeriesResolver(generators, criteria, calibrations)
 
     @override
     def plan(self, config: PowerExperimentConfig) -> ExperimentPlan:
         """Plan generation and one computation assignment without changing storage."""
-        generators = {s.name: self._generators.resolve(s.distribution) for s in config.scenarios}
-        series = self._series(config, generators)
+        generators = self._series.generators(config)
+        series = self._series.resolve(config, generators)
         empty = config.run_mode == "overwrite"
         with ExperimentPlanBuilder() as work:
             if empty:
@@ -60,9 +58,7 @@ class PowerExperimentPlanner(AbstractExperimentPlanner[PowerExperimentConfig]):
                     if query in generated:
                         continue
                     generated.add(query)
-                    for missing in self._ranges.missing_samples(
-                        query, config.execute.read_batch_size, empty=empty
-                    ):
+                    for missing in self._ranges.missing_samples(query, config.execute.read_batch_size, empty=empty):
                         yield ExperimentPlanItem(
                             "generate",
                             GenerationTask(
@@ -95,33 +91,3 @@ class PowerExperimentPlanner(AbstractExperimentPlanner[PowerExperimentConfig]):
                     )
                 )
             return work.build()
-
-    def _series(
-        self, config: PowerExperimentConfig, generators: dict[str, ResolvedGeneratorSpec]
-    ) -> tuple[PowerSeries, ...]:
-        series: list[PowerSeries] = []
-        for scenario in config.scenarios:
-            null = self._generators.resolve(scenario.hypothesis)
-            generator = generators[scenario.name]
-            series_id = IndexedSampleGenerator.series_id_for(generator, config.generate.seed)
-            for criterion in scenario.criteria:
-                spec = self._criteria.resolve(scenario.hypothesis.distribution_type, criterion)
-                for size in config.generate.sample_sizes:
-                    samples = GeneratedSampleQuery(
-                        experiment_name=config.experiment_name,
-                        series_id=series_id,
-                        sample_size=size,
-                        sample_index_start=0,
-                        sample_index_stop=config.generate.samples_count,
-                    )
-                    series.append(
-                        PowerSeries(
-                            scenario.name,
-                            samples,
-                            spec,
-                            self._calibrations.resolve(spec, null, size),
-                            null,
-                            generator,
-                        )
-                    )
-        return tuple(series)
