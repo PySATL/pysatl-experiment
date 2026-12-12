@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ report_name }} — Time complexity</title>
+  <style>
+    @page { size: A4 landscape; margin: 25pt 32pt; }
+    body { font-family: Helvetica, Arial, sans-serif; color: #15263e; font-size: 9pt; line-height: 1.4; }
+    h1 { font-size: 25pt; font-weight: bold; margin: 4pt 0 5pt; color: #15263e; }
+    h2 { font-size: 17pt; margin: 0 0 5pt; color: #15263e; }
+    .kicker { font-size: 8pt; font-weight: bold; color: #087f8c; letter-spacing: 2pt; }
+    .muted { color: #64748b; font-size: 8pt; }
+    .subtitle { color: #64748b; font-size: 10pt; margin: 0 0 12pt; }
+    .header { width: 100%; margin-bottom: 6pt; }
+    .header td { padding: 0; vertical-align: top; }
+    .meta { text-align: right; font-size: 8pt; color: #64748b; }
+    .metrics { width: 100%; margin: 8pt 0 9pt; }
+    .metrics td { width: 25%; padding: 7pt 11pt; background-color: #eef5f7; border-right: 4pt solid white; }
+    .metric-number { font-size: 17pt; font-weight: bold; color: #087f8c; }
+    .metric-label { font-size: 8pt; color: #475569; }
+    .chart { text-align: center; margin: 2pt 0 4pt; }
+    .note { background-color: #f3f6fa; padding: 8pt 10pt; color: #475569; font-size: 8pt; }
+    .data { width: 100%; margin: 11pt 0 10pt; }
+    .data th { background-color: #15263e; color: white; font-size: 8pt; padding: 7pt 8pt; text-align: right; }
+    .data td { padding: 6pt 8pt; text-align: right; border-bottom: 0.5pt solid #e2e8f0; font-size: 9pt; }
+    .data .name { text-align: left; font-weight: bold; }
+    .stripe { background-color: #f3f6fa; }
+    .protocol { width: 100%; margin: 6pt 0; }
+    .protocol td { padding: 4pt 8pt; font-size: 8pt; color: #475569; }
+    .page-break { page-break-before: always; }
+    .footer { border-top: 0.5pt solid #dbe3ec; color: #64748b; padding-top: 6pt; font-size: 7pt; }
+  </style>
+</head>
+<body>
+  <table class="header"><tr>
+    <td><span class="kicker">PYSATL / EXPERIMENT REPORT</span></td>
+    <td class="meta">{{ timestamp }}</td>
+  </tr></table>
+  <h1>Time complexity</h1>
+  <p class="subtitle">{{ report_name }} &nbsp; / &nbsp; {{ scenarios | join(', ') }}</p>
+  <table class="metrics"><tr>
+    <td><span class="metric-number">{{ report_data | length }}</span><br><span class="metric-label">CRITERION SERIES</span></td>
+    <td><span class="metric-number">{{ sizes | length }}</span><br><span class="metric-label">SAMPLE SIZES</span></td>
+    <td><span class="metric-number">{{ sample_counts | join(' / ') }}</span><br><span class="metric-label">SAMPLES PER SIZE</span></td>
+    <td><span class="metric-number">{{ measurement.process_runs }} × {{ measurement.repeats_per_sample }}</span><br><span class="metric-label">SESSIONS × MEASURED BLOCKS</span></td>
+  </tr></table>
+  {% if plot_image %}
+  <div class="chart"><img src="{{ plot_image }}" width="900" height="458" alt="Mean criterion execution time versus sample size"></div>
+  <p class="muted">Each point is the mean duration per statistic call across the configured samples, sessions and repeats. The logarithmic time axis makes different runtime scales comparable. Zero-duration values are omitted from a logarithmic plot.</p>
+  {% else %}
+  <p class="note">Chart omitted by report configuration. Numerical results are shown on the following page.</p>
+  {% endif %}
+  <p class="footer">Measurement scope: statistic calls only. Generation, storage, process communication, criterion construction, warmup and calibration are excluded. Adapter and loop overhead remain included.</p>
+
+  <div class="page-break"></div>
+  <span class="kicker">RESULTS / NUMERICAL DETAIL</span>
+  <h2>Mean time per call</h2>
+  <p class="muted">Sample size is the number of observations. Lower values indicate faster execution. Units are shown in each cell.</p>
+  <table class="data" repeat="1" cellspacing="0">
+    <tr><th class="name">Criterion</th>{% for size in sizes %}<th>n = {{ size }}</th>{% endfor %}</tr>
+    {% for series, points in report_data.items() %}
+    <tr{% if loop.index is even %} class="stripe"{% endif %}>
+      <td class="name">{{ series.short_label or series.label }}</td>
+      {% for size in sizes %}
+      <td>{% set found = namespace(value=false) %}{% for n, seconds in points %}{% if n == size %}{% set found.value = true %}{% if seconds < 0.001 %}{{ '%.2f' | format(seconds * 1000000) }} µs{% else %}{{ '%.3f' | format(seconds * 1000) }} ms{% endif %}{% endif %}{% endfor %}{% if not found.value %}—{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+  <h2>Measurement protocol</h2>
+  <table class="protocol">
+    <tr><td><b>Mode</b> &nbsp; {{ measurement.mode }}</td><td><b>Warmup</b> &nbsp; {{ measurement.warmup_calls }} calls per sample / criterion</td><td><b>Timer</b> &nbsp; {{ measurement.timer }}</td></tr>
+    <tr><td><b>Target block</b> &nbsp; {% if measurement.target_block_duration_ms %}{{ measurement.target_block_duration_ms }} ms{% else %}One call{% endif %}</td><td><b>Library threads</b> &nbsp; {{ measurement.library_threads }}</td><td><b>Order seed</b> &nbsp; {{ measurement.order_seed }}</td></tr>
+  </table>
+  <p class="note">Aggregation: each measured block contributes its total duration divided by its actual call count; these per-call values are averaged with equal block weights. Calibration and warmup are not recorded. This report shows means, not confidence intervals or a complexity-class fit.</p>
+  <p class="footer">{{ report_name }} &nbsp; / &nbsp; Generated {{ timestamp }} &nbsp; / &nbsp; PySATL Experiment</p>
+</body>
+</html>

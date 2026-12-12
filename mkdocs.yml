@@ -6,8 +6,13 @@ edit_uri: edit/main/docs/
 use_directory_urls: True
 nav:
     - Home: index.md
+    - CLI: cli.md
+    - Configuration: configuration.md
+    - Architecture: architecture.md
+    - Custom experiments: custom_experiment.md
+    - Criterion caching: criterion_caching.md
     - Docker: docker.md
-    - Experiments: experiment_example/Quick-Start_Template.md
+    - Experiments: experiments.md
 theme:
   name: material
   logo: "images/logo.png"
@@ -54,7 +59,9 @@ markdown_extensions:
   - pymdownx.pathconverter
   - pymdownx.smartsymbols
   - pymdownx.snippets:
-      base_path: docs
+      base_path:
+        - docs
+        - experiment_example/custom_experiment
       check_paths: true
   - pymdownx.superfences
   - pymdownx.tabbed:

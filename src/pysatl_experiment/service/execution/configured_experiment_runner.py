@@ -1,0 +1,102 @@
+"""Reusable typed configuration-to-execution lifecycle."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
+from dataclasses import replace
+from datetime import datetime, timezone
+from pathlib import Path
+from traceback import format_exc
+from typing import TYPE_CHECKING, Generic, TypeVar
+from uuid import uuid4
+
+from typing_extensions import override
+
+from pysatl_experiment.exception.experiment_execution_error import ExperimentExecutionError
+from pysatl_experiment.persistence.models.experiment_execution import ExperimentExecution
+from pysatl_experiment.service.abstract_config_parser import AbstractConfigParser
+from pysatl_experiment.service.abstract_experiment_executor import AbstractExperimentExecutor
+from pysatl_experiment.service.abstract_experiment_run_handler import AbstractExperimentRunHandler
+from pysatl_experiment.service.abstract_report_step import AbstractReportStep
+from pysatl_experiment.service.configuration.experiment_config_service import ExperimentConfigService
+from pysatl_experiment.types.configuration.abstract_experiment_config import AbstractExperimentConfig
+from pysatl_experiment.types.configuration.loaded_config import LoadedConfig
+from pysatl_experiment.types.execution.experiment_run_result import ExperimentRunResult
+
+
+if TYPE_CHECKING:
+    from pysatl_experiment.factory.abstract_experiment_runtime_factory import AbstractExperimentRuntimeFactory
+
+
+ConfigT = TypeVar("ConfigT", bound=AbstractExperimentConfig)
+
+
+class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT]):
+    """Share lifecycle orchestration across independently registered experiment kinds."""
+
+    def __init__(
+        self,
+        parser: AbstractConfigParser[ConfigT],
+        runtime: AbstractExperimentRuntimeFactory[ConfigT],
+        executor: AbstractExperimentExecutor,
+        *,
+        registration_scope: Callable[[ConfigT, Path], AbstractContextManager[None]] | None = None,
+        configuration: ExperimentConfigService[ConfigT] | None = None,
+    ) -> None:
+        self._configuration = configuration if configuration is not None else ExperimentConfigService(parser)
+        self._runtime = runtime
+        self._executor = executor
+        self._registration_scope = registration_scope
+
+    @override
+    def run(self, loaded: LoadedConfig) -> ExperimentRunResult:
+        """Return successful artifacts; propagate failures after releasing the runtime."""
+        config = self._configuration.parse(loaded)
+        registration = (
+            self._registration_scope(config, loaded.source_path)
+            if self._registration_scope is not None
+            else nullcontext()
+        )
+        with registration, self._runtime.open_history(config) as history:
+            execution = ExperimentExecution(
+                execution_id=uuid4().int,
+                experiment_name=config.experiment_name,
+                experiment_type=config.experiment_type,
+                source_path=loaded.source_path,
+                configuration_json=config.model_dump_json(),
+                started_at=datetime.now(timezone.utc),
+            )
+            history.start(execution)
+            try:
+                with self._runtime.open(config) as factory:
+                    planner = factory.create_planner(config)
+                    steps = factory.create_steps(config, execution_id=execution.execution_id)
+                    with planner.plan(config) as plan:
+                        self._executor.execute(plan, steps)
+                    reports = tuple(
+                        dict.fromkeys(
+                            path
+                            for step in steps.values()
+                            if isinstance(step, AbstractReportStep)
+                            for path in step.report_paths
+                        )
+                    )
+            except BaseException as error:
+                failed = replace(execution, status="failed", finished_at=datetime.now(timezone.utc), error=format_exc())
+                try:
+                    history.finish(failed)
+                except Exception as history_error:
+                    raise ExperimentExecutionError(
+                        execution.execution_id, f"{error}; could not persist failure: {history_error}"
+                    ) from error
+                if isinstance(error, Exception):
+                    raise ExperimentExecutionError(execution.execution_id, str(error)) from error
+                raise
+            try:
+                history.finish(
+                    replace(execution, status="succeeded", finished_at=datetime.now(timezone.utc), report_paths=reports)
+                )
+            except Exception as error:
+                raise ExperimentExecutionError(execution.execution_id, f"Could not persist success: {error}") from error
+        return ExperimentRunResult(execution_id=execution.execution_id, status="succeeded", report_paths=reports)

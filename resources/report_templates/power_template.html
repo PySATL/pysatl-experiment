@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>{{ report_name }}</title>
+<style>
+@page { size: A4 landscape; margin: 26pt 32pt; }
+body { font-family: Helvetica, Arial, sans-serif; color: #15263e; font-size: 9pt; }
+h1 { font-size: 24pt; margin: 8pt 0; } h2 { font-size: 15pt; margin: 8pt 0; }
+.kicker { color: #087f8c; font-size: 8pt; font-weight: bold; }
+.muted { color: #64748b; font-size: 8pt; }
+table { width: 100%; } th { background-color: #15263e; color: white; padding: 5pt; }
+td { padding: 4pt; font-size: 8pt; border-bottom: 0.5pt solid #dbe3ec; }
+.stripe { background-color: #f3f6fa; } .page-break { page-break-before: always; }
+</style></head><body>
+<p class="kicker">PYSATL / STATISTICAL POWER</p><h1>{{ report_name }}</h1>
+<p class="muted">Generated {{ timestamp }}. Alternative-generation seed: {{ seed }}. Power is the observed rejection proportion under the configured alternative.</p>
+{% if plot_image %}<div style="text-align:center;"><img src="{{ plot_image }}" width="900" height="477"></div><div class="page-break"></div>{% endif %}
+<h2>Power estimates</h2>
+<table cellspacing="0" repeat="1"><tr><th>Scenario</th><th>Criterion</th><th>Sample size</th><th>Alpha</th><th>Rejected / total</th><th>Power</th><th>95% Wilson interval</th><th>Calibration N</th></tr>
+{% for item in estimates %}<tr{% if loop.index is even %} class="stripe"{% endif %}>
+<td>{{ item.series.scenario_name }}</td><td>{{ series_labels[item.series] }}</td><td>{{ item.series.calibration.sample_size }}</td>
+<td>{{ item.calibration.significance_level }}</td><td>{{ item.result.rejected_count }} / {{ item.result.samples_count }}</td>
+<td>{{ '%.4f'|format(item.power) }}</td><td>{{ '%.4f'|format(item.lower) }} – {{ '%.4f'|format(item.upper) }}</td><td>{{ item.calibration.source_count }}</td></tr>{% endfor %}
+</table>
+<p class="muted">Intervals describe Monte Carlo uncertainty conditional on the frozen critical bounds. They do not include uncertainty from calibration. Rejection is strictly outside the bounds; equality is accepted.</p>
+<h2>Frozen calibration and scenario details</h2>
+<table cellspacing="0" repeat="1"><tr><th>Scenario / criterion / size</th><th>Null generator</th><th>Alternative generator</th><th>Alpha / tail</th><th>Lower / upper critical bound</th></tr>
+{% for item in estimates %}<tr><td>{{ item.series.scenario_name }} / {{ series_labels[item.series] }} / {{ item.series.calibration.sample_size }}</td>
+<td>{{ item.series.null_generator.distribution_type }} {% for name, value in item.series.null_generator.parameters %}{{ name }}={{ value }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+<td>{{ item.series.alternative_generator.distribution_type }} {% for name, value in item.series.alternative_generator.parameters %}{{ name }}={{ value }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+<td>{{ item.calibration.significance_level }} / {{ item.calibration.identity.alternative }}</td>
+<td>{% if item.calibration.lower is not none %}{{ '%.8g'|format(item.calibration.lower) }}{% else %}—{% endif %} / {% if item.calibration.upper is not none %}{{ '%.8g'|format(item.calibration.upper) }}{% else %}—{% endif %}</td></tr>{% endfor %}</table>
+<p class="muted">Calibration snapshots are owned by this experiment and reused after catalog updates. Overwrite adopts a new calibration without deleting the shared catalog. Criterion implementation: {% for item in estimates %}{% if loop.first %}{{ item.series.criterion_spec.implementation_revision }}{% endif %}{% endfor %}.</p>
+</body></html>

@@ -1,0 +1,61 @@
+name: Docker image
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.event_name }}-${{ github.ref }}
+
+env:
+  DOCKER_IMAGE: pysatl/pysatl-experiment
+
+jobs:
+  docker-smoke:
+    name: Docker image smoke check
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate release tag
+        if: github.event_name == 'release' && !github.event.release.prerelease
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Stable release tags must use X.Y.Z or vX.Y.Z."
+            exit 1
+          fi
+          echo "DOCKER_RELEASE_TAG=v${RELEASE_TAG#v}" >> "$GITHUB_ENV"
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Build and load image from committed lock file
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: ${{ env.DOCKER_IMAGE }}:smoke
+          cache-from: type=gha,scope=pysatl-experiment-amd64
+          cache-to: type=gha,scope=pysatl-experiment-amd64,mode=max
+      - name: Verify CLI, packaged resources, and persistent data
+        run: bash scripts/smoke_docker.sh "$DOCKER_IMAGE:smoke"
+      - name: Log in to Docker Hub
+        if: github.event_name == 'release' && !github.event.release.prerelease
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME || 'pysatl' }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Publish the tested image
+        if: github.event_name == 'release' && !github.event.release.prerelease
+        run: |
+          docker tag "$DOCKER_IMAGE:smoke" "$DOCKER_IMAGE:$DOCKER_RELEASE_TAG"
+          docker tag "$DOCKER_IMAGE:smoke" "$DOCKER_IMAGE:latest"
+          docker push "$DOCKER_IMAGE:$DOCKER_RELEASE_TAG"
+          docker push "$DOCKER_IMAGE:latest"

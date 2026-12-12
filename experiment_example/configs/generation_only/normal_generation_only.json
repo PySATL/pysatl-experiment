@@ -1,24 +1,31 @@
 {
-  "name": "normal_generation_only",
-  "config": {
-    "experiment_type": "generation_only",
-    "distribution": "normal",
-    "sample_sizes": [100],
+  "schema_version": 1,
+  "experiment_name": "normal_generation_only",
+  "storage_connection": "sqlite:///user_data/training_samples.sqlite",
+  "experiment_type": "generation_only",
+  "run_mode": "reuse",
+  "generate": {
+    "sample_sizes": [
+      100
+    ],
     "samples_count": 100,
-    "parameters": {
-      "mean": {
-        "type": "random_uniform",
-        "low": -5.0,
-        "high": 5.0
-      },
-      "var": {
-        "type": "random_uniform",
-        "low": 0.5,
-        "high": 5.0
-      }
-    },
     "seed": 20260912,
-    "run_mode": "reuse",
-    "storage_connection": "sqlite:///user_data/training_samples.sqlite"
+    "distributions": [
+      {
+        "distribution": "normal",
+        "parameters": {
+          "mean": {
+            "type": "random_uniform",
+            "low": -5.0,
+            "high": 5.0
+          },
+          "var": {
+            "type": "random_uniform",
+            "low": 0.5,
+            "high": 5.0
+          }
+        }
+      }
+    ]
   }
 }

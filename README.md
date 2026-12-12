@@ -1,181 +1,144 @@
-# PySATL Experiment
+# pysatl-experiment
 
-[![PySATL CI](https://github.com/PySATL/pysatl-experiment/actions/workflows/ci.yaml/badge.svg)](https://github.com/PySATL/pysatl-experiment/actions)
+[![PySATL CI](https://github.com/PySATL/pysatl-experiment/workflows/PySATL%20CI/badge.svg)](https://github.com/PySATL/pysatl-experiment/actions)
 [![Coverage Status](https://coveralls.io/repos/github/PySATL/pysatl-experiment/badge.svg?branch=main)](https://coveralls.io/github/PySATL/pysatl-experiment?branch=main)
 [![Documentation](https://readthedocs.org/projects/pysatl-experiment/badge)](https://pysatl-experiment.readthedocs.io)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-CLI framework for goodness-of-fit statistical experiments — critical values, power analysis, time complexity, and sample generation.
+Run reproducible experiments for statistical goodness-of-fit tests. PySATL reads
+YAML or JSON configurations, saves results and run history in a database, and
+builds HTML or PDF reports.
 
-> **Project status** — active development on branch `feature/docker-compose-new`,
-> version 0.3.0.
+| Experiment | What it calculates |
+| --- | --- |
+| `critical_value` | Critical bounds for a test under a null distribution. |
+| `power` | The proportion of rejections under a specified alternative. |
+| `efficiency` | A numerical Hodges–Lehmann estimate from saved power results. |
+| `time_complexity` | The time needed to evaluate a test statistic across sample sizes. |
 
----
+## Download and install
 
-## ✨ Key features
-
-- **CLI**: create, configure, show, and run experiments via `experiment <command>`.
-- **Four experiment types**: `critical_value`, `power`, `time_complexity`, `generation_only`.
-- **Parallel execution** with buffering and resume of interrupted runs.
-- **PDF report generation**, storage backends: SQLite, JSON, CSV.
-- **Criteria library**: goodness-of-fit criteria are provided by the external
-  `pysatl-criterion` package — see `experiment criteria` and the
-  [pysatl-criterion docs](https://pysatl-criterion.readthedocs.io).
-
----
-
-## 📖 Requirements
-
-| Item | Version |
-|------|---------|
-| Python | `>=3.10,<3.13` |
-| Dependencies | `numpy`, `scipy`, `matplotlib`, `pandas`, `SQLAlchemy`, `click`, `pydantic`, `pysatl-criterion` (TestPyPI), and others — see `pyproject.toml` |
-| Build tool | [Poetry](https://python-poetry.org/) (`>=2.0`) |
-
----
-
-## 🛠 Installation
-
-### Option 1: Install from PyPI (recommended for users)
-
-```bash
-pip install pysatl-experiment
-```
-
-> The package is published to TestPyPI. Use
-> `pip install --index-url https://test.pypi.org/simple/ pysatl-experiment`
-> if the PyPI release is not yet available.
-
-### Option 2: Clone and install via Poetry
+Clone the repository with Git, or download the
+[source ZIP archive](https://github.com/PySATL/pysatl-experiment/archive/refs/heads/main.zip).
 
 ```bash
 git clone https://github.com/PySATL/pysatl-experiment.git
 cd pysatl-experiment
-poetry install --with dev
 ```
 
-### Option 3: Editable install (development)
+To download a specific version, add `--branch <tag-or-branch>` to `git clone`.
+Use Python 3.10–3.12 and [Poetry](https://python-poetry.org/docs/#installation).
 
 ```bash
-git clone https://github.com/PySATL/pysatl-experiment.git
+poetry install --only main
+poetry run experiment --help
+```
+
+For PostgreSQL support, install with `poetry install --only main --extras postgres`.
+The [Docker guide](docs/docker.md#postgresql) describes PostgreSQL connections
+and the container's bundled driver.
+
+## Run your first experiment
+
+Create a starter configuration and run it from the repository root.
+
+```bash
+poetry run experiment init user_data/critical.yaml --type critical_value
+poetry run experiment run user_data/critical.yaml --json
+poetry run experiment runs list critical
+```
+
+The command returns an execution ID, a status, and the report path. The starter
+writes the SQLite database to `user_data/data/experiments.sqlite` and an HTML report
+under `user_data/reports/`. Relative paths in the configuration resolve from the
+directory containing that file.
+
+Use `experiment validate CONFIG` to check configuration values and
+`experiment plan CONFIG` to inspect planned work before running. Each successful
+run keeps its own report paths in the execution history. Set `run_mode: reuse`
+to reuse completed work or `run_mode: overwrite` to recalculate the experiment.
+
+## Run with Docker Compose
+
+Use Docker Engine or Docker Desktop with the Compose plugin. Choose an image
+below, then run the experiment from the directory containing the Compose file.
+
+### Build the checked-out version
+
+From the repository root, use the included [docker-compose.yml](docker-compose.yml).
+Build this way to try changes from a branch before they are released.
+
+```bash
+mkdir -p user_data
+export PYSATL_EXPERIMENT_IMAGE=pysatl-experiment:local
+docker compose build pysatl-experiment
+docker compose run --rm pysatl-experiment --help
+```
+
+### Download a release image
+
+Download [docker-compose.yml](https://raw.githubusercontent.com/PySATL/pysatl-experiment/main/docker-compose.yml)
+into a new directory, then pull the image specified in the file.
+
+```bash
+mkdir -p pysatl-experiment/user_data
 cd pysatl-experiment
-pip install -e .
+curl -fLO https://raw.githubusercontent.com/PySATL/pysatl-experiment/main/docker-compose.yml
+docker compose pull pysatl-experiment
+docker compose run --rm pysatl-experiment --help
 ```
 
----
+The default image is `pysatl/pysatl-experiment:latest`. To pin a release, set
+`PYSATL_EXPERIMENT_IMAGE` in a `.env` file next to `docker-compose.yml` using a tag
+from [Docker Hub](https://hub.docker.com/r/pysatl/pysatl-experiment/tags). If a
+release image is unavailable, build the checked-out version. See the
+[Compose pull reference](https://docs.docker.com/reference/cli/docker/compose/pull/).
 
-## 🚀 Quickstart
+### Run an experiment in Compose
 
-1. **Create** an experiment:
+```bash
+docker compose run --rm pysatl-experiment init user_data/critical.yaml --type critical_value
+docker compose run --rm pysatl-experiment run user_data/critical.yaml --json
+docker compose run --rm pysatl-experiment runs list critical
+```
 
-   ```bash
-   poetry run experiment create my-exp
-   ```
+The host's `user_data/` directory keeps the configuration, registry, database,
+and reports between runs. It must be writable by the container user.
+See the [Docker guide](docs/docker.md#paths-and-persistence) for mount paths,
+permissions, and persistent locks.
 
-2. **Configure** it (must specify a database connection — SQLite inside the
-   mounted `user_data/` volume when using Docker):
+## Run the configuration examples
 
-   ```bash
-   poetry run experiment configure my-exp \
-     -cr KS \
-     -l 0.05 -l 0.01 \
-     -s 100 -s 200 \
-     -c 1000 \
-     -h normal \
-     -expt critical_value \
-     -con sqlite:///user_data/pysatl.sqlite
-   ```
+The critical-value and power examples share a database. Run them in this order
+to prepare the calibration, evaluate power, and estimate efficiency.
 
-3. **Show** the experiment configuration:
+```bash
+poetry run experiment run experiment_example/configs/critical_values/normal_critical_value.yaml
+poetry run experiment run experiment_example/configs/power/normal_power_current.yaml
+poetry run experiment run experiment_example/configs/efficiency/normal_control_efficiency.yaml
+```
 
-   ```bash
-   poetry run experiment show my-exp
-   ```
+The efficiency example uses the normal control scenario to demonstrate the
+workflow. For timing experiments, see the
+[time complexity example](experiment_example/configs/time_complexity/normal_time_complexity.yaml).
 
-4. **Run** it:
+## Documentation
 
-   ```bash
-   poetry run experiment build-and-run my-exp
-   ```
+- [CLI commands and execution history](docs/cli.md)
+- [Configuration reference](docs/configuration.md)
+- [Experiment workflow](docs/experiments.md)
+- [Docker and PostgreSQL](docs/docker.md)
+- [Architecture](docs/architecture.md)
+- [Adding your own experiment type](docs/custom_experiment.md)
 
-All artifacts (configs, results, SQLite DBs, logs) land in `./user_data/` on
-the host — see [Where the data lives](#where-the-data-lives).
+If you are upgrading from the previous CLI, recreate legacy configurations with
+`experiment init` and review the database and report paths before running.
 
-> Docker is the recommended way to run without installing anything locally:
-> see [docs/docker.md](docs/docker.md) for the full Docker quick start,
-> image tags, and deployment notes.
-
----
-
-## 📖 Documentation
-
-- [docs/docker.md](docs/docker.md) — running experiments in Docker
-  (quick start, data layout, database, image tags, deployment TODO).
-- [docs/index.md](docs/index.md) — project overview (ReadTheDocs).
-- [pysatl-criterion docs](https://pysatl-criterion.readthedocs.io) —
-  goodness-of-fit criteria library (external dependency).
-- [CONTRIBUTING.md](CONTRIBUTING.md) — how to contribute.
-
----
-
-## 🛠 Development
-
-Install development dependencies:
+## Development
 
 ```bash
 poetry install --with dev
+poetry run pytest
+poetry run ruff check src/pysatl_experiment tests
 ```
 
-Run the full test suite:
-
-```bash
-pytest
-```
-
-Run a single test file:
-
-```bash
-pytest tests/test_<file_name>.py
-```
-
-Run linting:
-
-```bash
-ruff check src/pysatl_experiment tests
-```
-
-Check formatting:
-
-```bash
-ruff format --check src/pysatl_experiment tests
-```
-
-Type checking:
-
-```bash
-poetry run mypy src tests
-```
-
-Install and run pre-commit hooks:
-
-```bash
-poetry run pre-commit install
-poetry run pre-commit run --all-files
-```
-
----
-
-## 🗺 Roadmap
-
-- Publish Docker images to Docker Hub (`<dockerhub-username>/pysatl-experiment`).
-- Migrate image publish target to `pysatl/pysatl-experiment` after the
-  `pysatl` organisation exists on Docker Hub (issue #1).
-- Full architecture page for ReadTheDocs (issue #103).
-- CLI and configuration reference pages (`docs/cli.md`, `docs/configuration.md`).
-- [ ] Switch license from MIT to Apache 2.0 (issue #license-switch) — align LICENSE file with badge once organization is established.
-
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).

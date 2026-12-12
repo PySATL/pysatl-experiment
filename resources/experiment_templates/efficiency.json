@@ -1,0 +1,20 @@
+{
+  "experiment_type": "efficiency",
+  "experiment_name": "example_efficiency",
+  "run_mode": "reuse",
+  "storage_connection": "sqlite:///data/experiments.sqlite",
+  "power_experiment": "example",
+  "scenario": "uniform_alternative",
+  "significance_levels": ["0.05"],
+  "measure": "hl",
+  "method": "numeric",
+  "min_power": 0.4,
+  "reports": [
+    {
+      "template": "efficiency_template",
+      "results_path": "reports",
+      "report_mode": "without-chart",
+      "output_format": "html"
+    }
+  ]
+}
