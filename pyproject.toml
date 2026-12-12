@@ -118,6 +118,7 @@ max-complexity = 12
 lines-after-imports = 2
 
 [tool.mypy]
+enable_error_code = ["explicit-override"]
 plugins = ["pydantic.mypy"]
 mypy_path = "src"
 ignore_missing_imports = true

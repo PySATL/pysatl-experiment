@@ -170,7 +170,7 @@ catalog remain. See [configuration and deletion](configuration.md#experiment-ide
 
 ## Verify an image
 
-The smoke check uses an isolated temporary host directory. It runs all three
+The smoke check uses an isolated temporary host directory. It runs all four
 experiment types, validates and plans from another working directory, repeats
 a run in separate containers, checks PDF output and history, and confirms
 experiment deletion.
@@ -179,7 +179,8 @@ experiment deletion.
 bash scripts/smoke_docker.sh pysatl-experiment:local
 ```
 
-CI runs the same check before publishing Docker images.
+The script requires Docker and Python 3 on the host. CI runs the same check
+before publishing Docker images.
 
 ## Published image tags
 
@@ -210,7 +211,7 @@ BuildKit layers are cached between runs.
 
 On pull requests to `main`, Docker checks run only when `Dockerfile`,
 `.dockerignore`, `pyproject.toml`, `poetry.lock`, `README.md`,
-`scripts/smoke_docker.sh`, or either CI workflow changes. Application source and
+`scripts/smoke_docker.sh`, example configurations, or either CI workflow changes. Application source and
 resource changes alone do not trigger this check; they are checked in Docker
 on release or by a manual run. Superseded Docker runs for the same PR are cancelled.
 The **Docker image** workflow also supports **Run workflow** for a manual

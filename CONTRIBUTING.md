@@ -59,7 +59,7 @@ We receive a lot of code that fails the `ruff` checks.
 To help with that, we encourage you to install the git pre-commit 
 hook that will warn you when you try to commit code that fails these checks.
 
-you can manually run pre-commit with `pre-commit run -a`.
+Run the hooks from the Poetry environment with `poetry run pre-commit run --all-files`.
 
 ##### Additional styles applied
 

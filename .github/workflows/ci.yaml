@@ -57,7 +57,7 @@ jobs:
 
       - name: Check types
         run: |
-          poetry run mypy src/pysatl_experiment
+          poetry run mypy src/pysatl_experiment experiment_example/custom_experiment/integer_sum.py resources/__init__.py
 
       - name: Check test types
         if: hashFiles('tests/**/*.py') != ''
@@ -159,6 +159,9 @@ jobs:
         with:
           python-version: "3.12"
       - uses: pre-commit/action@v3.0.1
+        env:
+          # The build matrix runs mypy with the installed project dependencies.
+          SKIP: mypy
   deploy-pypi:
     name: "Publish Python 🐍 distribution 📦 to PyPI"
     needs: [ build ]

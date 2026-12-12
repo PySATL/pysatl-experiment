@@ -2,6 +2,8 @@
 
 from collections.abc import Mapping
 
+from typing_extensions import override
+
 from pysatl_experiment.service.abstract_experiment_executor import AbstractExperimentExecutor
 from pysatl_experiment.service.abstract_experiment_step import AbstractExperimentStep
 from pysatl_experiment.service.execution.progress_experiment_step import ProgressExperimentStep
@@ -23,6 +25,7 @@ class ProgressExperimentExecutor(AbstractExperimentExecutor):
         self._executor = executor
         self._observer = observer if observer is not None else NullProgressObserver()
 
+    @override
     def execute(self, plan: ExperimentPlan, steps: Mapping[str, AbstractExperimentStep]) -> None:
         """Observe assignments while the wrapped executor retains validation and order."""
         with self._observer.open("Experiment", total=len(plan.items), unit="tasks") as scope:

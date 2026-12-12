@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from typing_extensions import override
+
 
 @dataclass(frozen=True)
 class ConfigIssue:
@@ -11,6 +13,7 @@ class ConfigIssue:
     code: str
     message: str
 
+    @override
     def __str__(self) -> str:
         """Format the field path for command-line diagnostics."""
         location = ""

@@ -8,6 +8,7 @@ from time import monotonic
 from rich.console import Console
 from rich.progress import BarColumn, Progress, TaskID, TextColumn, TimeElapsedColumn
 from rich.table import Column
+from typing_extensions import override
 
 from pysatl_experiment.service.progress.abstract_progress_observer import AbstractProgressObserver
 from pysatl_experiment.service.progress.abstract_progress_scope import AbstractProgressScope
@@ -40,6 +41,7 @@ class RichProgressObserver(AbstractProgressObserver):
         self._last_refresh = 0.0
         self._interval = refresh_interval
 
+    @override
     @contextmanager
     def open(
         self, description: str, *, total: int | None = None, unit: str = "items"

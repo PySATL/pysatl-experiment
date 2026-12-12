@@ -47,18 +47,22 @@ class PowerExperimentProvider(SQLAlchemyExperimentProvider[PowerExperimentConfig
     """Register power configuration, planning, execution, and cleanup together."""
 
     @property
+    @override
     def kind(self) -> str:
         """Return the experiment kind."""
         return "power"
 
+    @override
     def create_config_parser(self) -> AbstractConfigParser[PowerExperimentConfig]:
         """Return structural validation without library discovery."""
         return PowerConfigParser()
 
+    @override
     def storage_connection(self, config: PowerExperimentConfig) -> str:
         """Return this kind's configured storage connection."""
         return config.storage_connection
 
+    @override
     def owned_tables(self) -> Sequence[Table]:
         """Return owned tables in foreign-key-safe deletion order."""
         return (
@@ -67,12 +71,14 @@ class PowerExperimentProvider(SQLAlchemyExperimentProvider[PowerExperimentConfig
             cast(Table, GeneratedSampleORM.__table__),
         )
 
+    @override
     def assemble(
         self, config: PowerExperimentConfig, sessions: SQLAlchemySessionManager, *, inspection: bool = False
     ) -> AbstractExperimentFactory[PowerExperimentConfig]:
         """Build checkpoint planning without opening the shared catalog."""
         return self._assemble(config, sessions, None, inspection=inspection)
 
+    @override
     @contextmanager
     def open_components(
         self, config: PowerExperimentConfig, sessions: SQLAlchemySessionManager

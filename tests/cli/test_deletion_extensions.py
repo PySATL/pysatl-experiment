@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import Column, Integer, MetaData, String, Table, create_engine, inspect, select
+from typing_extensions import override
 
 from pysatl_experiment.factory import (
     AbstractExperimentFactory,
@@ -26,16 +27,19 @@ class ExtensionConfig(AbstractExperimentConfig):
     database: str
 
     @property
+    @override
     def kind(self) -> str:
         return "extension"
 
 
 class ExtensionParser(AbstractConfigParser[ExtensionConfig]):
+    @override
     def parse(self, raw: RawConfig) -> ExtensionConfig:
         return ExtensionConfig.model_validate(raw.to_dict())
 
 
 class EmptyPlanner(AbstractExperimentPlanner[ExtensionConfig]):
+    @override
     def plan(self, config: ExtensionConfig) -> ExperimentPlan:
         return ExperimentPlan()
 
@@ -46,21 +50,27 @@ class ExtensionProvider(SQLAlchemyExperimentProvider[ExtensionConfig]):
         self.table = table
 
     @property
+    @override
     def kind(self) -> str:
         return "extension"
 
+    @override
     def create_config_parser(self) -> AbstractConfigParser[ExtensionConfig]:
         return ExtensionParser()
 
+    @override
     def storage_connection(self, config: ExtensionConfig) -> str:
         return config.database
 
+    @override
     def owned_tables(self) -> Sequence[Table]:
         return (self.table,)
 
+    @override
     def create_draft(self, name: str) -> RawConfig:
         return RawConfig({"experiment_name": name, "experiment_type": self.kind, "database": "sqlite://"})
 
+    @override
     def assemble(
         self, config: ExtensionConfig, sessions: SQLAlchemySessionManager, *, inspection: bool = False
     ) -> AbstractExperimentFactory[ExtensionConfig]:

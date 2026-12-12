@@ -13,6 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, ValidationError
 from sqlalchemy import BigInteger, Column, MetaData, String, Table, insert, inspect, select
+from typing_extensions import override
 
 from pysatl_experiment.cli import create_cli
 from pysatl_experiment.exception import ConfigValidationError
@@ -47,6 +48,7 @@ class IntegerSumExperimentConfig(AbstractExperimentConfig):
     upper_bound: Annotated[int, Field(strict=True, ge=1, le=1_000_000)] = 10
 
     @property
+    @override
     def kind(self) -> str:
         """Return the kind registered by this extension."""
         return "integer_sum"
@@ -55,6 +57,7 @@ class IntegerSumExperimentConfig(AbstractExperimentConfig):
 class IntegerSumConfigParser(AbstractConfigParser[IntegerSumExperimentConfig]):
     """Validate normalized values without opening files or storage."""
 
+    @override
     def parse(self, raw: RawConfig) -> IntegerSumExperimentConfig:
         """Convert Pydantic validation failures to framework configuration errors."""
         try:
@@ -94,6 +97,7 @@ class SQLAlchemyIntegerSumDAO(AbstractIntegerSumDAO):
     def __init__(self, sessions: SQLAlchemySessionManager, *, inspection: bool = False) -> None:
         self._sessions, self._inspection = sessions, inspection
 
+    @override
     def read(self, experiment_name: str, upper_bound: int) -> int | None:
         """Inspect existing data without initializing the result table."""
         with self._sessions.session() as session:
@@ -107,6 +111,7 @@ class SQLAlchemyIntegerSumDAO(AbstractIntegerSumDAO):
             ).scalar_one_or_none()
             return int(value) if value is not None else None
 
+    @override
     def write(self, experiment_name: str, upper_bound: int, total: int) -> None:
         """Commit one result; the application lifecycle serializes runs by name."""
         with self._sessions.transaction() as session:
@@ -125,6 +130,7 @@ class IntegerSumExperimentPlanner(AbstractExperimentPlanner[IntegerSumExperiment
     def __init__(self, results: AbstractIntegerSumDAO) -> None:
         self._results = results
 
+    @override
     def plan(self, config: IntegerSumExperimentConfig) -> ExperimentPlan:
         """Schedule a missing calculation without writing any data."""
         if self._results.read(config.experiment_name, config.upper_bound) is not None:
@@ -139,6 +145,7 @@ class IntegerSumCalculationStep(AbstractExperimentStep):
     def __init__(self, results: AbstractIntegerSumDAO) -> None:
         self._results = results
 
+    @override
     def execute(self, task: ExperimentTask) -> None:
         """Execute only this step's task, without deciding subsequent work."""
         if not isinstance(task, IntegerSumTask):
@@ -151,22 +158,27 @@ class IntegerSumExperimentProvider(SQLAlchemyExperimentProvider[IntegerSumExperi
     """Connect configuration, planning, calculation, schema, and full deletion."""
 
     @property
+    @override
     def kind(self) -> str:
         """Return the same identifier as the configuration model."""
         return "integer_sum"
 
+    @override
     def create_config_parser(self) -> AbstractConfigParser[IntegerSumExperimentConfig]:
         """Supply the extension's parser."""
         return IntegerSumConfigParser()
 
+    @override
     def storage_connection(self, config: IntegerSumExperimentConfig) -> str:
         """Extract storage without adding storage fields to the framework base config."""
         return config.storage_connection
 
+    @override
     def owned_tables(self) -> Sequence[Table]:
         """Declare result ownership for schema creation and permanent deletion."""
         return (RESULTS,)
 
+    @override
     def create_draft(self, name: str) -> RawConfig:
         """Supply a starter document without requiring a packaged JSON template."""
         return RawConfig(
@@ -178,6 +190,7 @@ class IntegerSumExperimentProvider(SQLAlchemyExperimentProvider[IntegerSumExperi
             }
         )
 
+    @override
     def assemble(
         self,
         config: IntegerSumExperimentConfig,

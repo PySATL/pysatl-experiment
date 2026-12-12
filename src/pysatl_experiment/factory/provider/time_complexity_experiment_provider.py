@@ -63,6 +63,7 @@ class TimeComplexityExperimentProvider(SQLAlchemyExperimentProvider[TimeComplexi
         )
 
     @property
+    @override
     def kind(self) -> str:
         """Return the experiment kind."""
         return "time_complexity"
@@ -72,6 +73,7 @@ class TimeComplexityExperimentProvider(SQLAlchemyExperimentProvider[TimeComplexi
         """Return the environment shared by planning and measurement."""
         return self._environment
 
+    @override
     def for_environment(self, environment_id: str | None) -> "TimeComplexityExperimentProvider":
         """Bind an override without mutating providers shared by applications."""
         if environment_id is None:
@@ -83,18 +85,22 @@ class TimeComplexityExperimentProvider(SQLAlchemyExperimentProvider[TimeComplexi
             progress=self._progress,
         )
 
+    @override
     def create_config_parser(self) -> AbstractConfigParser[TimeComplexityExperimentConfig]:
         """Return structural validation without library discovery."""
         return TimeComplexityConfigParser()
 
+    @override
     def storage_connection(self, config: TimeComplexityExperimentConfig) -> str:
         """Return this kind's configured storage connection."""
         return config.storage_connection
 
+    @override
     def owned_tables(self) -> Sequence[Table]:
         """Return timing results and samples in deletion order."""
         return (cast(Table, TimeComplexityResultORM.__table__), cast(Table, GeneratedSampleORM.__table__))
 
+    @override
     def assemble(
         self, config: TimeComplexityExperimentConfig, sessions: SQLAlchemySessionManager, *, inspection: bool = False
     ) -> AbstractExperimentFactory[TimeComplexityExperimentConfig]:
@@ -112,6 +118,7 @@ class TimeComplexityExperimentProvider(SQLAlchemyExperimentProvider[TimeComplexi
             ),
         )
 
+    @override
     @contextmanager
     def open_components(
         self, config: TimeComplexityExperimentConfig, sessions: SQLAlchemySessionManager

@@ -60,7 +60,7 @@ def configuration(tmp_path: Path, connection: str, kind: str) -> Path:
     if kind == "power":
         values["execute"]["calibration_min_samples"] = 4
         values["execute"]["catalog_max_statistics"] = 100
-    else:
+    elif kind == "time_complexity":
         values["execute"]["measurement"].update(mode="single_call", warmup_calls=0, repeats_per_sample=1)
         values["execute"]["measurement"].pop("target_block_duration_ms", None)
     source.write_text(json.dumps(values))

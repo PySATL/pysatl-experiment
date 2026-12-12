@@ -46,18 +46,22 @@ class CriticalValueExperimentProvider(SQLAlchemyExperimentProvider[CriticalValue
     """Register critical_value configuration, planning, execution, and cleanup together."""
 
     @property
+    @override
     def kind(self) -> str:
         """Return the experiment kind."""
         return "critical_value"
 
+    @override
     def create_config_parser(self) -> AbstractConfigParser[CriticalValueExperimentConfig]:
         """Return structural validation without library discovery."""
         return CriticalValueConfigParser()
 
+    @override
     def storage_connection(self, config: CriticalValueExperimentConfig) -> str:
         """Return this kind's configured storage connection."""
         return config.storage_connection
 
+    @override
     def owned_tables(self) -> Sequence[Table]:
         """Return owned tables in foreign-key-safe deletion order."""
         return (
@@ -65,12 +69,14 @@ class CriticalValueExperimentProvider(SQLAlchemyExperimentProvider[CriticalValue
             cast(Table, GeneratedSampleORM.__table__),
         )
 
+    @override
     def assemble(
         self, config: CriticalValueExperimentConfig, sessions: SQLAlchemySessionManager, *, inspection: bool = False
     ) -> AbstractExperimentFactory[CriticalValueExperimentConfig]:
         """Build checkpoint planning without opening the shared catalog."""
         return self._assemble(config, sessions, None, inspection=inspection)
 
+    @override
     @contextmanager
     def open_components(
         self, config: CriticalValueExperimentConfig, sessions: SQLAlchemySessionManager

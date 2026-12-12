@@ -9,6 +9,7 @@ from typing import Generic, TypeVar, cast
 
 from sqlalchemy import Table
 from sqlalchemy.engine import make_url
+from typing_extensions import override
 
 from pysatl_experiment.factory.abstract_experiment_factory import AbstractExperimentFactory
 from pysatl_experiment.factory.abstract_experiment_runtime_factory import AbstractExperimentRuntimeFactory
@@ -101,6 +102,7 @@ class SQLAlchemyExperimentProvider(
             cast(Table, ExperimentIdentityORM.__table__),
         )
 
+    @override
     @contextmanager
     def open(self, config: ConfigT) -> Iterator[AbstractExperimentFactory[ConfigT]]:
         """Initialize execution storage and release all resources on context exit."""
@@ -116,6 +118,7 @@ class SQLAlchemyExperimentProvider(
         finally:
             sessions.close()
 
+    @override
     def open_history(self, config: ConfigT) -> AbstractContextManager[AbstractExperimentExecutionDAO]:
         """Keep history independent of computation setup and resource disposal."""
         return SQLAlchemyExecutionHistoryFactory().open(self.storage_connection(config))
@@ -132,6 +135,7 @@ class SQLAlchemyExperimentProvider(
         values["experiment_name"] = name
         return RawConfig(values)
 
+    @override
     def create_deletion_handler(self) -> AbstractExperimentDeletionDAO:
         """Describe complete cleanup without opening any runtime resources."""
         if self._deletion_handler is not None:
@@ -140,6 +144,7 @@ class SQLAlchemyExperimentProvider(
             self._tables(), identity_table=cast(Table, ExperimentIdentityORM.__table__)
         )
 
+    @override
     def create_command_handler(
         self,
         registry: AbstractExperimentRegistryDAO,

@@ -38,7 +38,7 @@ jobs:
           if [[ "$EVENT_NAME" != pull_request ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           elif git diff --quiet "$BASE_SHA...$HEAD_SHA" -- \
-            Dockerfile .dockerignore pyproject.toml poetry.lock README.md \
+            Dockerfile .dockerignore pyproject.toml poetry.lock README.md experiment_example/configs \
             .github/workflows/ci.yaml .github/workflows/docker.yaml scripts/smoke_docker.sh; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
