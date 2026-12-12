@@ -1,0 +1,40 @@
+{
+  "experiment_type": "critical_value",
+  "experiment_name": "example",
+  "run_mode": "reuse",
+  "storage_connection": "sqlite:///data/experiments.sqlite",
+  "generate": {
+    "seed": 42,
+    "samples_count": 1000,
+    "sample_sizes": [
+      16,
+      32,
+      64
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "normal",
+      "distribution": {
+        "distribution_type": "normal"
+      },
+      "criteria": [
+        {
+          "criterion_code": "SW"
+        }
+      ]
+    }
+  ],
+  "execute": {
+    "significance_levels": [
+      "0.05"
+    ]
+  },
+  "reports": [
+    {
+      "template": "critical_value_template",
+      "results_path": "reports",
+      "output_format": "html"
+    }
+  ]
+}
