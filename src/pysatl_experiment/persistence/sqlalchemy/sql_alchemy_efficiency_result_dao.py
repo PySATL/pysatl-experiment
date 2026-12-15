@@ -35,6 +35,7 @@ class SQLAlchemyEfficiencyResultDAO(AbstractEfficiencyResultDAO):
                 estimate["standard_error"],
                 (lower, upper),
                 tuple(PowerPoint(**point) for point in estimate["points"]),
+                estimate.get("analytic"),
             )
 
     @override
