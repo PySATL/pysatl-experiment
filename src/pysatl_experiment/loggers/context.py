@@ -17,6 +17,8 @@ import logging
 from collections.abc import MutableMapping
 from typing import Any
 
+from typing_extensions import override
+
 
 class ExperimentContextAdapter(logging.LoggerAdapter):
     """
@@ -47,6 +49,7 @@ class ExperimentContextAdapter(logging.LoggerAdapter):
     ``loggers.multiprocessing``).
     """
 
+    @override
     def process(self, msg: Any, kwargs: MutableMapping[str, Any]) -> tuple[Any, MutableMapping[str, Any]]:
         """
         Merge adapter and per-call context into the log record.

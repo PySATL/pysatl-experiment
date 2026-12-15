@@ -11,15 +11,8 @@ class ExperimentStep(Enum):
     REPORT_BUILDING = "report_building"
 
     @classmethod
-    def list(cls):
-        """
-        Return all enum values.
-
-        Returns
-        -------
-        list[str]
-            Available enum values.
-        """
+    def list(cls) -> list[str]:
+        """Return all enum values."""
         return [member.value for member in cls]
 
 
@@ -32,13 +25,6 @@ class StepStatus(Enum):
     FAILED = "failed"
 
     @classmethod
-    def list(cls):
-        """
-        Return all enum values.
-
-        Returns
-        -------
-        list[str]
-            Available enum values.
-        """
+    def list(cls) -> list[str]:
+        """Return all enum values."""
         return [member.value for member in cls]

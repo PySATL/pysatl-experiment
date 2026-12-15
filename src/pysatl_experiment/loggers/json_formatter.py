@@ -17,6 +17,8 @@ mapping between JSON field names and ``LogRecord`` attributes.
 import json
 import logging
 
+from typing_extensions import override
+
 
 # TODO: replace loosely typed dictionaries with a dedicated TypedDict schema for formatter configuration?
 
@@ -115,6 +117,7 @@ class JsonFormatter(logging.Formatter):
 
         self.include_extra = include_extra
 
+    @override
     def usesTime(self) -> bool:
         """
         Determine whether timestamp generation is required.
@@ -135,6 +138,7 @@ class JsonFormatter(logging.Formatter):
         """
         return "asctime" in self.fmt_dict.values()
 
+    @override
     def formatMessage(self, record) -> str:
         """
         Format the record message as a JSON string.
@@ -197,6 +201,7 @@ class JsonFormatter(logging.Formatter):
         """
         return {fmt_key: record.__dict__[fmt_val] for fmt_key, fmt_val in self.fmt_dict.items()}
 
+    @override
     def format(self, record) -> str:
         """
         Format a log record as a JSON string.

@@ -15,8 +15,8 @@ from uuid import uuid4
 
 import pytest
 
-from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.parallel import Scheduler, TaskFailuresExceededError, no_context
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 Backend = Literal["thread", "process"]

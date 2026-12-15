@@ -44,7 +44,7 @@ def test_executor_preserves_plan_order_and_stops_on_failure() -> None:
 
 
 def test_executor_tracks_step_lifecycle_statuses() -> None:
-    from pysatl_experiment.configuration.models.step_status import StepStatus
+    from pysatl_experiment.types.step_status import StepStatus
 
     first = create_autospec(AbstractExperimentStep, instance=True)
     second = create_autospec(AbstractExperimentStep, instance=True)
@@ -60,7 +60,7 @@ def test_executor_tracks_step_lifecycle_statuses() -> None:
 
 
 def test_executor_marks_all_steps_done_on_success() -> None:
-    from pysatl_experiment.configuration.models.step_status import StepStatus
+    from pysatl_experiment.types.step_status import StepStatus
 
     step = create_autospec(AbstractExperimentStep, instance=True)
     task = ExperimentTask()

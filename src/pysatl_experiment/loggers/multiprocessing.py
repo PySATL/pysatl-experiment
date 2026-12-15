@@ -28,10 +28,13 @@ from logging.handlers import QueueHandler, QueueListener
 from multiprocessing.context import BaseContext
 from multiprocessing.queues import Queue as MpQueue
 
+from typing_extensions import override
+
 
 class _WorkerIdFilter(logging.Filter):
     """Stamp records with the current PID as ``worker_id`` (unless set explicitly)."""
 
+    @override
     def filter(self, record: logging.LogRecord) -> bool:
         """
         Add ``worker_id`` to the record if absent.

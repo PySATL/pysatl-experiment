@@ -3,8 +3,8 @@
 from abc import ABC, abstractmethod
 from contextlib import AbstractContextManager
 
-from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.service.abstract_batch_runner import AbstractBatchRunner
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 class AbstractBatchRunnerFactory(ABC):

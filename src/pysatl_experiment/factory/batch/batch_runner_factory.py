@@ -10,13 +10,13 @@ from typing import Literal
 
 from typing_extensions import override
 
-from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.factory.abstract_batch_runner_factory import AbstractBatchRunnerFactory
 from pysatl_experiment.loggers.multiprocessing import WorkerLogListener, configure_worker_logging
 from pysatl_experiment.parallel.scheduler import Scheduler, no_context
 from pysatl_experiment.service.abstract_batch_runner import AbstractBatchRunner
 from pysatl_experiment.service.batch.batch_runner import BatchRunner
 from pysatl_experiment.service.batch.observer.progress_bar_batch_observer import ProgressBarBatchObserver
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 def _logging_worker_context(queue: "MpQueue[logging.LogRecord]", level: int) -> None:

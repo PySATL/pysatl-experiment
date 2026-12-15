@@ -22,6 +22,7 @@ from logging import Handler
 from rich._null_file import NullFile
 from rich.console import Console
 from rich.text import Text
+from typing_extensions import override
 
 from pysatl_experiment.loggers.rich_console import get_rich_console
 
@@ -65,6 +66,7 @@ class FtRichHandler(Handler):
         super().__init__(*args, **kwargs)
         self._console = console if console is not None else get_rich_console(stderr=True)
 
+    @override
     def emit(self, record):
         """
         Render a log record using Rich and output it to the console.

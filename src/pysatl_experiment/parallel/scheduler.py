@@ -9,7 +9,7 @@ from threading import local
 from types import TracebackType
 from typing import Generic, Literal, TypeVar, cast
 
-from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 C = TypeVar("C")

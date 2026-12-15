@@ -7,7 +7,6 @@ from typing import TypeVar, cast, overload
 
 from typing_extensions import override
 
-from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.parallel.buffered_saver import BufferedSaver
 from pysatl_experiment.parallel.scheduler import Scheduler
 from pysatl_experiment.service.abstract_batch_observer import AbstractBatchObserver
@@ -15,6 +14,7 @@ from pysatl_experiment.service.abstract_batch_runner import AbstractBatchRunner
 from pysatl_experiment.service.abstract_item_processor import AbstractItemProcessor
 from pysatl_experiment.service.abstract_item_reader import AbstractItemReader
 from pysatl_experiment.service.abstract_item_writer import AbstractItemWriter
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 InputT = TypeVar("InputT")

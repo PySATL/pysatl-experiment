@@ -10,13 +10,6 @@ class TaskFailurePolicy(Enum):
     ISOLATE = "isolate"
 
     @classmethod
-    def list(cls):
-        """
-        Return all enum values.
-
-        Returns
-        -------
-        list[str]
-            Available enum values.
-        """
+    def list(cls) -> list[str]:
+        """Return all enum values."""
         return [member.value for member in cls]

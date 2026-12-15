@@ -5,10 +5,10 @@ from collections.abc import Mapping
 
 from typing_extensions import override
 
-from pysatl_experiment.configuration.models.step_status import StepStatus
 from pysatl_experiment.service.abstract_experiment_executor import AbstractExperimentExecutor
 from pysatl_experiment.service.abstract_experiment_step import AbstractExperimentStep
 from pysatl_experiment.types.planning.experiment_plan import ExperimentPlan
+from pysatl_experiment.types.step_status import StepStatus
 
 
 logger = logging.getLogger(__name__)

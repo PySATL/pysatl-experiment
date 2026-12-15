@@ -3,9 +3,9 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
-from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.types.planning.experiment_task import ExperimentTask
 from pysatl_experiment.types.power.power_series import PowerSeries
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 @dataclass(frozen=True)
