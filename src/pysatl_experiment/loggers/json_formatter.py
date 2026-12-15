@@ -86,7 +86,21 @@ class JsonFormatter(logging.Formatter):
         include_extra : bool, default=True
             Export non-standard record attributes as additional fields.
         """
-        super().__init__(fmt=None, datefmt=time_format)
+        # dictConfig may pass explicit None positionals; fall back to defaults.
+        time_format = time_format or "%Y-%m-%dT%H:%M:%S"
+        # dictConfig passes its ``style`` character ('%') as the third positional
+        # argument; treat it as an absent msec template, but keep legitimate
+        # values including the empty string (suppresses the millisecond suffix).
+        if msec_format == "%":
+            msec_format = "%s.%03dZ"
+        if time_format is None:
+            time_format = "%Y-%m-%dT%H:%M:%S"
+        # Keep ``datefmt`` unset so ``formatTime`` takes the default branch and
+        # appends milliseconds via ``default_msec_format`` (a custom ``datefmt``
+        # would suppress the millisecond suffix).
+        super().__init__(fmt=None, datefmt=None)
+        self.default_time_format = time_format
+        self.default_msec_format = msec_format
 
         self.fmt_dict = (
             fmt_dict
@@ -100,9 +114,6 @@ class JsonFormatter(logging.Formatter):
         )
 
         self.include_extra = include_extra
-        self.default_time_format = time_format
-        self.default_msec_format = msec_format
-        self.datefmt = None
 
     def usesTime(self) -> bool:
         """

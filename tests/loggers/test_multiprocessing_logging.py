@@ -20,8 +20,8 @@ from multiprocessing.queues import Queue as MpQueue
 
 import pytest
 
-from pysatl_experiment.experiment_execution.parallel import Scheduler
 from pysatl_experiment.loggers.multiprocessing import WorkerLogListener, configure_worker_logging
+from pysatl_experiment.parallel import Scheduler
 
 
 class _ListHandler(logging.Handler):
@@ -40,6 +40,16 @@ def _log_from_worker(index: int) -> int:
     """Emit one INFO record from a worker process (module-level for pickling)."""
     logging.getLogger("pysatl_experiment.mp_probe").info("worker message %d", index)
     return index
+
+
+def _logging_worker_context(queue: "MpQueue[logging.LogRecord]", level: int) -> None:
+    """Configure worker logging as the worker-local context factory (module-level for pickling)."""
+    configure_worker_logging(queue, level)
+
+
+def _log_first_probe(_context: None) -> int:
+    """Scheduler task emitting one worker record; receives the worker context."""
+    return _log_from_worker(0)
 
 
 @pytest.mark.usefixtures("preserve_logging_state")
@@ -129,10 +139,9 @@ def test_scheduler_runs_worker_initializer() -> None:
     with WorkerLogListener() as log_ctx:
         with Scheduler(
             max_workers=1,
-            worker_initializer=configure_worker_logging,
-            worker_initargs=(log_ctx.queue, log_ctx.level),
+            context_factory=partial(_logging_worker_context, log_ctx.queue, log_ctx.level),
         ) as scheduler:
-            assert scheduler.run([partial(_log_from_worker, 0)]) == [0]
+            assert scheduler.run([_log_first_probe]) == [0]
 
     assert any(r.getMessage() == "worker message 0" for r in records)
 
