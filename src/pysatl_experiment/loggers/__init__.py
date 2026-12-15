@@ -53,9 +53,7 @@ LOGGING_CONFIG: dict[str, Any] = {
     },
     "handlers": {
         "console": {
-            "class": "logging.StreamHandler",
-            "stream": "ext://sys.stderr",
-            "formatter": "standard",
+            "class": "pysatl_experiment.loggers.rich_handler.FtRichHandler",
         }
     },
     "root": {
