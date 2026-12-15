@@ -19,12 +19,11 @@ file-based logging, or log aggregation systems.
 from datetime import datetime
 from logging import Handler
 
-from rich._null_file import NullFile
 from rich.console import Console
 from rich.text import Text
 from typing_extensions import override
 
-from pysatl_experiment.loggers.rich_console import get_rich_console
+from pysatl_experiment.loggers.rich_console import console_has_output, get_rich_console
 
 
 class FtRichHandler(Handler):
@@ -99,10 +98,10 @@ class FtRichHandler(Handler):
             log_level = Text(record.levelname, style=f"logging.level.{record.levelname.lower()}")
             gray_sep = Text(" - ", style="gray46")
 
-            if isinstance(self._console.file, NullFile):  # TODO: fix protected member!!!
-                # Handles pythonw, where stdout/stderr are null, and we return NullFile
-                # instance from Console.file. In this case, we still want to make a log record
-                # even though we won't be writing anything to a file.
+            if not console_has_output(self._console):
+                # Handles pythonw, where stdout/stderr are null and Rich returns its
+                # NullFile sentinel from Console.file. In this case we still make a
+                # log record even though nothing is written to a stream.
                 self.handleError(record)
                 return
 
@@ -111,7 +110,7 @@ class FtRichHandler(Handler):
         except RecursionError:
             raise
         except Exception:
-            self.handleError(record)  # TODO: fix warning!!
+            self.handleError(record)
 
 
 # TODO: replace hardcoded manual text composition with Rich's built-in logging renderers?

@@ -16,7 +16,19 @@ safe default when terminal size cannot be determined.
 import sys
 from shutil import get_terminal_size
 
+from rich._null_file import NullFile
 from rich.console import Console
+
+
+#: Fixed console width used for environments without a real terminal
+#: (test runners, notebooks) and as a fallback when the reported terminal
+#: size is degenerate.
+_DEFAULT_CONSOLE_WIDTH = 200
+
+#: Fallback ``(columns, lines)`` pair handed to ``get_terminal_size`` when
+#: the terminal does not report its size. A reported width of one column
+#: signals that the fallback was used.
+_TERMINAL_SIZE_FALLBACK = (1, 24)
 
 
 def console_width() -> int | None:
@@ -29,7 +41,7 @@ def console_width() -> int | None:
 
     Returns
     -------
-    int | None
+    int or None
         Console width in characters, or ``None`` if Rich should use
         automatic width detection.
 
@@ -39,13 +51,36 @@ def console_width() -> int | None:
     environments and notebooks.
     """
     if any(module in ["pytest", "ipykernel"] for module in sys.modules):
-        return 200
+        return _DEFAULT_CONSOLE_WIDTH
 
-    width, _ = get_terminal_size((1, 24))
-    # Fall back to 200 if terminal size is not available.
-    # This is determined by assuming an insane width of 1char, which is unlikely.
-    w = None if width > 1 else 200
+    width, _ = get_terminal_size(_TERMINAL_SIZE_FALLBACK)
+    # Fall back to the fixed width if the terminal size is unavailable.
+    # This is determined by assuming an insane width of 1 char, which is unlikely.
+    w = None if width > 1 else _DEFAULT_CONSOLE_WIDTH
     return w
+
+
+def console_has_output(console: Console) -> bool:
+    """
+    Check whether a console renders to a real output stream.
+
+    Rich does not publicly export its ``NullFile`` sentinel (returned by
+    ``Console.file`` when stdout/stderr are unavailable, e.g. under
+    ``pythonw``), so the private import stays encapsulated in this
+    module — the only place that needs to know about it.
+
+    Parameters
+    ----------
+    console : Console
+        Rich console to inspect.
+
+    Returns
+    -------
+    bool
+        ``True`` when the console writes to a real stream, ``False``
+        when writes would be discarded.
+    """
+    return not isinstance(console.file, NullFile)
 
 
 def get_rich_console(**kwargs) -> Console:
@@ -76,4 +111,3 @@ def get_rich_console(**kwargs) -> Console:
 
 
 # TODO: make default width configurable via application settings
-# TODO: improve code by removing magical numbers

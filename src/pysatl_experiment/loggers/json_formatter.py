@@ -16,11 +16,35 @@ mapping between JSON field names and ``LogRecord`` attributes.
 
 import json
 import logging
+from collections.abc import Mapping
+from typing import TypedDict, cast
 
 from typing_extensions import override
 
 
-# TODO: replace loosely typed dictionaries with a dedicated TypedDict schema for formatter configuration?
+class DefaultFieldMap(TypedDict):
+    """
+    Typed schema of the default JSON field mapping.
+
+    Keys are output JSON field names, values are ``LogRecord`` attribute
+    names. Custom mappings passed by callers are not constrained to
+    these keys and are typed as ``Mapping[str, str]``.
+    """
+
+    timestamp: str
+    level: str
+    logger: str
+    message: str
+
+
+#: Default mapping between JSON output fields and ``LogRecord`` attributes,
+#: used when the caller does not supply a custom one.
+DEFAULT_FIELD_MAP: DefaultFieldMap = {
+    "timestamp": "asctime",
+    "level": "levelname",
+    "logger": "name",
+    "message": "message",
+}
 
 
 # Attributes every LogRecord carries plus the ones derived during formatting;
@@ -38,7 +62,7 @@ class JsonFormatter(logging.Formatter):
 
     Parameters
     ----------
-    fmt_dict : dict[str, str] | None, default=None
+    fmt_dict : Mapping[str, str] or None, default=None
         Mapping between output JSON field names and ``LogRecord``
         attribute names.
 
@@ -66,7 +90,7 @@ class JsonFormatter(logging.Formatter):
 
     def __init__(
         self,
-        fmt_dict: dict | None = None,
+        fmt_dict: Mapping[str, str] | None = None,
         time_format: str = "%Y-%m-%dT%H:%M:%S",
         msec_format: str = "%s.%03dZ",
         include_extra: bool = True,
@@ -76,7 +100,7 @@ class JsonFormatter(logging.Formatter):
 
         Parameters
         ----------
-        fmt_dict : dict | None, default=None
+        fmt_dict : Mapping[str, str] or None, default=None
             Mapping between JSON field names and ``LogRecord`` attributes.
 
         time_format : str, default="%Y-%m-%dT%H:%M:%S"
@@ -104,15 +128,10 @@ class JsonFormatter(logging.Formatter):
         self.default_time_format = time_format
         self.default_msec_format = msec_format
 
-        self.fmt_dict = (
-            fmt_dict
-            if fmt_dict is not None
-            else {
-                "timestamp": "asctime",
-                "level": "levelname",
-                "logger": "name",
-                "message": "message",
-            }
+        # A TypedDict is a plain dict at runtime; the cast bridges mypy's
+        # TypedDict-to-Mapping assignability gap.
+        self.fmt_dict: Mapping[str, str] = (
+            fmt_dict if fmt_dict is not None else cast(Mapping[str, str], DEFAULT_FIELD_MAP)
         )
 
         self.include_extra = include_extra

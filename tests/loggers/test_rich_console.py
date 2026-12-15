@@ -4,10 +4,11 @@ from io import StringIO
 from unittest.mock import MagicMock, patch
 
 import pytest
+from rich._null_file import NullFile
 from rich.console import Console
 
 from pysatl_experiment.loggers import rich_console
-from pysatl_experiment.loggers.rich_console import console_width, get_rich_console
+from pysatl_experiment.loggers.rich_console import console_has_output, console_width, get_rich_console
 
 
 def make_module_mapping(*names: str) -> MagicMock:
@@ -121,3 +122,17 @@ def test_get_rich_console_writes_to_provided_stream() -> None:
     console.print("hello")
 
     assert stream.getvalue().strip() == "hello"
+
+
+# Checks that a stream-backed console is reported as having output.
+def test_console_has_output_detects_stream_backed_console() -> None:
+    console = get_rich_console(width=42, file=StringIO(), no_color=True, force_terminal=False)
+
+    assert console_has_output(console) is True
+
+
+# Checks that Rich's NullFile sentinel is reported as having no output.
+def test_console_has_output_detects_null_file_console() -> None:
+    console = Console(file=NullFile(), force_terminal=False)
+
+    assert console_has_output(console) is False
