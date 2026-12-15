@@ -26,6 +26,7 @@ from pysatl_experiment.service.efficiency.efficiency_calculation_step import Eff
 from pysatl_experiment.service.efficiency.efficiency_deletion_step import EfficiencyDeletionStep
 from pysatl_experiment.service.efficiency.efficiency_report_step import EfficiencyReportStep
 from pysatl_experiment.service.efficiency.hodges_lehmann_estimator import HodgesLehmannEstimator
+from pysatl_experiment.service.efficiency.normal_location_scale_exponent import NormalLocationScaleExponent
 from pysatl_experiment.service.efficiency.power_curve_reader import PowerCurveReader
 from pysatl_experiment.service.planning.efficiency_experiment_planner import EfficiencyExperimentPlanner
 from pysatl_experiment.service.power.power_result_reader import PowerResultReader
@@ -86,7 +87,9 @@ class EfficiencyExperimentProvider(SQLAlchemyExperimentProvider[EfficiencyExperi
             strategies = {key: create() for key, create in self.strategies().items()}
             return {
                 "delete": EfficiencyDeletionStep(results),
-                "calculate_efficiency": EfficiencyCalculationStep(source, results, strategies),
+                "calculate_efficiency": EfficiencyCalculationStep(
+                    source, results, strategies, (NormalLocationScaleExponent(),)
+                ),
                 "report": EfficiencyReportStep(results, Xhtml2PDFConverter(), execution_id),
             }
 
