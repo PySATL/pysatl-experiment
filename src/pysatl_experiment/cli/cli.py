@@ -1,6 +1,5 @@
 """Compose a replaceable CLI application and register thin command adapters."""
 
-import logging
 from collections.abc import Callable
 from pathlib import Path
 
@@ -14,6 +13,7 @@ from pysatl_experiment.cli.history_commands import runs
 from pysatl_experiment.cli.output import command_errors
 from pysatl_experiment.cli.registry_commands import delete, list_experiments, register, show
 from pysatl_experiment.factory.cli_application_factory import CLIApplicationFactory
+from pysatl_experiment.loggers import setup_exception_logging, setup_logging
 
 
 def _default_registry_path() -> Path:
@@ -21,22 +21,14 @@ def _default_registry_path() -> Path:
 
 
 def _configure_logging(context: click.Context, level: str, destination: Path | None) -> None:
-    logger = logging.getLogger("pysatl_experiment")
-    previous_level = logger.level
-    previous_propagate = logger.propagate
-    handler = logging.FileHandler(destination, encoding="utf-8") if destination else logging.StreamHandler()
-    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
-    logger.setLevel(level)
-    logger.propagate = False
-    logger.addHandler(handler)
+    """Initialize structured logging for the CLI lifetime.
 
-    def close() -> None:
-        logger.removeHandler(handler)
-        handler.close()
-        logger.setLevel(previous_level)
-        logger.propagate = previous_propagate
-
-    context.call_on_close(close)
+    File logs (when ``--log-file`` is given) are machine-readable JSON; the
+    console keeps the human-readable format. Uncaught exceptions are routed
+    into the logging system via ``sys.excepthook``.
+    """
+    setup_exception_logging()
+    setup_logging({}, level=level, filename=str(destination) if destination is not None else None)
 
 
 def create_cli(application_factory: Callable[[Path], CLIApplication] | None = None) -> click.Group:

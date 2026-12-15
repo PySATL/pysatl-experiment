@@ -92,13 +92,12 @@ class WorkerLogListener:
     Notes
     -----
     Use as a context manager and pass ``queue``/``level`` to the worker
-    initializer::
+    context factory (the ``Scheduler`` runs it once per worker)::
 
         with WorkerLogListener() as log_ctx:
             with Scheduler(
                 max_workers=n,
-                worker_initializer=configure_worker_logging,
-                worker_initargs=(log_ctx.queue, log_ctx.level),
+                context_factory=partial(_logging_worker_context, log_ctx.queue, log_ctx.level),
             ) as scheduler:
                 ...
 

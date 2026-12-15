@@ -1,16 +1,26 @@
 """Compose sequential or scheduled batch runners with scoped worker pools."""
 
+import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
+from functools import partial
+from multiprocessing import get_context
+from multiprocessing.queues import Queue as MpQueue
 from typing import Literal
 
 from typing_extensions import override
 
 from pysatl_experiment.factory.abstract_batch_runner_factory import AbstractBatchRunnerFactory
+from pysatl_experiment.loggers.multiprocessing import WorkerLogListener, configure_worker_logging
 from pysatl_experiment.parallel.scheduler import Scheduler, no_context
 from pysatl_experiment.service.abstract_batch_runner import AbstractBatchRunner
 from pysatl_experiment.service.batch.batch_runner import BatchRunner
 from pysatl_experiment.service.batch.observer.progress_bar_batch_observer import ProgressBarBatchObserver
+
+
+def _logging_worker_context(queue: "MpQueue[logging.LogRecord]", level: int) -> None:
+    """Configure worker logging in a spawned process (module-level for pickling)."""
+    configure_worker_logging(queue, level)
 
 
 class BatchRunnerFactory(AbstractBatchRunnerFactory):
@@ -35,6 +45,19 @@ class BatchRunnerFactory(AbstractBatchRunnerFactory):
                 raise ValueError(f"{name} must be a positive integer")
         if parallel_workers == 1:
             yield BatchRunner(write_batch_size=write_batch_size, observer_factory=self._observer_factory)
-        else:
+        elif self._backend == "thread":
             with Scheduler(parallel_workers, no_context, backend=self._backend) as scheduler:
                 yield BatchRunner(scheduler, write_batch_size=write_batch_size, observer_factory=self._observer_factory)
+        else:
+            # Spawned processes do not inherit the parent's handlers; forward
+            # worker records through the shared queue and the parent listener.
+            # The queue context must match the scheduler's spawn context.
+            with WorkerLogListener(mp_context=get_context("spawn")) as log_ctx:
+                with Scheduler(
+                    parallel_workers,
+                    partial(_logging_worker_context, log_ctx.queue, log_ctx.level),
+                    backend=self._backend,
+                ) as scheduler:
+                    yield BatchRunner(
+                        scheduler, write_batch_size=write_batch_size, observer_factory=self._observer_factory
+                    )
