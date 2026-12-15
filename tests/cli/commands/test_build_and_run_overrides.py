@@ -3,8 +3,9 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-from pysatl_experiment.cli.commands.build_and_run import _apply_failure_policy_overrides
 from pysatl_experiment.configuration.experiment_data.experiment_data import ExperimentData
+
+from pysatl_experiment.cli.commands.build_and_run import _apply_failure_policy_overrides
 from pysatl_experiment.configuration.models.steps_status import StepsStatus
 from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 

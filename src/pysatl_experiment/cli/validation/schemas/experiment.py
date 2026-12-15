@@ -12,13 +12,13 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, ValidationError, ValidationInfo, field_validator, model_validator
 from pysatl_criterion import DistributionType
 from pysatl_criterion.utils.distribution import get_available_distribution_descriptor
-
 from pysatl_experiment.cli.validation.commands.checker import SQLiteCriticalValueChecker
 from pysatl_experiment.cli.validation.schemas.alternative import Alternative
 from pysatl_experiment.cli.validation.schemas.criteria import CriteriaConfig, Criterion
 from pysatl_experiment.configuration.models.report_mode import ReportMode
 from pysatl_experiment.configuration.models.run_mode import RunMode
 from pysatl_experiment.configuration.models.step_type import StepType
+
 from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 
 

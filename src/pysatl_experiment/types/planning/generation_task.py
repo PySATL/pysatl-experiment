@@ -2,9 +2,9 @@
 
 from dataclasses import dataclass
 
+from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.persistence.queries.generated_sample_query import GeneratedSampleQuery
 from pysatl_experiment.types.generation.resolved_generator_spec import ResolvedGeneratorSpec
-from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.types.planning.experiment_task import ExperimentTask
 
 

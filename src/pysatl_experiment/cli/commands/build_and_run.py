@@ -4,21 +4,21 @@ from typing import Any, cast
 
 from click import BadParameter, Choice, FloatRange, argument, command, option
 from click_loglevel import LogLevel
-
-from pysatl_experiment.cli.validation.commands.build_and_run import validate_build_and_run
 from pysatl_experiment.configuration.experiment_data.experiment_data import ExperimentData
 from pysatl_experiment.configuration.models.experiment_type import ExperimentType
-from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.experiment_execution.experiment import Experiment
+from pysatl_experiment.experiment_execution.experiment_steps import ExperimentSteps
+from pysatl_experiment.utils.experiment_utils import is_experiment_exists, read_experiment_data
+
+from pysatl_experiment.cli.validation.commands.build_and_run import validate_build_and_run
+from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.experiment_execution.experiment_factory import (
     CriticalValueExperimentFactory,
     GenerationOnlyExperimentFactory,
     PowerExperimentFactory,
     TimeComplexityExperimentFactory,
 )
-from pysatl_experiment.experiment_execution.experiment_steps import ExperimentSteps
 from pysatl_experiment.loggers import setup_logging
-from pysatl_experiment.utils.experiment_utils import is_experiment_exists, read_experiment_data
 
 
 # TODO: refactor names!

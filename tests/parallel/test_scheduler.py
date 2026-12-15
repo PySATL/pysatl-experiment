@@ -17,7 +17,6 @@ import pytest
 
 from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.parallel import Scheduler, TaskFailuresExceededError, no_context
-from pysatl_experiment.parallel import scheduler as scheduler_module
 
 
 Backend = Literal["thread", "process"]
@@ -170,6 +169,7 @@ def test_input_is_lazy_and_submitted_work_is_bounded(max_pending: int | None) ->
             results.close()
         assert produced == list(range(bound + 1))
 
+
 def _success_task(context: None) -> str:
     return "ok"
 
@@ -246,7 +246,6 @@ def test_invalid_failure_threshold_raises_value_error(threshold: float) -> None:
 def test_fail_fast_policy_is_default() -> None:
     with pytest.raises(ValueError, match="Task failed"), Scheduler(2, no_context, backend="thread") as scheduler:
         scheduler.run([_success_task, _failing_task])
-
 
 
 def test_ready_results_do_not_wait_for_slow_tasks() -> None:

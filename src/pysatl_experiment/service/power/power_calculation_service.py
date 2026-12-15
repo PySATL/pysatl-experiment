@@ -137,7 +137,7 @@ class PowerCalculationService:
             write_batch_size=task.write_batch_size,
             parallel_workers=task.parallel_workers,
             failure_policy=task.failure_policy,
-            failure_threshold=task.failure_threshold
+            failure_threshold=task.failure_threshold,
         ) as runner:
             runner.run(
                 reader,

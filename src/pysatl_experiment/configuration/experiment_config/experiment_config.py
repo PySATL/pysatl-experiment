@@ -3,12 +3,12 @@
 from dataclasses import dataclass, field
 
 from pysatl_criterion import DistributionType
-
 from pysatl_experiment.configuration.models.criterion import Criterion
 from pysatl_experiment.configuration.models.experiment_type import ExperimentType
 from pysatl_experiment.configuration.models.report_mode import ReportMode
 from pysatl_experiment.configuration.models.run_mode import RunMode
 from pysatl_experiment.configuration.models.step_type import StepType
+
 from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 
 

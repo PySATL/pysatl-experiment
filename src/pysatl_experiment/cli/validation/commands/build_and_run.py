@@ -19,16 +19,7 @@ from click import ClickException
 from dacite import Config, from_dict
 from pydantic import ValidationError
 from pysatl_criterion import DistributionType
-
 from pysatl_experiment.cli.validation.commands.checker import SQLiteCriticalValueChecker
-from pysatl_experiment.cli.validation.schemas.experiment import BaseExperimentConfig as PydanticBaseExperiment
-from pysatl_experiment.cli.validation.schemas.experiment import CriticalValueConfig as PydanticCriticalValueConfig
-from pysatl_experiment.cli.validation.schemas.experiment import ExperimentConfig as ExperimentInputSchema
-from pysatl_experiment.cli.validation.schemas.experiment import GenerationOnlyConfig as PydanticGenerationOnlyConfig
-from pysatl_experiment.cli.validation.schemas.experiment import PowerConfig as PydanticPowerConfig
-from pysatl_experiment.cli.validation.schemas.experiment import TimeComplexityConfig as PydanticTimeComplexityConfig
-from pysatl_experiment.configuration.experiment_config import ExperimentConfig
-from pysatl_experiment.configuration.experiment_config import PowerExperimentConfig as LegacyPowerExperimentConfig
 from pysatl_experiment.configuration.experiment_config.critical_value_experiment_config import (
     CriticalValueExperimentConfig as LegacyCriticalValueExperimentConfig,
 )
@@ -39,14 +30,23 @@ from pysatl_experiment.configuration.experiment_config.time_complexity_experimen
 from pysatl_experiment.configuration.experiment_data.experiment_data import ExperimentData
 from pysatl_experiment.configuration.models.experiment_type import ExperimentType
 from pysatl_experiment.configuration.models.run_mode import RunMode
-from pysatl_experiment.configuration.models.step_status import StepStatus
 from pysatl_experiment.configuration.models.step_type import StepType
+from pysatl_experiment.utils.experiment_utils import parameters_to_list
+from pysatl_experiment.utils.files_utils import ensure_result_dir
+
+from pysatl_experiment.cli.validation.schemas.experiment import BaseExperimentConfig as PydanticBaseExperiment
+from pysatl_experiment.cli.validation.schemas.experiment import CriticalValueConfig as PydanticCriticalValueConfig
+from pysatl_experiment.cli.validation.schemas.experiment import ExperimentConfig as ExperimentInputSchema
+from pysatl_experiment.cli.validation.schemas.experiment import GenerationOnlyConfig as PydanticGenerationOnlyConfig
+from pysatl_experiment.cli.validation.schemas.experiment import PowerConfig as PydanticPowerConfig
+from pysatl_experiment.cli.validation.schemas.experiment import TimeComplexityConfig as PydanticTimeComplexityConfig
+from pysatl_experiment.configuration.experiment_config import ExperimentConfig
+from pysatl_experiment.configuration.experiment_config import PowerExperimentConfig as LegacyPowerExperimentConfig
+from pysatl_experiment.configuration.models.step_status import StepStatus
 from pysatl_experiment.configuration.models.steps_status import StepsStatus
 from pysatl_experiment.configuration.models.task_failure_policy import TaskFailurePolicy
 from pysatl_experiment.persistence.experiment_storage import AlchemyExperimentStorage
 from pysatl_experiment.persistence.models.experiment import ExperimentModel, ExperimentQuery, IExperimentStorage
-from pysatl_experiment.utils.experiment_utils import parameters_to_list
-from pysatl_experiment.utils.files_utils import ensure_result_dir
 
 
 def validate_build_and_run(experiment_data_dict: dict) -> ExperimentData:
