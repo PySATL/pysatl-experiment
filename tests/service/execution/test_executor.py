@@ -43,6 +43,35 @@ def test_executor_preserves_plan_order_and_stops_on_failure() -> None:
     assert events == ["first", "second"]
 
 
+def test_executor_tracks_step_lifecycle_statuses() -> None:
+    from pysatl_experiment.configuration.models.step_status import StepStatus
+
+    first = create_autospec(AbstractExperimentStep, instance=True)
+    second = create_autospec(AbstractExperimentStep, instance=True)
+    second.execute.side_effect = RuntimeError("step failure")
+    task = ExperimentTask()
+    plan = ExperimentPlan((ExperimentPlanItem("first", task), ExperimentPlanItem("second", task)))
+    executor = SequentialExperimentExecutor()
+
+    with pytest.raises(RuntimeError, match="step failure"):
+        executor.execute(plan, {"first": first, "second": second})
+
+    assert executor.step_statuses == {"first": StepStatus.DONE, "second": StepStatus.FAILED}
+
+
+def test_executor_marks_all_steps_done_on_success() -> None:
+    from pysatl_experiment.configuration.models.step_status import StepStatus
+
+    step = create_autospec(AbstractExperimentStep, instance=True)
+    task = ExperimentTask()
+    plan = ExperimentPlan((ExperimentPlanItem("known", task), ExperimentPlanItem("known", task)))
+    executor = SequentialExperimentExecutor()
+
+    executor.execute(plan, {"known": step})
+
+    assert executor.step_statuses == {"known": StepStatus.DONE}
+
+
 def test_unknown_step_is_rejected_before_any_execution() -> None:
     step = create_autospec(AbstractExperimentStep, instance=True)
     plan = ExperimentPlan(

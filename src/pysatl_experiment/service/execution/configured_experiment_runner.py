@@ -94,7 +94,13 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
                         )
                     )
             except BaseException as error:
-                log.error("Experiment run failed")
+                step_statuses = getattr(self._executor, "step_statuses", None)
+                failed_steps = (
+                    sorted(name for name, status in step_statuses.items() if status.value == "failed")
+                    if isinstance(step_statuses, dict)
+                    else []
+                )
+                log.error("Experiment run failed", extra={"failed_steps": failed_steps})
                 failed = replace(execution, status="failed", finished_at=datetime.now(timezone.utc), error=format_exc())
                 try:
                     history.finish(failed)
