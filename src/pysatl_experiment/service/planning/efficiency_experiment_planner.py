@@ -58,8 +58,16 @@ class EfficiencyExperimentPlanner(AbstractExperimentPlanner[EfficiencyExperiment
                 result_id = hashlib.sha256(json.dumps(selector).encode()).hexdigest()
                 curve = EfficiencyCurve(result_id, execution.execution_id, alpha, ordered_series)
                 self._source.read(curve)
+                scenario = selected[0]
                 estimates.append(
-                    EfficiencyTask(config.experiment_name, curve, (config.measure, config.method), config.min_power)
+                    EfficiencyTask(
+                        config.experiment_name,
+                        curve,
+                        (config.measure, config.method),
+                        config.min_power,
+                        scenario.hypothesis,
+                        scenario.distribution,
+                    )
                 )
 
         items = []
