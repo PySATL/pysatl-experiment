@@ -108,12 +108,17 @@ permissions, and persistent locks.
 
 ## Run the configuration examples
 
+See the [example index](experiment_example/README.md) for supported configurations.
+Historical configurations are isolated in
+[experiment_example/legacy/](experiment_example/legacy/README.md) and cannot be run
+with the current CLI.
+
 The critical-value and power examples share a database. Run them in this order
 to prepare the calibration, evaluate power, and estimate efficiency.
 
 ```bash
 poetry run experiment run experiment_example/configs/critical_values/normal_critical_value.yaml
-poetry run experiment run experiment_example/configs/power/normal_power_current.yaml
+poetry run experiment run experiment_example/configs/power/normal_power.yaml
 poetry run experiment run experiment_example/configs/efficiency/normal_control_efficiency.yaml
 ```
 

@@ -115,8 +115,8 @@ def test_new_example_configs_match_and_validate_without_library_resolution() -> 
 
     directory = Path(__file__).resolve().parents[3] / "experiment_example/configs/power"
     service = ExperimentConfigService(PowerConfigParser())
-    yaml_config = service.load(directory / "normal_power_current.yaml")
-    assert yaml_config == service.load(directory / "normal_power_current.json")
+    yaml_config = service.load(directory / "normal_power.yaml")
+    assert yaml_config == service.load(directory / "normal_power.json")
     assert isinstance(yaml_config, PowerExperimentConfig)
     assert yaml_config.scenarios[1].hypothesis.distribution_type == "normal"
     assert yaml_config.scenarios[1].distribution.distribution_type == "uniform"

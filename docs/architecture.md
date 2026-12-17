@@ -270,7 +270,9 @@ See the [CLI guide](cli.md) for all commands.
 The new `critical_value` handler uses the same loading, path resolution,
 execution service and CLI as time complexity. New examples are
 `configs/critical_values/normal_critical_value.yaml` and its JSON counterpart.
-The older plural `normal_critical_values.json` uses the unsupported legacy schema.
+The older plural `normal_critical_values.json` is archived under
+`experiment_example/legacy/critical_values/`. It uses an unsupported schema and
+is not a duplicate JSON representation of the current example.
 
 Configuration contains `generate`, associated `scenarios`, `execute`, and
 multiple `reports`. `execute.significance_levels` is a nonempty unique list of

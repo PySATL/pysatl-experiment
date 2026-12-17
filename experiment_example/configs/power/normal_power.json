@@ -1,53 +1,87 @@
 {
-  "experiment_name": "2_evaluate_power",
-  "storage_connection": "sqlite:///pysatl.sqlite",
   "experiment_type": "power",
+  "experiment_name": "normal_power",
+  "storage_connection": "sqlite:///../../data/normal_critical_values.sqlite",
   "run_mode": "reuse",
   "generate": {
-    "generator_type": "standard",
-    "parallel_workers": 1,
-    "distributions": [
-      {
+    "seed": 73,
+    "samples_count": 200,
+    "sample_sizes": [
+      32,
+      128,
+      512
+    ],
+    "write_batch_size": 100,
+    "parallel_workers": 1
+  },
+  "scenarios": [
+    {
+      "name": "normal_control",
+      "hypothesis": {
         "distribution_type": "normal",
         "distribution_params": {
           "mean": 0,
           "var": 1
         }
-      }
-    ]
-  },
-  "report": {
-    "report_builder_type": "standard",
-    "report_mode": "with-chart",
-    "results_path": "user_data/.results"
-  },
-  "execute": {
-    "hypothesis": "normal",
-    "hypothesis_params": {},
-    "criteria": [
-      {
-        "criterion_code": "KS",
-        "parameters": {}
       },
-      {
-        "criterion_code": "AD",
-        "parameters": {}
-      }
-    ],
-    "executor_type": "standard",
-    "monte_carlo_count": 1000,
-    "parallel_workers": 1,
-    "sample_sizes": [
-      200,
-      400,
-      600,
-      800,
-      1000
-    ],
+      "distribution": {
+        "distribution_type": "normal",
+        "distribution_params": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      "criteria": [
+        {
+          "criterion_code": "SW",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "AD",
+          "parameters": {}
+        }
+      ]
+    },
+    {
+      "name": "uniform_alternative",
+      "hypothesis": {
+        "distribution_type": "normal",
+        "distribution_params": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      "distribution": {
+        "distribution_type": "uniform"
+      },
+      "criteria": [
+        {
+          "criterion_code": "SW",
+          "parameters": {}
+        },
+        {
+          "criterion_code": "AD",
+          "parameters": {}
+        }
+      ]
+    }
+  ],
+  "execute": {
     "significance_levels": [
-      0.01,
-      0.05,
-      0.1
-    ]
-  }
+      0.05
+    ],
+    "read_batch_size": 100,
+    "write_batch_size": 100,
+    "parallel_workers": 1,
+    "calibration_min_samples": 200,
+    "catalog_max_statistics": 100000
+  },
+  "reports": [
+    {
+      "template": "power_template",
+      "results_path": "../../reports/power",
+      "report_mode": "with-chart",
+      "output_format": "pdf"
+    }
+  ]
 }

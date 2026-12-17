@@ -1,7 +1,8 @@
 # Quick start: calibration, power, and performance
 
-Only configurations for the current architecture are supported. The old
-configuration files remain for reference and cannot be run with the current CLI.
+Only configurations for the current architecture are supported. Runnable examples
+are listed in the [example index](README.md). Historical configurations are kept
+separately in [legacy/](legacy/README.md) and cannot be run with the current CLI.
 
 Create current configurations from bundled templates:
 

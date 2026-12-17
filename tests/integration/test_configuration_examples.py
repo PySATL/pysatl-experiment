@@ -15,7 +15,7 @@ PROJECT = Path(__file__).resolve().parents[2]
 EXAMPLES = PROJECT / "experiment_example" / "configs"
 TIMING = Path("time_complexity/normal_time_complexity.yaml")
 CALIBRATION = Path("critical_values/normal_critical_value.yaml")
-POWER = Path("power/normal_power_current.yaml")
+POWER = Path("power/normal_power.yaml")
 EFFICIENCY = Path("efficiency/normal_control_efficiency.yaml")
 
 

@@ -1,6 +1,6 @@
 # Complete time complexity configuration for the new experiment run command.
 # The matching JSON file contains identical data; parameter comments are provided in this YAML file.
-# For the current schema, see normal_time_complexity_current.yaml/json.
+# This YAML file and normal_time_complexity.json use the supported schema.
 # Repeated calls require unchanged input data and correct reset of criterion state.
 # Experiment type: measure statistic computation time.
 experiment_type: time_complexity

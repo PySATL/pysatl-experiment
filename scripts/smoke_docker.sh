@@ -47,7 +47,7 @@ run_cli() {
 
 examples=(
     critical_values/normal_critical_value.json
-    power/normal_power_current.json
+    power/normal_power.json
     efficiency/normal_control_efficiency.yaml
     time_complexity/normal_time_complexity.json
 )

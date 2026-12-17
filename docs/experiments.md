@@ -58,7 +58,7 @@ its approximate interval, and the points used. See the
 required range of power values. The repository also contains a runnable
 [efficiency example](../experiment_example/configs/efficiency/normal_control_efficiency.yaml)
 for the YAML [critical values](../experiment_example/configs/critical_values/normal_critical_value.yaml)
-and [power](../experiment_example/configs/power/normal_power_current.yaml) examples.
+and [power](../experiment_example/configs/power/normal_power.yaml) examples.
 It uses the null-control scenario to demonstrate the workflow without interpreting
 the fitted slope as efficiency against a distinct alternative.
 
