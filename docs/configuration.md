@@ -87,7 +87,11 @@ module responsibilities](architecture.md).
 
 ### Experiment architecture
 
-![PYSATL architecture](diagrams/experiment_architecture.png "PYSATL architecture")
+![Provider registration, configuration and execution components](diagrams/experiment_architecture.svg)
+
+See [the architecture diagrams](architecture.md#experiment-architecture) for
+execution scopes, storage and experiment-specific step order, and
+[diagram sources](diagrams/README.md) for regeneration instructions.
 
 ## Default components
 

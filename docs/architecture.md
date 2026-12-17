@@ -69,11 +69,32 @@ module responsibilities](architecture.md).
 
 ### Experiment architecture
 
-![PYSATL architecture](diagrams/experiment_architecture.png "PYSATL architecture")
+![Provider registration, configuration and execution components](diagrams/experiment_architecture.svg)
+
+Providers assemble replaceable components; planners own step order and executors
+dispatch prepared tasks. The registry supports additional experiment kinds.
+See [diagram sources and regeneration](diagrams/README.md).
+
+### Execution lifecycle
+
+![Registration, durable history and runtime scopes](diagrams/execution_lifecycle.svg)
+
+The accepted run is recorded before runtime components are opened. History stays
+available while runtime setup, execution and cleanup can fail. Read-only plan
+inspection uses a separate scope and does not initialize execution storage.
+
+### Storage schema
+
+![Current registry and experiment tables](diagrams/database_schema.svg)
+
+Dashed arrows show selected logical references, not SQL foreign keys. The registry
+stores configuration and database locations; experiment tables retain identity,
+history, observations and kind-specific results. The criterion library owns its
+catalog and immutable calculation archives. Lock coordination files are omitted.
 
 ### Implemented time complexity step flow
 
-![Time complexity planning and execution steps](diagrams/time_complexity_flow.png)
+![Time complexity planning and execution steps](diagrams/time_complexity_flow.svg)
 
 [Editable SVG diagram](diagrams/time_complexity_flow.svg).
 
@@ -82,7 +103,7 @@ Overwrite adds deletion first and plans later work against the expected empty
 state. The executor then runs deletion, missing sample generation, isolated
 timing measurements, and sequential report tasks. Reuse fills only missing
 sample and timing checkpoints. Multiple configured reports remain separate
-tasks. Cylinders represent logical storage roles; both can reside in one DB.
+tasks. Sample and timing tables can reside in one database.
 
 ### Critical-value step composition
 
@@ -119,6 +140,15 @@ An undersized or oversized existing calibration remains an error; it is not
 silently replaced. New simulations use `execute.calibration_min_samples` values,
 bounded by `catalog_max_statistics`. Simulation failures propagate. On retry,
 saved library sources, frozen bounds, and completed aggregates remain reusable.
+
+### Efficiency step composition
+
+![Efficiency analysis of saved power results](diagrams/efficiency_flow.svg)
+
+Efficiency planning selects a successful power execution and validates its source
+curves. The plan contains optional deletion of owned estimates, calculation tasks
+and sequential reports. It does not generate observations. Source power data and
+its frozen calibration survive efficiency overwrite and deletion.
 
 ## Default components
 
