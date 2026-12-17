@@ -1,679 +1,296 @@
 # Architecture
 
-For command syntax and user workflows, see the [CLI guide](cli.md).
+`pysatl_experiment` separates component assembly, configuration, planning,
+execution and persistence. Experiment kinds share lifecycle mechanisms while
+supplying their own configuration models, planners and steps. The built-in
+providers cover time complexity, critical values, power and efficiency; these
+are registrations, not a closed list of experiment designs.
 
-For the opt-in criterion chain that reads a stored null distribution or runs and
-persists Monte Carlo before caching critical bounds, see
-[Criterion caching](criterion_caching.md).
+This page describes implementation responsibilities and extension contracts.
+Installation and commands are covered in the [CLI guide](cli.md) and
+[Quick Start](cli.md#quick-start). Configuration fields
+belong in the [configuration reference](configuration.md), study sequences in
+[Experiment workflow](experiments.md), and container setup in [Docker](docker.md).
 
-> Only configurations for the current `pysatl_experiment` architecture are supported.
-> Run them with `poetry run experiment run CONFIG`. The previous implementation
-> and its tests are available in Git history; the old package and CLI are not shipped.
-> Legacy configuration compatibility and automatic conversion are not provided.
-> Default checks target the current package and `tests`.
+## Module responsibilities
 
+Paths below are relative to `src/pysatl_experiment/`, except `resources/`.
 
-## New time complexity runner
+| Module | Responsibility |
+| --- | --- |
+| `cli/` | Adapt command input and presentation to application services. `cli/interactive/` owns terminal dialogs and navigation. |
+| `factory/` | Select concrete implementations and inject dependencies. `CLIApplicationFactory` is the default application composition root. |
+| `factory/provider/` | Register each kind's configuration, planning, execution and permanent deletion together. |
+| `service/` | Configuration, planners, executors, steps, calculations and report preparation. Abstract contracts live at the package root; implementations are grouped by responsibility. |
+| `persistence/` | Abstract DAO and history-reader contracts, records and queries. `persistence/sqlalchemy/` owns ORM mappings, sessions, transactions and SQLAlchemy implementations. |
+| `types/` | Validated configuration models, specifications, plans, tasks, keys and results, without execution or storage logic. |
+| `context/` | Explicit input data for particular operations, such as `ExperimentRunContext`. |
+| `parallel/` | General scheduling and bounded buffering, independent of experiment-specific calculations. |
+| `exception/` | Framework exceptions, exported through the package's public API. |
+| `loggers/`, `utils/` | Logging and shared helpers. Subsystem-specific rules remain in their subsystem. |
+| Repository `resources/` | Configuration and report templates, packaged once under `pysatl_experiment/resources/`. |
 
-```bash
-poetry install
-poetry run experiment run experiment_example/configs/time_complexity/normal_time_complexity.yaml
-# Equivalent entry point:
-poetry run python -m pysatl_experiment run path/to/config.yaml
-```
+Functional packages expose public classes and abstract contracts through explicit
+`__all__` exports. Internal dependencies use concrete module imports. Package
+imports do not open connections, create runtime objects or register components
+as side effects.
 
-Each configured report fills an HTML template, optionally with an embedded chart.
-Set `output_format: pdf` to convert temporary rendered HTML into PDF; only the
-PDF is saved. The supplied example generates PDF. Reuse
-mode preserves completed samples and measurements; overwrite explicitly deletes
-the selected experiment's stored data before recomputation. Relative storage,
-template, and output paths are based on the configuration directory.
+### Dependency boundaries
 
-`--environment-id ID` supplies an explicit timing environment identity; without
-it, the runtime records a stable description of host, OS, processor, and Python.
-Use a new identity when relevant execution conditions change. Other experiment
-kinds can register their own lifecycle handlers; the new CLI currently registers
-time complexity, critical values and power. Docker uses the same `experiment` CLI by default.
+CLI adapters call injected application operations. Services receive replaceable
+components through abstract contracts; they do not construct SQLAlchemy DAOs or
+issue ORM queries. Providers and factories bind concrete implementations. DAOs
+own data access and transactions; planners select work and steps execute it.
 
+`Sample` represents one observation sample. It owns a finite, one-dimensional
+float64 array with read-only values and has no dependency on experiments or
+storage. Records such as `GeneratedSample` wrap it with keys. Adapters use
+`sample.values` at external-library and serialization boundaries. Algorithms
+requiring mutation create an explicit working copy. Timing blocks, statistics
+and aggregates are separate result types.
 
-## Critical values with the library catalog
-
-```bash
-poetry run python -m pysatl_experiment run experiment_example/configs/critical_values/normal_critical_value.yaml
-```
-
-The example generates null samples and delegates statistic evaluation to criterion.
-`pysatl-criterion` receives these prepared statistics, saves the accepted source,
-calculates critical bounds for all requested levels, and archives the result.
-The JSON file with the same singular filename contains identical settings.
-
-The experiment stores only references to immutable library calculations. Reports
-read these saved results, including the actual source identifier and count.
-The shared catalog retains an equal-count or larger source; bounds are calculated
-from that accepted source. Overwrite and deletion preserve the library catalog
-and archived calculations. `execute.catalog_max_statistics` explicitly bounds
-the library's whole-array operation (default 100000).
-
-
-[![Freqtrade CI](https://github.com/PySATL/pysatl-experiment/workflows/PySATL%20CI/badge.svg)](https://github.com/PySATL/pysatl-experiment/actions)
-[![Coverage Status](https://coveralls.io/repos/github/PySATL/pysatl-experiment/badge.svg?branch=main)](https://coveralls.io/github/PySATL/pysatl-experiment?branch=main)
-[![Documentation](https://readthedocs.org/projects/pysatl-experiment/badge)](https://pysatl-experiment.readthedocs.io)
-
-This is a test framework for goodness-of-fit statistic tests.
-
-## Architecture
-
-The package separates configuration, experiment orchestration, sample processing,
-storage contracts, and SQLAlchemy implementations. See [project structure and
-module responsibilities](architecture.md).
-
-### Experiment architecture
+## Experiment architecture
 
 ![Provider registration, configuration and execution components](diagrams/experiment_architecture.svg)
 
-Providers assemble replaceable components; planners own step order and executors
-dispatch prepared tasks. The registry supports additional experiment kinds.
-See [diagram sources and regeneration](diagrams/README.md).
+`ExperimentProviderRegistry` holds one `AbstractExperimentProvider` per kind and
+rejects duplicates. `CLIApplicationFactory` uses that same registry to assemble
+command handlers, permanent-deletion handlers and optional configuration dialogs.
+Generic dispatch and execution contain no branch for each built-in kind.
 
-### Execution lifecycle
+`SQLAlchemyExperimentProvider[ConfigT]` reuses configuration and command
+composition while keeping three resource scopes separate:
+
+| Scope | Responsibility |
+| --- | --- |
+| `open_history(config)` | Supply execution history independently of computation setup and cleanup. |
+| `open_planner(config)` | Inspect checkpoints without initializing execution storage or computation resources. |
+| `open(config)` | Initialize declared execution tables, claim the experiment's database identity and acquire runtime components. |
+
+Concrete providers supply their parser, storage selector, owned tables and
+component assembly. `open_components` can acquire additional execution resources,
+such as the native criterion catalog. `ExperimentComponentsFactory` adapts the
+assembled parser, planner and deferred step builder to
+`AbstractExperimentFactory`; a new factory subclass per kind is unnecessary.
+
+The factory supplies available components. The planner determines which steps
+are needed and in what order. The executor binds prepared tasks to those steps.
+An experiment can omit generation, repeat a step or use a different set of
+operations.
+
+## Execution lifecycle
 
 ![Registration, durable history and runtime scopes](diagrams/execution_lifecycle.svg)
 
-The accepted run is recorded before runtime components are opened. History stays
-available while runtime setup, execution and cleanup can fail. Read-only plan
-inspection uses a separate scope and does not initialize execution storage.
+### Configuration boundary
 
-### Storage schema
+`ConfigLoader` selects an `AbstractConfigReader` by extension and returns
+`LoadedConfig`: an unvalidated `RawConfig` plus the absolute source path.
+`ExperimentConfigService` applies an `AbstractConfigPathResolver`, then invokes
+the kind's `AbstractConfigParser.parse(raw)`.
+
+The parser validates through Pydantic and returns a concrete
+`*ExperimentConfig`. That model is the internal configuration passed to services;
+there is no duplicate configuration dataclass. `AbstractExperimentConfig` and
+`ConfigModel` hold shared fields and settings without imposing a single
+experiment-specific schema.
+
+Path resolution precedes parsing. Relative filesystem paths, including relative
+SQLite paths, resolve from the configuration directory. Server database URLs
+retain their meaning. Parsers do not read files, discover library components or
+construct generators and criteria. Loading and validation do not create
+storage, directories or reports.
+
+`ConfigurationDocumentService` shares the loader, writer and provider operations
+for initialization and snapshot export. Interactive editing keeps unfinished
+source values in `ConfigurationDraft`, validates through the same chain and
+preserves source-relative paths. Component catalogs supply discovery hints;
+runtime compatibility is resolved separately.
+
+### Registration, history and resource ownership
+
+`ConfiguredExperimentRunner` validates the configuration and reserves the name
+through the registry execution scope. It opens history, allocates `execution_id`
+and commits a `running` record before acquiring computation components. The
+record captures the name, kind, source path, validated configuration snapshot
+and start time. If history cannot be started, execution does not begin.
+
+Inside the runtime scope, the runner obtains the planner and step map, prepares
+the plan and executes it. It collects report paths and closes runtime resources
+before recording success. Runtime construction, execution and cleanup failures
+are recorded through the still-open history scope. Each history transition uses
+its own transaction.
+
+Completion records `succeeded` or `failed`, finish time, report paths or traceback.
+Errors expose the allocated execution identifier. Abrupt process termination can
+leave the committed record `running`. Reuse and overwrite preserve attempts;
+only permanent deletion removes the experiment's execution history.
+
+### Planning and execution
+
+`AbstractExperimentPlanner` receives the typed configuration and reads saved
+state through persistence contracts. Its output is an `ExperimentPlan` of ordered
+`ExperimentPlanItem` objects, each containing a `step_id` and a task. Plans
+describe ranges and identities, not observation payloads. The representation
+allows future dependency metadata without imposing a fixed pipeline.
+
+`ExperimentPlanBuilder` captures repeatable assignment segments;
+`PlanItemSequence` composes them without copying task objects. Built-in prepared
+plans retain no checkpoint-reader sessions. Memory scales with configuration
+dimensions and missing-range fragmentation, so plans themselves can grow large
+even though sample reading remains bounded.
+
+Planning does not mutate stored state. An overwrite plan includes an explicit
+deletion task and computes later assignments against the expected cleared state.
+`SequentialExperimentExecutor` checks step registrations before executing tasks
+in plan order. Steps execute their assignments without planning other steps.
+
+Inspection uses the same planner assembly in a separate scope. For SQLite,
+`SQLAlchemyInspectionSessionFactory` reads existing files in read-only mode and
+uses an empty transient connection when the file is absent. Inspection creates
+no persistent schema, directories, identity claims or history entries. Inspection
+DAOs treat absent tables as empty; execution uses strict schema behavior.
+Server connections must already be accessible; storage errors propagate.
+
+### Batch processing and parallel work
+
+`BatchRunner` implements reader → optional processor → writer. Readers and
+writers stay in the caller; a supplied `Scheduler` can execute independent
+processing tasks with bounded pending work. `BufferedSaver` writes accumulated
+results in configured batches. Steps can use other mechanisms when appropriate,
+such as a single scoped deletion query.
+
+Worker contexts are created once per worker. Process factories, tasks and results
+must be serializable; sessions remain owned by persistence operations.
+Parallelism is configured within steps, not by starting all dependent steps at
+once. Time-complexity measurement uses isolated process sessions with a single
+active measurement. Reports execute sequentially.
+
+Bounded sample processing does not imply constant memory for metadata or
+external operations. Measurement assignment indexes retain range metadata.
+Reports retain aggregate records and chart curves, rather than raw observations.
+The criterion library requires a whole statistic population for catalog
+operations; `catalog_max_statistics` explicitly bounds that allocation.
+
+### Scoped execution progress
+
+`AbstractProgressObserver.open` returns an `AbstractProgressScope` with separate
+notifications for accepted work (`advance`), confirmed persistence (`persisted`)
+and opaque phases (`phase`). Scope exit finalizes status without forcing
+unfinished counters to their totals.
+
+`ProgressExperimentExecutor` observes plan assignments while preserving the
+wrapped executor's ordering and validation. `BatchProgressObserver` adapts batch
+notifications; a writer callback alone does not imply a committed transaction.
+Steps confirm persistence after the relevant DAO or library operation completes.
+
+`RichProgressObserver` is a presentation adapter supplied during composition.
+`NullProgressObserver` supports standalone use. Observers remain in the parent
+process and do not enter timed statistic calls. Rendering is throttled and
+synchronous; it still contributes to parent-side overhead.
+
+## Persistence and durable results
 
 ![Current registry and experiment tables](diagrams/database_schema.svg)
 
-Dashed arrows show selected logical references, not SQL foreign keys. The registry
-stores configuration and database locations; experiment tables retain identity,
-history, observations and kind-specific results. The criterion library owns its
-catalog and immutable calculation archives. Lock coordination files are omitted.
-
-### Implemented time complexity step flow
-
-![Time complexity planning and execution steps](diagrams/time_complexity_flow.svg)
-
-[Editable SVG diagram](diagrams/time_complexity_flow.svg).
-
-The planner reads existing checkpoint keys and prepares tasks before execution.
-Overwrite adds deletion first and plans later work against the expected empty
-state. The executor then runs deletion, missing sample generation, isolated
-timing measurements, and sequential report tasks. Reuse fills only missing
-sample and timing checkpoints. Multiple configured reports remain separate
-tasks. Sample and timing tables can reside in one database.
-
-### Critical-value step composition
-
-![Critical-value experiment flow](diagrams/critical_value_flow.svg)
-
-[Editable SVG diagram](diagrams/critical_value_flow.svg).
-
-The plan contains generation, `CriticalValueExperimentStep`, and sequential report
-assignments. Scoped overwrite deletion is a separate conditional pre-step.
-The calculation step delegates to `CriticalValueCalculationService`.
-`PysatlCriticalValueService` supplies generated samples to the native library
-through a resolver that evaluates the criterion in bounded batches. The library
-owns distributions, bounds, and archives; experiment storage contains only
-references. See the [criterion integration](criterion_caching.md).
-
-### Power step composition
-
-![Power experiment flow](diagrams/power_flow.svg)
-
-[Editable SVG diagram](diagrams/power_flow.svg).
-
-The plan contains generation, `PowerExperimentStep`, and sequential reports,
-with optional scoped overwrite deletion. Internally `PowerCalibrationService`
-first restores experiment-owned frozen bounds. For a new calibration,
-`AbstractCalibrationResolver` connects to the criterion chain: reuse the catalog
-source, or run Monte Carlo only if absent, persist the accepted source, and cache
-bounds. The service durably freezes each calibration before statistic processing.
-`PowerCalculationService` reads saved samples in pages, evaluates the criterion
-in optionally parallel batches, and saves rejection aggregates. Intermediate
-statistics are not persisted. Completed aggregates are reused; an interrupted
-aggregate is recalculated from retained samples.
-
-An undersized or oversized existing calibration remains an error; it is not
-silently replaced. New simulations use `execute.calibration_min_samples` values,
-bounded by `catalog_max_statistics`. Simulation failures propagate. On retry,
-saved library sources, frozen bounds, and completed aggregates remain reusable.
-
-### Efficiency step composition
-
-![Efficiency analysis of saved power results](diagrams/efficiency_flow.svg)
-
-Efficiency planning selects a successful power execution and validates its source
-curves. The plan contains optional deletion of owned estimates, calculation tasks
-and sequential reports. It does not generate observations. Source power data and
-its frozen calibration survive efficiency overwrite and deletion.
-
-## Default components
-
-### Generators
-
-### Storages
-SQLAlchemy implementations live in `persistence/sqlalchemy`:
-
-- `AlchemyRandomValuesStorage` — experiment-owned samples.
-- `AlchemyExperimentStorage` — configuration signatures and run progress.
-- `AlchemyPowerStorage` — power estimates.
-- `AlchemyTimeComplexityStorage` — timing measurements.
-
-Storage contracts live in `persistence/contracts`; records and queries live in
-`persistence/models`. Critical value distributions use the implementation from
-`pysatl-criterion`.
-
-### Workers
-
-PowerCalculationWorker - calculates goodness-of-fit test power
-
-### Report builders
-
-### Weibull distribution
-
-| №  | Test                                           | Status |
-|----|------------------------------------------------|--------|
-| 1  | Anderson–Darling                               | Done   |
-| 2  | Chi square                                     | Done   |
-| 3  | Kolmogorov–Smirnov                             | Done   |
-| 4  | Lilliefors                                     | Done   |
-| 5  | Cramér–von Mises                               | Done   |
-| 6  | Min-Toshiyuki                                  | Done   |
-| 7  | Smith and Brian                                | Done   |
-| 8  | Ozturk and Korukoglu                           | Done   |
-| 9  | Tiku-Singh                                     | Done   |
-| 10 | Lockhart-O'Reilly-Stephens                     | Done   |
-| 11 | Mann-Scheuer-Fertig                            | Done   |
-| 12 | Evans, Johnson and Green                       | Done   |
-| 13 | Skewness                                       | Done   |
-| 14 | Kurtosis                                       | Done   |
-| 15 | Statistic based on stabilized probability plot | Done   |
-| 16 | Test statistic of Shapiro Wilk                 | Done   |
-
-### Exponential distribution
-
-| Test                 | Second Header |
-|----------------------|---------------|
-| Ozturk and Korukoglu | Content Cell  |
-| Jackson              | Content Cell  |
-| Lewis                | Content Cell  |
-
-### Normal distribution
-
-| Test               | Second Header |
-|--------------------|---------------|
-| Anderson–Darling   | Content Cell  |
-| Kolmogorov–Smirnov | Content Cell  |
-| Chi square         | Content Cell  |
-| skewness           | Content Cell  |
-| kurtosis           | Content Cell  |
-
-## Configuration
-
-### Configuration example
-
-### Installation
-
-```bash
-git clone https://github.com/PySATL/pysatl-experiment
-cd pysatl-experiment
-git submodule add https://github.com/PySATL/pysatl-criterion.git pysatl_criterion
-git submodule update --init --recursive
-```
-
-Install dependencies:
-
-```bash
-poetry install
-```
-
-### Development
-
-Install requirements
-
-```bash
-poetry install --with dev
-```
-
-### Pre-commit
-
-Install pre-commit hooks:
-
-```shell
-poetry run pre-commit install
-```
-
-Starting manually:
-
-```shell
-poetry run pre-commit run --all-files --color always --verbose --show-diff-on-failure
-```
-
-### Quick Start example
-
-```bash
-poetry run experiment init user_data/critical.yaml --type critical_value
-# Review and edit user_data/critical.yaml before running.
-poetry run experiment validate user_data/critical.yaml
-poetry run experiment plan user_data/critical.yaml
-poetry run experiment run user_data/critical.yaml
-```
-
-See the [CLI guide](cli.md) for all commands.
-
-
-## Empirical critical-value experiments
-
-The new `critical_value` handler uses the same loading, path resolution,
-execution service and CLI as time complexity. New examples are
-`configs/critical_values/normal_critical_value.yaml` and its JSON counterpart.
-The older plural `normal_critical_values.json` is archived under
-`experiment_example/legacy/critical_values/`. It uses an unsupported schema and
-is not a duplicate JSON representation of the current example.
-
-Configuration contains `generate`, associated `scenarios`, `execute`, and
-multiple `reports`. `execute.significance_levels` is a nonempty unique list of
-exact decimals in (0, 1), with at most ten fractional decimal places, matching
-the library store precision. `generate.samples_count` is the sole simulation
-count; no separate monte_carlo_count is configured.
-
-The source distribution must belong to the tested null family, and any fixed
-null coordinates must match the resolved generator parameters. Unknown null
-coordinates remain unknown. Library calibration guards and declared critical
-areas determine whether a criterion can be published and whether lower,
-upper, or both bounds are calculated. The parser validates structure without
-library discovery; compatibility is checked during planning.
-
-`execute.read_batch_size`, `write_batch_size`, and `parallel_workers` control
-bounded sample processing. Samples are saved in atomic batches. Scalar statistics
-are evaluated through criterion and passed directly to the native service;
-there is no intermediate statistic table. Reuse retains generated samples.
-
-`PreparedStatisticDistributionResolver` supplies the native `DistributionService`
-without another Monte Carlo simulation. The library owns source persistence,
-quantiles, critical-bound caching, and immutable archives.
-`execute.catalog_max_statistics` bounds the complete scalar population required
-by the library. Sample paging does not make this final operation streaming.
-
-The catalog retains an equal-count or larger source. The native service rereads
-the source actually accepted by storage before calculating bounds. Consequently,
-the report may describe a larger or previously accepted source rather than the
-newly prepared statistics. It shows the actual count and immutable source ID.
-
-The experiment-owned `critical_value_reference` table contains only the experiment
-name, exact work identity, and library calculation ID. Work identity includes the
-statistic range, resolved criterion revision, null identity, and significance level.
-Reports retrieve archived calculations through `AbstractCriticalValueService`;
-they do not use current catalog rows or recalculate bounds. Reuse keeps existing
-references. New levels are calculated from the then-current accepted source and
-receive new references. A missing referenced archive is an error.
-
-Overwrite deletes experiment-owned references and samples.
-Full deletion also removes registration, configuration, and execution history.
-Both preserve the shared catalog and library archives. Library persistence and
-reference writes use separate transactions: a failure can leave an unreferenced
-library archive, and a retry can safely complete the reference write.
-The `critical_value_template` generates PDF from temporary HTML, with optional
-critical-bound curves. Only the final PDF is retained.
-
-
-## Critical-value storage responsibilities
-
-The planner discovers missing sample ranges through read-only persistence APIs.
-`PreparedStatisticDistributionResolver` validates the assigned range, reads samples
-in pages, and calls the native criterion. Statistics remain transient until the
-library persists its distribution. `PysatlCriticalValueService` delegates bounds
-and historical reads to `DistributionService`. Runtime owns both database resources.
-
-## Расчёт мощности в новой архитектуре
-
-`PowerExperimentProvider` связывает конфигурационный парсер, собственный планировщик,
-шаг генерации, единый `PowerExperimentStep`, удаление и отчёты.
-Фиксация калибровки и расчёт статистик выполняются внутри вычислительного шага. Общий исполнитель не содержит ветвлений по `power`.
-`CheckpointRangePlanner` читает ограниченные окна ключей и объединяет соседние
-пропуски, чтобы не создавать новый процессный пул на каждую страницу чтения.
-
-Планировщик не обращается к операциям каталога, способным записывать кеш. Сервис
-`PowerCalibrationService` использует `AbstractCalibrationResolver` и сохраняет
-калибровку через `AbstractPowerResultDAO`. Отсутствующее распределение рассчитывается
-Монте-Карло и сохраняется через композитную цепочку критерия. Адаптер каталога переиспользует транзакции,
-проверку версии и кеш `DistributionService` из `pysatl-criterion`. Ограничение числа
-статистик применяется SQL-запросом до декодирования массива, включая повторные попытки
-при обновлении источника. Расчёт квантилей с учётом повторов выполняет сама библиотека.
-
-`power_calibration` хранит зафиксированные границы, точный уровень значимости,
-идентичность критерия и число калибровочных симуляций. `power_result` хранит компактные
-биномиальные счётчики; ключ включает описание серии выборок, критерий и снимок калибровки.
-Повторные записи идемпотентны, конфликт откатывает всю пачку. Операции очистки
-ограничены именем эксперимента и не затрагивают общий каталог.
-
-Расчёт мощности читает выборки порциями, вызывает критерий и сохраняет итоговые
-счётчики. Промежуточные статистики в БД experiment не записываются. При прерывании
-незавершённый агрегат пересчитывается из сохранённых выборок. DAO хранит результаты;
-решения об отклонении гипотезы выполняются в вычислительном сервисе.
-
-## Durable results between steps
-
-All three experiment kinds exchange calculation results through persistence.
-Time complexity saves measurements and aggregates them when reporting. Power
-saves frozen experiment-owned calibrations and binomial counts; reporting reads
-these exact records and derives power and Wilson intervals. Critical value
-stores references to immutable library calculations; the library owns sources
-and critical bounds. Reports remain stable after catalog replacement or removal.
-
-`PowerReportTask` and `CriticalValueReportTask` select explicit series and
-significance levels, including exact statistic populations. Missing results are
-errors; reporting does not run calculations or substitute current catalog rows.
-Steps can be assembled again after runtime disposal and reports can be rebuilt
-without executing generation or computation. This does not add a separate CLI
-command for report-only execution.
-
-`PowerRunContext`, `CriticalValueRunContext`, and `RunStateHolder` are removed.
-The general `ExperimentRunContext` still supplies a configuration source to the
-run service. Each power and critical-value report reads one compact result at a
-time and collects aggregate estimates into an in-memory tuple for repeated
-template passes. Charts retain curve data, not per-observation arrays. The
-shared catalog's whole-array publication remains limited by
-`catalog_max_statistics`.
-
-## Durable execution history
-
-An experiment is identified by its name; every accepted execution has a distinct
-`execution_id`. `ConfiguredExperimentRunner` validates configuration and reserves
-the name, then opens history through `AbstractExperimentRuntimeFactory.open_history`.
-It commits an `ExperimentExecution` with status `running` before opening the
-experiment runtime, constructing a plan, or executing any steps. Runtime factories
-provide a separate history resource scope, so runtime setup and disposal failures
-can also be recorded.
-
-`experiment_execution` stores the experiment name and kind, absolute source path,
-validated configuration JSON with resolved paths, UTC start and finish timestamps,
-status, successful report paths, and the traceback for a failed attempt. Each
-history transition uses an independent transaction. The result and any
-`ExperimentExecutionError` expose the same preallocated identifier; the exception
-retains the original cause. History reads use `AbstractExperimentExecutionDAO`
-with bounded, experiment-scoped pagination.
-
-The runner passes its preallocated `execution_id` to `create_steps`. Built-in
-report components share `ReportArtifactPathResolver`, which names files
-`NAME-REPORT_ID.html` or `.pdf` directly in each report's `results_path`.
-`REPORT_ID` is a deterministic 20-character SHA-256 prefix derived from the full
-execution identifier, experiment name, template path, and report mode. The compact
-name distinguishes same-named templates from different directories; execution
-history keeps the full identifier and artifact path. Existing files keep their
-names and remain accessible through their recorded history paths. Reuse and overwrite generate new
-report artifacts and preserve files referenced by previous history entries.
-Standalone component callers can supply an execution identifier; omitting it
-allocates a fresh artifact scope for the newly constructed report component.
-Custom factories receive the same identifier and should pass it to their report
-components. Existing atomic HTML/PDF replacement applies within that scope.
-
-Normal completion updates the record to `succeeded`; exceptions and caught
-interruptions update it to `failed`. A forcibly terminated process leaves its
-committed `running` record for diagnosis; it is not silently marked successful or
-removed on the next run. New attempts always receive new identifiers. Reuse and
-overwrite preserve all previous attempts, while permanent deletion removes the
-experiment's history together with its owned data.
-
-Invalid configurations and rejected name reservations do not start an execution.
-If history storage is unavailable, the experiment does not start. If persisting
-an outcome fails, its existing history record remains and the raised error
-includes the execution identifier. History follows the configured database's
-lifetime: in-memory SQLite cannot provide durable history across processes.
-
-## CLI command composition and read-only inspection
-
-`create_cli` accepts an application factory returning `CLIApplication`. Command
-modules adapt Click input and presentation to injected operations. They do not
-construct criterion instances, calculate results, or issue ORM queries.
-
-`ExperimentProviderRegistry` registers each kind once through an
-`AbstractExperimentProvider`. A provider supplies command operations and complete
-owned-data deletion together. `CLIApplicationFactory(providers=...)` builds both
-from this same registry; duplicate kinds are rejected. CLI command adapters and
-the generic execution lifecycle contain no branches for built-in kinds.
-
-`SQLAlchemyExperimentProvider[ConfigT]` is reusable resource and command composition
-for SQLAlchemy-backed kinds. It supplies separate history, inspection, and
-execution scopes. Each concrete provider supplies its parser, storage selector,
-owned tables, and component assembly. Additional resources, such as the native
-criterion catalog, are acquired only through `open_components` during execution.
-The same planner assembly is used for inspection and execution. Inspection DAOs
-explicitly treat absent tables as empty; execution uses strict schema behavior.
-
-`open_planner` uses `SQLAlchemyInspectionSessionFactory`, which opens existing
-SQLite files in read-only URI mode and uses an empty transient connection for a
-missing file. It creates no tables, directories, identity claims, or history
-entries. Server connections must already be accessible. Storage errors propagate.
-Overwrite inspection follows each planner's existing empty-state rules.
-
-Providers implement the existing runtime contract so the lifecycle records
-`running` before component setup and records failures after setup or disposal
-errors. `open_history` remains independent of computation resources.
-
-`ExperimentInspectionService` depends on registry and history-reader contracts.
-`SQLAlchemyExecutionHistoryReaderFactory` reads existing history without schema
-initialization. Registry and history lists use bounded pages. `latest` selects
-by start timestamp, while history pagination retains its stable identifier
-ordering. Execution lookup checks the requested experiment's ownership.
-Configuration export revalidates the saved snapshot and exclusively creates a
-JSON or YAML file through `ConfigDocumentWriter`, whose serializers are
-replaceable. Starter configurations are packaged once under
-`resources/experiment_templates/` using the existing resource bundling mechanism.
-
-The application keeps Python 3.10 support and the existing Poetry, Ruff, and
-mypy checks. The previous implementation is available in Git history.
-
-
-## Registry persistence and execution locks
-
-`AbstractExperimentRegistryDAO` is implemented by `SQLAlchemyExperimentRegistryDAO`.
-`ExperimentRegistrationORM` maps the user registry's `experiments` table; registry
-initialization creates only this table, independently of result database schemas.
-Reads use a read-only SQLAlchemy connection and do not initialize missing storage.
-Each operation owns and closes its sessions and engine.
-
-`SQLAlchemyExperimentLock` implements `AbstractExperimentLock` using a dedicated
-SQLite exclusive transaction through SQLAlchemy for each experiment name. Lease
-connections use `NullPool` and remain open only while the operation owns the lock.
-The lock stays separate from short registry transactions so a long experiment
-does not block unrelated experiment names. Process termination releases the lease.
-`PYSATL_EXPERIMENT_LOCK_DIRECTORY` still selects shared Docker lock storage.
-There are no direct `sqlite3` registry adapters or separate `persistence/sqlite` package.
-
-## Shared configuration operations
-
-`CLIApplicationFactory` owns the loader, writer, provider registry, and
-application services. `ConfigurationDocumentService` creates and exports
-validated documents using these shared dependencies. Interactive editing uses
-`ConfigLoader.read`, so it selects the same reader as file loading; CLI adapters
-never select JSON versus YAML themselves. The same loader reaches registration
-and deletion checks. `ExperimentRegistrationService` returns the canonical
-record returned by the registry, including its existing registration identifier.
-
-A custom reader/serializer can be supplied through `ConfigLoader` and
-`ConfigDocumentWriter` in `CLIApplicationFactory`. Kind-specific path rules
-implement `AbstractConfigPathResolver`. `ExperimentConfigService` accepts that
-contract, and `ConfiguredExperimentCommandHandler` and `ConfiguredExperimentRunner`
-can share an injected configuration service. SQLAlchemy providers accept a
-`path_resolver` individually; other providers can compose their own typed
-configuration service without imposing the built-in configuration structure.
-
-## Prepared work snapshots and resource lifetime
-
-Planners consume checkpoint readers while their inspection sessions are open.
-`ExperimentPlanBuilder` captures missing-interval assignments as in-memory tuples.
-`PlanItemSequence` composes these segments without copying task objects. Plans
-contain range metadata, not observations, and retain no source DAO sessions.
-Memory scales with configuration dimensions and the number of missing intervals;
-heavily fragmented checkpoints can therefore produce large plans.
-
-Prepared plans remain repeatable. Measurement readers group assignments;
-`MeasurementRepeatRangeIndex` sorts and aggregates repeat-boundary events in
-memory, while sample loading remains batched. JSON plan
-output streams long step-order arrays. The plan context manager remains available
-for consumers of the execution API.
-
-`SQLAlchemyExperimentProvider.open_planner` owns an inspection session scope and
-passes its session manager to `assemble(..., inspection=True)`. Each provider
-selects its required DAOs; no mandatory set of sample or result tables is imposed.
-
-## History reads and report publication
-
-`AbstractExperimentExecutionReader` exposes only read, latest, and paginated
-history operations. `AbstractExperimentExecutionDAO` extends it with start and
-finish operations. Management services receive the reader contract; the execution
-lifecycle receives the writable DAO contract.
-
-`JinjaReportPublisher` shares strict template loading, streamed HTML rendering,
-temporary file cleanup, and HTML/PDF publication. Specialized report components
-prepare their own data, labels, and charts, then delegate file publication.
-Multiple templates and execution-specific artifact names remain supported.
-
-### Report records
-
-Report steps keep aggregate estimates in in-memory tuples for repeated reads by
-labels, charts, and templates. Memory scales with the selected series and
-significance levels, rather than the number of observations. Plans, measurement
-assignment indexes, and report record collections create no temporary storage.
-
-### Adding an experiment with one provider
-
-For a SQLAlchemy-backed experiment, implement one
-`SQLAlchemyExperimentProvider[YourExperimentConfig]` subclass:
-
-- `kind`, `create_config_parser`, and `storage_connection` describe configuration;
-- `owned_tables` declares all owned data in foreign-key-safe deletion order;
-- `assemble` binds the planner and deferred step construction;
-- `open_components` optionally owns extra execution resources;
-- `create_draft` optionally provides a custom starter document;
-- `create_configuration_flow` optionally supplies an interactive configuration dialog.
-
-Return `ExperimentComponentsFactory` from assembly to reuse the existing
-execution contract without introducing another concrete factory. Step builders
-receive `execution_id` for report artifact scoping. Keep computation and planning
-rules in services, steps, and planners. No fixed step sequence or single-report
-assumption is introduced. `TimeComplexityExperimentFactory` remains available as
-an injectable low-level component composer; new kinds do not need an equivalent.
-
-Register providers once:
-
-```python
-CLIApplicationFactory(
-    providers=ExperimentProviderRegistry([
-        TimeComplexityExperimentProvider(),
-        CriticalValueExperimentProvider(),
-        PowerExperimentProvider(),
-        YourExperimentProvider(),
-    ]),
-)
-```
-
-There is no per-kind runtime factory, command-registry factory, deletion factory,
-or central schema list to extend. The SQLAlchemy base creates only declared
-owned tables and the common history and identity tables. Sample tables are
-opt-in through `owned_tables`. Other storage backends implement
-`AbstractExperimentProvider` with their own resource and deletion adapters.
-
-Permanent deletion does not validate a full experiment configuration or acquire
-computation components. `ExperimentDeletionFacade` still coordinates database
-cleanup, configuration deletion, and registry removal, preserving retry and
-locking behavior. Shared catalog tables, reports, and database files are retained.
-
-The default built-in registry derives a shared atomic cleanup handler from all
-built-in providers' table declarations. This preserves removal of stray records
-under the same globally unique name across built-in tables. Custom provider
-assemblies may inject a shared `deletion_handler` when they need the same union
-of owned tables; otherwise each provider deletes its declared tables plus common
-history and identity. Explicitly declare all owned tables, including checkpoints,
-and exclude shared external catalogs.
-
-
-## Scoped execution progress
-
-`AbstractProgressObserver.open(description, total=..., unit=...)` returns a scoped
-`AbstractProgressScope`. Components call `advance(count)` when results are
-accepted by the parent, `persisted(count)` after confirmed transactions, and
-`phase(description)` for opaque operations. Context exit finalizes success,
-failure, or cancellation; it does not force unfinished counters to their totals.
-Scopes have independent identities, including during parallel work.
-
-`CLIApplicationFactory` supplies one observer per kind's command adapter through
-its `progress_factory` dependency. Providers bind that observer into their
-execution components without mutating the registered providers. The generic
-`ProgressExperimentExecutor` observes completed plan assignments while the
-wrapped executor retains ordering and preflight validation. Step decorators do
-not replace the original report objects used by execution history.
-
-`RichProgressObserver` is the presentation adapter: stderr output, synchronized
-counter updates, and throttled synchronous refreshes without a background thread.
-Only active scopes are retained, keeping state bounded by concurrent operations.
-`NullProgressObserver` provides the default for standalone components. Disable
-presentation in an application with:
-
-```python
-from pysatl_experiment.factory import CLIApplicationFactory
-from pysatl_experiment.service.progress import NullProgressObserver
-
-application_factory = CLIApplicationFactory(progress_factory=NullProgressObserver)
-```
-
-`BatchProgressObserver` adapts existing `AbstractBatchObserver` notifications to
-scope completion. `written()` deliberately does not imply persistence because a
-writer can update an in-memory accumulator. Generation explicitly declares that
-its bound DAO writer commits. Measurement writes notify after the DAO returns;
-power notifies the represented sample count after its aggregate commits; critical
-values confirm a series after library calculation and reference persistence.
-
-Observers are never sent to worker processes. Existing result delivery drives
-updates in the caller; threaded notifications are safe under the observer's lock.
-Measurement notifications and rendering occur outside the timed statistic calls.
-They still add parent-side overhead, which matters for total throughput.
-
-Opaque library operations expose phases instead of fabricated percentages.
-Report components expose data preparation, chart construction, HTML rendering,
-and PDF conversion. The existing standalone `ProgressBarBatchObserver` and
-`BatchRunnerFactory(show_progress=True)` remain optional batch-only utilities;
-built-in provider execution uses the shared observer instead.
-
-
-## Interactive configuration
-
-`cli/interactive/` owns terminal presentation and configuration navigation.
-`AbstractWizardUI` separates prompts from the Questionary adapter, which owns
-terminal checks and cancellation. `ConfigurationWizard` coordinates provider
-selection, editable source drafts, section navigation, preview, and saving.
-Experiment-specific flows compose the shared generation, scenario, and report
-dialogs; they do not execute experiment steps.
-
-`CLIApplicationFactory` binds the UI, component catalog, document service, and
-flows collected from `ExperimentProviderRegistry`. Providers supply dialogs via
-`create_configuration_flow()`, so another kind can use an entirely different set
-of sections without modifying the wizard or adopting the built-in schema.
-The method defaults to `None`; providers without a dialog retain noninteractive
-initialization and receive an explicit error if interactive creation is requested.
-Imports of concrete terminal components are deferred to application composition.
-
-`ConfigurationDraft`, in `types/configuration`, represents unfinished source
-values rather than duplicating a validated experiment model. Each section edits
-an independent snapshot; a section error discards that section's incomplete
-changes. Successfully edited values persist across navigation. Input conversion
-errors retry the individual field. Final configuration validation failures keep
-the draft available in the review menu.
-
-The review actions dispatch edits, preview, and save. Navigation does not require
-an undo-command hierarchy: section snapshots provide isolated edits. A future
-full undo history can wrap document mutations in commands without changing the
-UI contract or the configuration parsers.
-
-`ConfigurationDocumentService` supplies starter source values, renders through
-registered serializers, and validates through the existing loader, provider path
-resolver, and parser before exclusive file creation. Output format extensions
-and custom path resolution therefore apply equally to both initialization modes.
-The wizard retains relative source paths, while validation uses the absolute
-destination path. It never opens calculation components or persists runtime state.
-Component catalogs supply discovery hints only; parsers do not discover or
-instantiate library components.
+The user registry and experiment databases have independent schemas and
+lifecycles. Dashed arrows show logical references, not declared SQL foreign keys.
+`SQLAlchemyExperimentRegistryDAO` maps the registry through
+`ExperimentRegistrationORM`. Result access uses abstract DAO contracts and their
+SQLAlchemy implementations. Services receive records and queries, not live ORM
+sessions.
+
+A name identifies its experiment kind, configuration path and database in the
+registry. `experiment_identity` also fixes the kind for that name in the result
+database. Overwrite retains both registrations. A name cannot change kind until
+permanent deletion completes.
+
+### Locks and deletion boundaries
+
+`SQLAlchemyExperimentLock` implements `AbstractExperimentLock` with a dedicated
+SQLite exclusive transaction through SQLAlchemy. Its lease connection is
+separate from short registry transactions, so unrelated names are not blocked
+for the duration of a run. Process termination releases the lease. Active
+execution excludes a competing run or deletion of the same name.
+
+Overwrite is a planner-selected step with an explicit cleanup scope. For time
+complexity, `TimeComplexityDeletionStep` delegates to
+`TimeComplexityDeletionFacade`. Permanent deletion is coordinated separately by
+`ExperimentDeletionFacade`: owned database rows first, then configuration file
+and registration, after caller confirmation. It does not acquire computation
+components or validate a full experiment configuration.
+
+Database commits and filesystem deletion are not one atomic transaction. Failed
+deletion retains the registration in a retryable deleting state and blocks new
+runs. Shared library catalogs, reports and the database file survive permanent
+deletion. Providers declare owned tables; shared catalogs are excluded. The
+default registry derives a shared cleanup handler from built-in declarations to
+remove stray rows under the same globally unique name.
+
+### Experiment-specific result ownership
+
+| Kind | Durable state and computation boundary | Step diagram |
+| --- | --- | --- |
+| Time complexity | `generated_sample` retains observations; `time_complexity_result` stores raw timing blocks under exact measurement identities. Reports aggregate saved timings. | [Time complexity](diagrams/time_complexity_flow.svg) |
+| Critical value | `PreparedStatisticDistributionResolver` supplies sample statistics to the library without another Monte Carlo simulation. `critical_value_reference` links work identities to immutable library calculations; sources and bounds belong to the library. | [Critical values](diagrams/critical_value_flow.svg) |
+| Power | `PowerCalibrationService` restores or durably freezes bounds before statistic processing. `power_calibration` retains bounds and provenance; `power_result` stores binomial counts. Intermediate statistics are not persisted. | [Power](diagrams/power_flow.svg) |
+| Efficiency | The planner selects a successful power execution and validates source curves. `efficiency_result` stores estimates and source execution identity. No observation-generation stage is required. | [Efficiency](diagrams/efficiency_flow.svg) |
+
+Power calibration resolution reuses a library source or simulates a missing one
+through `AbstractCalibrationResolver`. Planners do not call catalog operations
+that can write a cache. Frozen bounds and completed aggregates are reused;
+incomplete aggregates are recalculated from retained samples. See
+[Criterion caching](criterion_caching.md) for the native integration boundary.
+
+Library catalog writes and experiment reference writes use separate transactions.
+A failed local reference write can leave an unreferenced library archive; retry
+can finish the reference without deleting the archive. Reports read saved
+references and frozen results, rather than substituting current catalog rows or
+performing calculations to repair missing results.
+
+### History reads and report publication
+
+`AbstractExperimentExecutionReader` exposes read, latest and paginated history
+operations. `AbstractExperimentExecutionDAO` adds start and finish. Inspection
+services receive reader contracts and do not initialize history storage. History
+lookups enforce experiment ownership, and listing uses bounded pages.
+
+Report components prepare estimates, labels and charts, then delegate strict
+template loading and file publication to `JinjaReportPublisher`. HTML is streamed
+to a temporary file; HTML/PDF publication replaces the destination only after
+successful rendering or conversion, and cleans up temporary HTML.
+
+`ReportArtifactPathResolver` scopes artifacts by execution identifier and report
+identity. The runner passes `execution_id` into deferred step construction so
+new attempts do not replace reports referenced by earlier history. Each
+configured template has its own report task. Reconstruction reads durable
+results, without a mutable cross-step result holder. Aggregate tuples and chart
+data scale with selected series and levels.
+
+## Extension points
+
+Extensions reuse the lifecycle through replaceable contracts and explicit
+registration. They need not adopt the built-in step sequence or full
+configuration schema.
+
+| Extension | Contract and composition point |
+| --- | --- |
+| Experiment kind | Register one `AbstractExperimentProvider` in `ExperimentProviderRegistry`. It supplies command operations, deletion and an optional configuration flow. |
+| SQLAlchemy-backed kind | Subclass `SQLAlchemyExperimentProvider`; implement `kind`, `create_config_parser`, `storage_connection`, `owned_tables` and `assemble`. Reuse `ExperimentComponentsFactory` for assembled components. |
+| Additional runtime resources | Override `open_components` while keeping `open_history` independent. Steps receive the execution identifier for report scoping. |
+| Step or step combination | Implement `AbstractExperimentStep`, expose it in the factory's step map and let the kind's planner produce its assignments and dependencies. |
+| Storage implementation | Implement persistence contracts and bind them in a provider. Non-SQLAlchemy backends can implement `AbstractExperimentProvider` with their own resource scopes and deletion adapters. |
+| Configuration format | Supply `AbstractConfigReader` implementations to `ConfigLoader` and serializers to `ConfigDocumentWriter` through `CLIApplicationFactory`. |
+| Path rules and validated schema | Supply `AbstractConfigPathResolver` and `AbstractConfigParser` for the kind, with its own `AbstractExperimentConfig` subclass. |
+| Report templates | Add built-in resources or use resolved custom template paths. Keep multiple report definitions and inject the required renderer/converter. |
+| Interactive creation | Supply `create_configuration_flow` and shared or custom dialogs through the provider. `AbstractWizardUI` isolates terminal presentation. |
+| Progress presentation | Inject an `AbstractProgressObserver` factory without changing calculations or task ordering. |
+
+SQLAlchemy providers declare owned tables in safe deletion order; common history
+and identity tables are added by the base provider. Sample storage is optional,
+not mandatory for every kind. Custom assemblies can inject a shared deletion
+handler when multiple providers need a union of owned tables.
+
+The [custom experiment guide](custom_experiment.md) gives a complete provider
+example. [Diagram sources and regeneration](diagrams/README.md) document how to
+keep component, lifecycle and storage views synchronized with implementation.
