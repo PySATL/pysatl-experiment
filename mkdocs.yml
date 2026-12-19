@@ -7,6 +7,7 @@ use_directory_urls: True
 nav:
     - Home: index.md
     - CLI: cli.md
+    - Logging and task failures: logging.md
     - Configuration: configuration.md
     - Architecture: architecture.md
     - Custom experiments: custom_experiment.md

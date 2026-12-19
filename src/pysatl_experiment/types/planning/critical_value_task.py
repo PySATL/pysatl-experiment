@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from pysatl_experiment.types.critical_value.critical_value_series import CriticalValueSeries
 from pysatl_experiment.types.planning.experiment_task import ExperimentTask
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 @dataclass(frozen=True)
@@ -17,3 +18,5 @@ class CriticalValueTask(ExperimentTask):
     catalog_max_statistics: int
     write_batch_size: int = 100
     parallel_workers: int = 1
+    failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST
+    failure_threshold: float = 0.01

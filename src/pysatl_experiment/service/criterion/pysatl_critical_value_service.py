@@ -23,6 +23,7 @@ from pysatl_experiment.service.progress.null_progress_observer import NullProgre
 from pysatl_experiment.service.statistics.criterion_statistic_processor import CriterionStatisticProcessor
 from pysatl_experiment.types.critical_value.critical_value_estimate import CriticalValueEstimate
 from pysatl_experiment.types.critical_value.critical_value_series import CriticalValueSeries
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 if TYPE_CHECKING:
@@ -64,6 +65,8 @@ class PysatlCriticalValueService(AbstractCriticalValueService):
         maximum: int,
         write_batch_size: int = 100,
         parallel_workers: int = 1,
+        failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST,
+        failure_threshold: float = 0.01,
     ) -> str:
         """Let the library persist the selected source, calculate all levels, and archive bounds."""
         native = self._criteria.create_native(series.criterion_spec)
@@ -80,6 +83,8 @@ class PysatlCriticalValueService(AbstractCriticalValueService):
             maximum,
             write_batch_size=write_batch_size,
             parallel_workers=parallel_workers,
+            failure_policy=failure_policy,
+            failure_threshold=failure_threshold,
             processor=CriterionStatisticProcessor(self._criteria, series.criterion_spec),
             progress=self._progress,
         )

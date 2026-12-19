@@ -51,4 +51,27 @@ class GenerationStep(AbstractExperimentStep):
             return
         native = self._generators.create(task.generator_spec)
         generator = IndexedSampleGenerator(native, task.generator_spec, task.seed)
-        self._batch.run(task, SampleGenerationProcessor(generator))
+        reader = GenerationKeyReader(task.samples)
+        processor = SampleGenerationProcessor(generator)
+        start, stop = task.samples.sample_index_start, task.samples.sample_index_stop
+        if start is None or stop is None:
+            raise ValueError("Generation requires a bounded sample interval")
+        with self._progress.open("Generation", total=stop - start, unit="samples") as scope:
+
+            def write(items: Sequence[GeneratedSample]) -> None:
+                self._writer.write_batch(items)
+                if self._durable_writes:
+                    scope.persisted(len(items))
+
+            with self._runners.create(
+                write_batch_size=task.write_batch_size,
+                parallel_workers=task.parallel_workers,
+                failure_policy=task.failure_policy,
+                failure_threshold=task.failure_threshold,
+            ) as runner:
+                runner.run(
+                    reader,
+                    DbBatchItemWriter(write),
+                    processor=processor,
+                    observer=BatchProgressObserver(scope),
+                )

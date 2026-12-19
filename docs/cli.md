@@ -349,8 +349,10 @@ poetry run experiment --log-level DEBUG --log-file experiment.log run configs/ti
 poetry run experiment --version
 ```
 
-The default log level is WARNING. The logging options configure the
-`pysatl_experiment` logger hierarchy. Progress output is separate from log files.
+The default log level is WARNING. The CLI sets the root and handler levels.
+Logs go to stderr and optionally to a rotating JSON Lines file. Progress output
+stays separate. See [Logging and task failures](logging.md) for event fields
+and failure counts.
 Configuration snapshots and detailed configuration output may contain database
 credentials; handle exported documents and captured output accordingly.
 

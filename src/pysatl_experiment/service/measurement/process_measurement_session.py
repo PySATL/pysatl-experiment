@@ -80,7 +80,9 @@ class ProcessMeasurementSession(AbstractMeasurementSession):
         if measurement.concurrent_measurements != 1:
             raise ValueError("Concurrent measurements are not implemented; use concurrent_measurements=1")
         context = get_context("spawn")
-        parent, child = context.Pipe()
+        pipe = context.Pipe()
+        parent: Connection = cast(Connection, pipe[0])
+        child = pipe[1]
         process = context.Process(target=_run_session, args=(child, self._factory, self._timer, measurement))
         try:
             self._start(process, measurement.library_threads)

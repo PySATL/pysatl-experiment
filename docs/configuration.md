@@ -10,6 +10,13 @@ export, see the [CLI guide](cli.md).
 > Default checks target the current package and `tests`.
 
 
+## Processor failures
+
+Generation and the power and critical-value calculation settings accept
+`failure_policy` (default `fail_fast`) and `failure_threshold` (default `0.01`).
+See [Logging and task failures](logging.md) for an example of `isolate`,
+threshold semantics and the effects on reuse.
+
 ## New time complexity runner
 
 ```bash

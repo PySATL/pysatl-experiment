@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import replace
@@ -14,6 +15,7 @@ from uuid import uuid4
 from typing_extensions import override
 
 from pysatl_experiment.exception.experiment_execution_error import ExperimentExecutionError
+from pysatl_experiment.loggers.context import ExperimentContextAdapter
 from pysatl_experiment.persistence.models.experiment_execution import ExperimentExecution
 from pysatl_experiment.service.abstract_config_parser import AbstractConfigParser
 from pysatl_experiment.service.abstract_experiment_executor import AbstractExperimentExecutor
@@ -23,6 +25,7 @@ from pysatl_experiment.service.configuration.experiment_config_service import Ex
 from pysatl_experiment.types.configuration.abstract_experiment_config import AbstractExperimentConfig
 from pysatl_experiment.types.configuration.loaded_config import LoadedConfig
 from pysatl_experiment.types.execution.experiment_run_result import ExperimentRunResult
+from pysatl_experiment.types.step_status import StepStatus
 
 
 if TYPE_CHECKING:
@@ -68,12 +71,43 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
                 started_at=datetime.now(timezone.utc),
             )
             history.start(execution)
+            log = ExperimentContextAdapter(
+                logging.getLogger(__name__),
+                {
+                    "experiment_name": execution.experiment_name,
+                    "experiment_type": execution.experiment_type,
+                    "execution_id": execution.execution_id,
+                },
+            )
+            failed_steps: list[str] = []
+
+            def record_step(position: int, step_id: str, status: StepStatus, total: int, failed: int) -> None:
+                if status is StepStatus.FAILED:
+                    failed_steps.append(step_id)
+                log.info(
+                    "Step status changed",
+                    extra={
+                        "step": step_id,
+                        "position": position,
+                        "status": status.value,
+                        "tasks_total": total,
+                        "tasks_failed": failed,
+                    },
+                )
+                try:
+                    history.record_step(execution, position, step_id, status, total, failed)
+                except Exception:
+                    if status is not StepStatus.FAILED:
+                        raise
+                    log.exception("Could not persist failed step", extra={"step": step_id})
+
+            log.info("Experiment run started")
             try:
                 with self._runtime.open(config) as factory:
                     planner = factory.create_planner(config)
                     steps = factory.create_steps(config, execution_id=execution.execution_id)
                     with planner.plan(config) as plan:
-                        self._executor.execute(plan, steps)
+                        self._executor.execute(replace(plan, on_step=record_step), steps)
                     reports = tuple(
                         dict.fromkeys(
                             path
@@ -83,6 +117,7 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
                         )
                     )
             except BaseException as error:
+                log.exception("Experiment run failed", extra={"failed_steps": failed_steps})
                 failed = replace(execution, status="failed", finished_at=datetime.now(timezone.utc), error=format_exc())
                 try:
                     history.finish(failed)
@@ -99,4 +134,5 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
                 )
             except Exception as error:
                 raise ExperimentExecutionError(execution.execution_id, f"Could not persist success: {error}") from error
+            log.info("Experiment run finished")
         return ExperimentRunResult(execution_id=execution.execution_id, status="succeeded", report_paths=reports)

@@ -8,9 +8,11 @@ from pysatl_experiment.exception.generator_resolution_error import GeneratorReso
 from pysatl_experiment.exception.measurement_error import MeasurementError
 from pysatl_experiment.exception.report_render_error import ReportRenderError
 from pysatl_experiment.exception.sample_generation_error import SampleGenerationError
+from pysatl_experiment.exception.task_failures_exceeded_error import TaskFailuresExceededError
 
 
 __all__ = [
+    "TaskFailuresExceededError",
     "ExperimentExecutionError",
     "ReportRenderError",
     "MeasurementError",

@@ -75,6 +75,8 @@ class CriticalValueExperimentPlanner(AbstractExperimentPlanner[CriticalValueExpe
                                 config.generate.seed,
                                 config.generate.write_batch_size,
                                 config.generate.parallel_workers,
+                                config.generate.failure_policy,
+                                config.generate.failure_threshold,
                             ),
                         )
 
@@ -86,6 +88,8 @@ class CriticalValueExperimentPlanner(AbstractExperimentPlanner[CriticalValueExpe
                 config.execute.catalog_max_statistics,
                 config.execute.write_batch_size,
                 config.execute.parallel_workers,
+                config.execute.failure_policy,
+                config.execute.failure_threshold,
             )
             work.append(ExperimentPlanItem("calculate_critical_values", task))
             for report in config.reports:

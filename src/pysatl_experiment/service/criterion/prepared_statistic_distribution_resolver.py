@@ -14,6 +14,7 @@ from pysatl_experiment.service.progress.abstract_progress_observer import Abstra
 from pysatl_experiment.service.progress.batch_progress_observer import BatchProgressObserver
 from pysatl_experiment.service.progress.null_progress_observer import NullProgressObserver
 from pysatl_experiment.service.statistics.generated_sample_reader import GeneratedSampleReader
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 class PreparedStatisticDistributionResolver(AbstractLimitDistributionResolver):
@@ -28,6 +29,8 @@ class PreparedStatisticDistributionResolver(AbstractLimitDistributionResolver):
         *,
         write_batch_size: int = 100,
         parallel_workers: int = 1,
+        failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST,
+        failure_threshold: float = 0.01,
         processor: AbstractItemProcessor[GeneratedSample, float] | None = None,
         progress: AbstractProgressObserver | None = None,
     ) -> None:
@@ -41,6 +44,7 @@ class PreparedStatisticDistributionResolver(AbstractLimitDistributionResolver):
         self._samples, self._query, self._limit = samples, query, read_batch_size
         self._write_batch_size, self._parallel_workers = write_batch_size, parallel_workers
         self._processor = processor
+        self._failure_policy, self._failure_threshold = failure_policy, failure_threshold
 
     @override
     def resolve(self, statistic: AbstractGoodnessOfFitStatistic, sample_size: int) -> list[float]:
@@ -53,7 +57,10 @@ class PreparedStatisticDistributionResolver(AbstractLimitDistributionResolver):
         values: list[float] = []
         with self._progress.open("Null statistics", total=self._count, unit="samples") as scope:
             with BatchRunnerFactory().create(
-                write_batch_size=self._write_batch_size, parallel_workers=self._parallel_workers
+                write_batch_size=self._write_batch_size,
+                parallel_workers=self._parallel_workers,
+                failure_policy=self._failure_policy,
+                failure_threshold=self._failure_threshold,
             ) as runner:
                 runner.run(
                     reader,

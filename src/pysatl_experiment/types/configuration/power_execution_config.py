@@ -7,6 +7,7 @@ from pydantic import Field, field_validator
 from pysatl_experiment.types.configuration.config_model import ConfigModel
 from pysatl_experiment.types.configuration.constraints import PositiveInt
 from pysatl_experiment.types.configuration.critical_value_execution_config import CriticalValueExecutionConfig
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 class PowerExecutionConfig(ConfigModel):
@@ -16,6 +17,8 @@ class PowerExecutionConfig(ConfigModel):
     read_batch_size: PositiveInt = 100
     write_batch_size: PositiveInt = 100
     parallel_workers: PositiveInt = 1
+    failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST
+    failure_threshold: float = Field(default=0.01, ge=0, le=1, strict=True)
     calibration_min_samples: PositiveInt = 1000
     catalog_max_statistics: PositiveInt = 100_000
 

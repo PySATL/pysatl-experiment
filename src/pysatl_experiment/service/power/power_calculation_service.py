@@ -110,6 +110,8 @@ class PowerCalculationService:
                         unit="samples",
                     ) as scope:
                         result = self._calculate(series, calibration, task, key, scope)
+                        if result is None:
+                            continue
                         scope.phase("Saving aggregate")
                         self._results.write_batch([result])
                         scope.persisted(result.samples_count)
@@ -121,7 +123,7 @@ class PowerCalculationService:
         task: PowerTask,
         key: str,
         scope: AbstractProgressScope,
-    ) -> PowerResult:
+    ) -> PowerResult | None:
         samples = series.samples
         if samples.sample_index_start is None or samples.sample_index_stop is None:
             raise ValueError("Power calculation requires bounded sample indices")
@@ -134,7 +136,10 @@ class PowerCalculationService:
             rejected += self._count_batch_rejections(values, calibration)
 
         with self._runners.create(
-            write_batch_size=task.write_batch_size, parallel_workers=task.parallel_workers
+            write_batch_size=task.write_batch_size,
+            parallel_workers=task.parallel_workers,
+            failure_policy=task.failure_policy,
+            failure_threshold=task.failure_threshold,
         ) as runner:
             runner.run(
                 reader,
@@ -142,4 +147,7 @@ class PowerCalculationService:
                 processor=CriterionStatisticProcessor(self._criteria, series.criterion_spec),
                 observer=BatchProgressObserver(scope),
             )
+        # An incomplete aggregate would block reuse of this immutable result key.
+        if total != samples.sample_index_stop - samples.sample_index_start:
+            return None
         return PowerResult(samples.experiment_name, key, total, rejected)
