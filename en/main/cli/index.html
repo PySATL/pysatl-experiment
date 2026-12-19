@@ -1,0 +1,1420 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="PySATL is a free and open source statistics lib written in Python, designed to support all major researcher demands">
+      
+      
+      
+        <link rel="canonical" href="https://pysatl.github.io/pysatl-experiment/en/stable/cli/">
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../configuration/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../images/logo.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>CLI - PySATL</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/ft.extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="tear">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#command-line-interface" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="PySATL" class="md-header__button md-logo" aria-label="PySATL" data-md-component="logo">
+      
+  <img src="../images/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PySATL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              CLI
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="tear"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="tear"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/PySATL/pysatl-experiment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+
+  <!-- Main navigation -->
+  
+  
+  <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+    <div class="md-sidebar__scrollwrap">
+      <div class="md-sidebar__inner">
+        
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="PySATL" class="md-nav__button md-logo" aria-label="PySATL" data-md-component="logo">
+      
+  <img src="../images/logo.png" alt="logo">
+
+    </a>
+    PySATL
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/PySATL/pysatl-experiment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execution-progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execution progress
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commands
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#create-and-edit-configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Create and edit configurations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validate-plan-and-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validate, plan, and run
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Validate, plan, and run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reuse-and-execution-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reuse and execution identity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#critical-values-before-power" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critical values before power
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#registry-and-named-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Registry and named experiments
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Registry and named experiments">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#permanent-deletion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Permanent deletion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execution-history-and-configuration-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execution history and configuration recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Catalogs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#automation-pagination-and-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automation, pagination, and logging
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#moving-from-the-legacy-cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Moving from the legacy CLI
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../custom_experiment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom experiments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../criterion_caching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Criterion caching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Experiments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+      </div>
+    </div>
+  </div>
+  
+
+  <!-- Table of contents -->
+  
+  
+  <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+    <div class="md-sidebar__scrollwrap">
+      <div class="md-sidebar__inner">
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execution-progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execution progress
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commands
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#create-and-edit-configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Create and edit configurations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validate-plan-and-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validate, plan, and run
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Validate, plan, and run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reuse-and-execution-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reuse and execution identity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#critical-values-before-power" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critical values before power
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#registry-and-named-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Registry and named experiments
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Registry and named experiments">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#permanent-deletion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Permanent deletion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execution-history-and-configuration-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execution history and configuration recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Catalogs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#automation-pagination-and-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automation, pagination, and logging
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#moving-from-the-legacy-cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Moving from the legacy CLI
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      </div>
+    </div>
+  </div>
+  
+
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="command-line-interface">Command-line interface<a class="headerlink" href="#command-line-interface" title="Permanent link">&para;</a></h1>
+<p>The <code>experiment</code> command manages configuration files, named experiments, and
+individual execution attempts. It supports time complexity, critical-value,
+and power experiments through the same interface.</p>
+<p>Run commands with <code>poetry run experiment</code> after installing the project. The
+module entry point is equivalent:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>--help
+poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pysatl_experiment<span class="w"> </span>--help
+</code></pre></div>
+<h2 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
+<p>Create and review a configuration, inspect the plan, then execute it:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>init<span class="w"> </span>configs/timing.yaml<span class="w"> </span>--type<span class="w"> </span>time_complexity
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>config<span class="w"> </span>show<span class="w"> </span>configs/timing.yaml
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>validate<span class="w"> </span>configs/timing.yaml
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>plan<span class="w"> </span>configs/timing.yaml
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>run<span class="w"> </span>configs/timing.yaml
+</code></pre></div>
+<p><code>init</code> creates a configuration only. <code>run</code> registers its name automatically.
+The default experiment name is the destination filename without its extension;
+use <code>--name NAME</code> to choose another name. Starter configurations use seed 42,
+1000 samples at each of sizes 16, 32, and 64, and an HTML report. Review those
+settings before running a large experiment.</p>
+<p>Relative paths inside a configuration are based on that configuration's
+folder. For example, a generated configuration at <code>configs/timing.yaml</code> uses
+<code>configs/data/experiments.sqlite</code> and <code>configs/reports/</code>. JSON and YAML output
+are selected by the filename extension.</p>
+<h2 id="execution-progress">Execution progress<a class="headerlink" href="#execution-progress" title="Permanent link">&para;</a></h2>
+<p><code>run</code> displays a progress bar on stderr, including with <code>--json</code>; stdout retains
+its normal text or JSON result. The overall bar counts completed plan assignments
+and names the current step. Empty plans show <code>No work</code>, and failed execution shows
+<code>Failed</code> without counting the unsuccessful assignment as complete.</p>
+<p>All three built-in kinds display internal work through a shared observer:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Completed work</th>
+<th>Confirmed saved work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generation</td>
+<td>Generated samples</td>
+<td>Samples committed by the DAO</td>
+</tr>
+<tr>
+<td>Time complexity</td>
+<td>Measurement blocks received in the parent process</td>
+<td>Blocks committed in output batches</td>
+</tr>
+<tr>
+<td>Power</td>
+<td>Checked samples, separately from calibration</td>
+<td>Samples represented by a committed aggregate; calibration snapshots separately</td>
+</tr>
+<tr>
+<td>Critical value</td>
+<td>Null-sample statistics when calculated</td>
+<td>Series with committed library results and experiment references</td>
+</tr>
+</tbody>
+</table>
+<p>A counter such as <code>1240/2100 blocks · saved 1200</code> means that 40 accepted results
+are still buffered. Successful writer callbacks are not automatically considered
+commits: power accumulators and prepared-statistic lists are held in memory.
+Reuse totals describe the assigned work, rather than recounting the whole dataset.
+Opaque calibration and native operations show their phase without an invented
+percentage. Reports show result reading, chart preparation, HTML rendering, and
+PDF conversion.</p>
+<p>Notifications remain in the parent process, including for threaded or process
+workers. Display updates are throttled and synchronous, outside timed statistic
+calls; no background display thread runs during measurements. Parent-side
+rendering can still affect overall throughput, so benchmark comparisons should
+use the same presentation settings.</p>
+<h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init CONFIG [--type TYPE] [--interactive]</code></td>
+<td>Create a validated starter file or open the configuration wizard</td>
+</tr>
+<tr>
+<td><code>validate CONFIG</code></td>
+<td>Check configuration structure, values, and file paths</td>
+</tr>
+<tr>
+<td><code>plan CONFIG</code></td>
+<td>Read checkpoints and show planned step assignments</td>
+</tr>
+<tr>
+<td><code>run CONFIG</code></td>
+<td>Execute an up-to-date plan and save the attempt's history</td>
+</tr>
+<tr>
+<td><code>register CONFIG</code></td>
+<td>Register a configuration without running it</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>List registered experiments</td>
+</tr>
+<tr>
+<td><code>show NAME</code></td>
+<td>Show registration details and the most recently started attempt</td>
+</tr>
+<tr>
+<td><code>delete NAME</code></td>
+<td>Delete owned database records, configuration, and registration after confirmation</td>
+</tr>
+<tr>
+<td><code>config show CONFIG</code></td>
+<td>Show validated settings, defaults, and resolved paths</td>
+</tr>
+<tr>
+<td><code>config export NAME --execution ID --output CONFIG</code></td>
+<td>Recover a configuration snapshot from history</td>
+</tr>
+<tr>
+<td><code>runs list NAME</code></td>
+<td>List execution attempts for an experiment</td>
+</tr>
+<tr>
+<td><code>runs show NAME ID</code></td>
+<td>Show an attempt's snapshot, outcome, reports, and error</td>
+</tr>
+<tr>
+<td><code>catalog types</code></td>
+<td>List registered experiment kinds</td>
+</tr>
+<tr>
+<td><code>catalog criteria [--hypothesis FAMILY]</code></td>
+<td>List criterion codes, parameters, and descriptions</td>
+</tr>
+<tr>
+<td><code>catalog generators</code></td>
+<td>List installed generator families and constructor parameters</td>
+</tr>
+<tr>
+<td><code>catalog templates</code></td>
+<td>List bundled report template names</td>
+</tr>
+</tbody>
+</table>
+<p>Every command has its own <code>--help</code> screen.</p>
+<h2 id="create-and-edit-configurations">Create and edit configurations<a class="headerlink" href="#create-and-edit-configurations" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>init<span class="w"> </span>configs/critical.yaml<span class="w"> </span>--type<span class="w"> </span>critical_value<span class="w"> </span>--name<span class="w"> </span>null_calibration
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>init<span class="w"> </span>configs/power.json<span class="w"> </span>--type<span class="w"> </span>power
+</code></pre></div>
+<p><code>init</code> refuses to replace an existing file. It validates the generated document
+before writing, and does not register the experiment, create a database, generate
+samples, or build reports.</p>
+<p>To create a configuration through the terminal wizard:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>init<span class="w"> </span>configs/experiment.yaml<span class="w"> </span>--interactive
+<span class="c1"># Skip the experiment-type menu when you already know the kind:</span>
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>init<span class="w"> </span>configs/timing.yaml<span class="w"> </span>--type<span class="w"> </span>time_complexity<span class="w"> </span>--interactive
+</code></pre></div>
+<p>Choose an experiment with <strong>Up/Down</strong> and <strong>Enter</strong>. Use <strong>Space</strong> to toggle
+criteria in a multiple-selection list, then <strong>Enter</strong> to continue. The wizard
+visits identity/storage, generation, scenarios, calculation settings, and reports.
+It uses the registered starter as editable defaults; <code>--name</code> supplies the initial
+name. Enter accepts the displayed default in a text field.</p>
+<p>Each scenario associates its own source distribution with its own criteria.
+For power experiments, the source distribution is the alternative; the wizard
+asks separately for the null distribution and its parameters. For timing,
+choose individual calls or calibrated blocks, including the target duration.
+Advanced menus expose batch sizes, generation workers, calculation workers where
+supported, and measurement settings. Timing measurements remain sequential.</p>
+<p>The scenarios and reports menus support adding, editing, and removing entries.
+Constructor signatures are displayed as parameter hints; add named parameters
+one at a time and enter each value as JSON (<code>1</code>, <code>true</code>, <code>"text"</code>, <code>[1, 2]</code>).
+Unspecified parameters retain library defaults. The catalog offers installed
+components; a manual identifier option also supports components absent from the
+catalog. Catalog suggestions do not establish runtime compatibility.</p>
+<p>After the initial pass, the review menu lets you revisit any section, preview
+the YAML/JSON, or choose <strong>Validate and save</strong>. Answers persist when revisiting
+sections. Validation errors return to this menu with the draft intact, allowing
+you to correct the indicated fields and retry. The wizard saves source values,
+including relative paths, rather than replacing them with normalized values.
+Paths are validated relative to the destination configuration directory.</p>
+<p><strong>Cancel</strong> or <strong>Ctrl+C</strong> exits without creating the configuration or its parent
+directories. Nothing is written until successful validation and saving. Existing
+files are never overwritten. The wizard does not register or run an experiment,
+open an experiment database, or generate reports.</p>
+<p>Interactive initialization requires a terminal, including in Docker (use a TTY).
+For scripts and redirected input, use <code>init CONFIG --type KIND</code> without
+<code>--interactive</code>. The <code>--type</code> option is required in this noninteractive mode.
+The interactive flag now opens the wizard instead of the previous editor flow.</p>
+<p>Edit the resulting YAML or JSON for subsequent changes. Experiment-specific
+settings stay in the configuration rather than in a large collection of CLI
+flags. See <a href="../configuration/">Configuration</a> for schemas and examples.</p>
+<h2 id="validate-plan-and-run">Validate, plan, and run<a class="headerlink" href="#validate-plan-and-run" title="Permanent link">&para;</a></h2>
+<p>These operations have distinct guarantees:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Reads configuration</th>
+<th>Discovers calculation components</th>
+<th>Reads checkpoint DB</th>
+<th>Writes experiment state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>validate</code></td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>plan</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p><code>validate</code> checks the configuration model and path resolution, including whether
+selected report templates exist. It does not test database connectivity or
+construct statistical criteria and generators. A structurally valid config can
+still fail during component resolution or execution.</p>
+<p><code>plan</code> resolves component identities and reads saved checkpoint keys. It does
+not create database directories, tables, identity claims, registry entries,
+execution history, or report files. A missing SQLite file or missing checkpoint
+table represents empty progress. An inaccessible or malformed existing database
+is an error; it is not silently treated as empty.</p>
+<p>The plan table counts <strong>step assignments</strong>, not samples, criterion calls, or
+estimated seconds. Several ranges can be grouped into one assignment, and a
+fragmented checkpoint population can produce several assignments for one step.
+JSON output also contains the ordered step identifiers, preserving repeated
+and interleaved steps.</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>plan<span class="w"> </span>configs/timing.yaml<span class="w"> </span>--json
+</code></pre></div>
+<p>Planning does not guarantee that every external execution dependency is ready.
+For example, a power plan resolves calibration identities without calculating or
+loading catalog bounds; the computation step resolves the required sources during
+execution. Concurrent timing measurements beyond one are currently unsupported
+and are rejected by <code>plan</code> and <code>run</code>.</p>
+<p>A plan is a view of current state, not a saved authorization to perform cleanup.
+<code>run</code> rebuilds it from the current database. In <code>overwrite</code> mode, planning includes
+cleanup and computes subsequent work against the expected empty state, without
+performing the deletion itself.</p>
+<h3 id="reuse-and-execution-identity">Reuse and execution identity<a class="headerlink" href="#reuse-and-execution-identity" title="Permanent link">&para;</a></h3>
+<p>Every accepted <code>run</code> creates a new <code>execution_id</code>, including reuse runs. With
+<code>run_mode: reuse</code>, completed compatible checkpoints are reused and missing work
+is performed. Repeat <code>run CONFIG</code> after a failure to continue missing work.
+There is no separate <code>resume</code> command.</p>
+<p>With <code>run_mode: overwrite</code>, the experiment's overwrite step removes its owned
+calculation state before recomputation. Registration and execution history are
+retained. Set this mode deliberately in the configuration.</p>
+<p>Time complexity supports an explicit environment identity on both commands:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>plan<span class="w"> </span>configs/timing.yaml<span class="w"> </span>--environment-id<span class="w"> </span>laptop-baseline
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>run<span class="w"> </span>configs/timing.yaml<span class="w"> </span>--environment-id<span class="w"> </span>laptop-baseline
+</code></pre></div>
+<p>Use the same identity when inspecting data that execution should reuse. Change
+it when relevant measurement conditions change. Without this option, the default
+identity describes the host, operating system, processor, and Python version.
+The option affects timing identity only.</p>
+<h3 id="critical-values-before-power">Critical values before power<a class="headerlink" href="#critical-values-before-power" title="Permanent link">&para;</a></h3>
+<p>Power reuses a compatible null calibration from its shared catalog. If absent,
+its computation step generates and saves one through the criterion Monte Carlo
+chain using <code>execute.calibration_min_samples</code>. An existing source outside the
+configured limits remains an error. For explicit control of null samples and
+seed, run a separate critical-value experiment first. For example:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>init<span class="w"> </span>configs/critical.yaml<span class="w"> </span>--type<span class="w"> </span>critical_value
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>init<span class="w"> </span>configs/power.yaml<span class="w"> </span>--type<span class="w"> </span>power
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>run<span class="w"> </span>configs/critical.yaml
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>plan<span class="w"> </span>configs/power.yaml
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>run<span class="w"> </span>configs/power.yaml
+</code></pre></div>
+<p>The supplied starters use matching null family, criterion, sample sizes, and
+significance level. The power starter generates uniform alternative samples
+against a normal null hypothesis. If you change either configuration, maintain
+calibration compatibility and the required minimum calibration sample count.</p>
+<h2 id="registry-and-named-experiments">Registry and named experiments<a class="headerlink" href="#registry-and-named-experiments" title="Permanent link">&para;</a></h2>
+<p>Configuration paths select files; experiment names select registrations:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>register<span class="w"> </span>configs/timing.yaml
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>list
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>show<span class="w"> </span>timing
+</code></pre></div>
+<p>A registered name is bound to one kind, absolute configuration path, and database
+URL. Changing that binding is rejected, including during overwrite. Reading
+registration details and history does not require the source configuration to
+still exist. <code>show</code> reports the attempt with the latest start time, rather than
+the largest UUID.</p>
+<p>The registry uses <code>SQLAlchemyExperimentRegistryDAO</code> and its own ORM table.
+The default registry is <code>~/.pysatl-experiment/registry.sqlite</code>. Select another
+registry with an option <strong>before the command</strong>, or with an environment variable:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>--registry<span class="w"> </span>workspace/registry.sqlite<span class="w"> </span>list
+<span class="nv">PYSATL_EXPERIMENT_REGISTRY</span><span class="o">=</span>workspace/registry.sqlite<span class="w"> </span>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>list
+</code></pre></div>
+<p>Use the same registry for commands managing the same experiments. In Docker,
+persist it together with configuration and database volumes; see <a href="../docker/">Docker</a>.</p>
+<h3 id="permanent-deletion">Permanent deletion<a class="headerlink" href="#permanent-deletion" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>delete<span class="w"> </span>timing
+</code></pre></div>
+<p>The command displays the exact registered target and requires interactive
+confirmation, defaulting to No. It deletes all experiment-owned DB records,
+including execution history, then the configuration file and registration.
+Other experiments, shared calibrations, report files, and the database file
+remain. An active run prevents deletion. If deletion fails, the registration
+remains for retry and new runs are blocked until cleanup completes.</p>
+<p><code>delete</code> has no <code>--yes</code> bypass. It differs from overwrite, which retains the
+configuration, registration, and history.</p>
+<h2 id="execution-history-and-configuration-recovery">Execution history and configuration recovery<a class="headerlink" href="#execution-history-and-configuration-recovery" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>runs<span class="w"> </span>list<span class="w"> </span>timing
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>runs<span class="w"> </span>show<span class="w"> </span>timing<span class="w"> </span>EXECUTION_ID
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>config<span class="w"> </span><span class="nb">export</span><span class="w"> </span>timing<span class="w"> </span>--execution<span class="w"> </span>EXECUTION_ID<span class="w"> </span>--output<span class="w"> </span>recovered.yaml
+</code></pre></div>
+<p>Replace <code>EXECUTION_ID</code> with the identifier printed by <code>run</code>. Both name and ID
+are required so that the correct database can be selected and cross-experiment
+lookups can be rejected.</p>
+<p>The list includes status, start time, and duration for completed attempts. It is
+paged in execution identifier order, which is not chronological UUID order.
+Details include the validated configuration snapshot, timestamps, report paths,
+and a traceback for a failed attempt. A forcibly terminated process can leave
+its attempt recorded as <code>running</code>; inspection does not alter that record.</p>
+<p>Export revalidates the historical snapshot against the current registered
+parser and current template availability. It refuses to replace an existing file.
+The snapshot retains its original absolute database, template, and output paths.
+Export does not register or run it. Review paths and the experiment name before
+using the exported file: a new location cannot replace the original registration
+under the same name.</p>
+<p>Reading absent history returns an empty page and does not initialize a database.
+An unavailable existing server database still produces an error. In-memory SQLite
+history cannot be recovered after its owning connections have been closed.</p>
+<h2 id="catalogs">Catalogs<a class="headerlink" href="#catalogs" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>catalog<span class="w"> </span>types
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>catalog<span class="w"> </span>criteria<span class="w"> </span>--hypothesis<span class="w"> </span>normal
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>catalog<span class="w"> </span>generators
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>catalog<span class="w"> </span>templates
+</code></pre></div>
+<p>Catalogs describe the installed components; they do not run an experiment or
+create storage. Constructor signatures show available parameters, but do not
+promise that every combination of generator, hypothesis, and criterion is valid.
+Compatibility is checked when planning the selected experiment.</p>
+<p>Template names from the catalog can be used as <code>template: NAME</code> in report
+configuration. Custom templates use <code>template_path</code> instead.</p>
+<h2 id="automation-pagination-and-logging">Automation, pagination, and logging<a class="headerlink" href="#automation-pagination-and-logging" title="Permanent link">&para;</a></h2>
+<p><code>validate</code>, <code>plan</code>, <code>run</code>, <code>list</code>, <code>show</code>, <code>config show</code>, <code>runs list/show</code>, and
+catalog commands accept <code>--json</code>. <code>config show</code> always prints JSON, including in
+its default interactive presentation. JSON stdout contains one document;
+progress and diagnostics use stderr. Errors return a nonzero exit code and a
+human-readable stderr message. Execution identifiers are strings in JSON to
+preserve all 128 bits when consumed by JavaScript tools.</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>list<span class="w"> </span>--json
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>runs<span class="w"> </span>list<span class="w"> </span>timing<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span><span class="w"> </span>--json
+</code></pre></div>
+<p><code>list</code> and <code>runs list</code> default to 100 records. The JSON envelope contains <code>items</code>
+and <code>next_cursor</code>; supply a non-null cursor as <code>--cursor VALUE</code> to read another
+page. Human-readable output prints the continuation hint to stderr.</p>
+<p>Global logging options go before the command:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>--log-level<span class="w"> </span>DEBUG<span class="w"> </span>--log-file<span class="w"> </span>experiment.log<span class="w"> </span>run<span class="w"> </span>configs/timing.yaml
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>--version
+</code></pre></div>
+<p>The default log level is WARNING. The logging options configure the
+<code>pysatl_experiment</code> logger hierarchy. Progress output is separate from log files.
+Configuration snapshots and detailed configuration output may contain database
+credentials; handle exported documents and captured output accordingly.</p>
+<h2 id="moving-from-the-legacy-cli">Moving from the legacy CLI<a class="headerlink" href="#moving-from-the-legacy-cli" title="Permanent link">&para;</a></h2>
+<p>Only the current configuration schema is supported. The old package and
+<code>experiment-old</code> command are not shipped. The previous implementation and its
+tests are available in Git history; no legacy reader or automatic configuration
+converter is provided. Create a current configuration with
+<code>init CONFIG --type TYPE</code> and configure it for your experiment.</p>
+<table>
+<thead>
+<tr>
+<th>Legacy command</th>
+<th>New workflow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create NAME</code></td>
+<td><code>init CONFIG --type TYPE</code></td>
+</tr>
+<tr>
+<td><code>configure NAME ...</code></td>
+<td>Edit CONFIG, then <code>validate CONFIG</code></td>
+</tr>
+<tr>
+<td><code>show NAME</code></td>
+<td><code>config show CONFIG</code> for settings; <code>show NAME</code> for registration</td>
+</tr>
+<tr>
+<td><code>available-criteria -d FAMILY</code></td>
+<td><code>catalog criteria --hypothesis FAMILY</code></td>
+</tr>
+<tr>
+<td><code>build-and-run NAME</code></td>
+<td><code>run CONFIG</code></td>
+</tr>
+</tbody>
+</table>
+<p>The new CLI also adds explicit planning, registry management, execution history,
+and configuration export. The existing <code>run CONFIG</code>, <code>register CONFIG</code>, and
+confirmed <code>delete NAME</code> interfaces are retained.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+    
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href=".." class="md-footer__link md-footer__link--prev" aria-label="Previous: Home">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Home
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../configuration/" class="md-footer__link md-footer__link--next" aria-label="Next: Configuration">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Configuration
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+
+    <!-- Place this tag in your head or just before your close body tag. -->
+    <script async defer src="https://buttons.github.io/buttons.js"></script>
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"
+      integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
+
+
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.annotate", "search.share", "content.code.copy", "navigation.top", "navigation.footer"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../javascripts/config.js"></script>
+      
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

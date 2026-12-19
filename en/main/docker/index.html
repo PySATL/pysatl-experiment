@@ -13,8 +13,10 @@
         <link rel="canonical" href="https://pysatl.github.io/pysatl-experiment/en/stable/docker/">
       
       
-        <link rel="prev" href="..">
+        <link rel="prev" href="../criterion_caching/">
       
+      
+        <link rel="next" href="../experiments/">
       
       
         
@@ -295,6 +297,141 @@
       
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../custom_experiment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom experiments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../criterion_caching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Criterion caching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -358,10 +495,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
+  <a href="#build-and-inspect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Quick start
+        Build and inspect
       
     </span>
   </a>
@@ -369,10 +506,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#full-scenario" class="md-nav__link">
+  <a href="#run-an-experiment" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Full scenario
+        Run an experiment
       
     </span>
   </a>
@@ -380,10 +517,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#where-the-data-lives" class="md-nav__link">
+  <a href="#concurrent-containers-and-lock-storage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Where the data lives
+        Concurrent containers and lock storage
       
     </span>
   </a>
@@ -391,10 +528,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#database" class="md-nav__link">
+  <a href="#postgresql" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Database
+        PostgreSQL
       
     </span>
   </a>
@@ -402,10 +539,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#migration-from-the-old-default" class="md-nav__link">
+  <a href="#paths-and-persistence" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Migration from the old default
+        Paths and persistence
       
     </span>
   </a>
@@ -413,10 +550,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tags" class="md-nav__link">
+  <a href="#run-without-compose" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tags
+        Run without Compose
       
     </span>
   </a>
@@ -424,10 +561,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#deployment-todo" class="md-nav__link">
+  <a href="#delete-an-experiment" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Deployment (TODO)
+        Delete an experiment
       
     </span>
   </a>
@@ -435,10 +572,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#links" class="md-nav__link">
+  <a href="#verify-an-image" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Links
+        Verify an image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#published-image-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Published image tags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interactive-configuration-wizard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interactive configuration wizard
       
     </span>
   </a>
@@ -460,7 +619,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../experiment_example/Quick-Start_Template.md" class="md-nav__link">
+      <a href="../experiments/" class="md-nav__link">
         
   
   
@@ -509,10 +668,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
+  <a href="#build-and-inspect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Quick start
+        Build and inspect
       
     </span>
   </a>
@@ -520,10 +679,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#full-scenario" class="md-nav__link">
+  <a href="#run-an-experiment" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Full scenario
+        Run an experiment
       
     </span>
   </a>
@@ -531,10 +690,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#where-the-data-lives" class="md-nav__link">
+  <a href="#concurrent-containers-and-lock-storage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Where the data lives
+        Concurrent containers and lock storage
       
     </span>
   </a>
@@ -542,10 +701,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#database" class="md-nav__link">
+  <a href="#postgresql" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Database
+        PostgreSQL
       
     </span>
   </a>
@@ -553,10 +712,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#migration-from-the-old-default" class="md-nav__link">
+  <a href="#paths-and-persistence" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Migration from the old default
+        Paths and persistence
       
     </span>
   </a>
@@ -564,10 +723,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tags" class="md-nav__link">
+  <a href="#run-without-compose" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tags
+        Run without Compose
       
     </span>
   </a>
@@ -575,10 +734,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#deployment-todo" class="md-nav__link">
+  <a href="#delete-an-experiment" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Deployment (TODO)
+        Delete an experiment
       
     </span>
   </a>
@@ -586,10 +745,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#links" class="md-nav__link">
+  <a href="#verify-an-image" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Links
+        Verify an image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#published-image-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Published image tags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interactive-configuration-wizard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interactive configuration wizard
       
     </span>
   </a>
@@ -617,107 +798,166 @@
 
 
 <h1 id="running-experiments-in-docker">Running experiments in Docker<a class="headerlink" href="#running-experiments-in-docker" title="Permanent link">&para;</a></h1>
-<p>This image ships a self-contained CLI (<code>experiment</code>): code + dependencies, no
-local install needed. You type commands in your host terminal, they execute
-inside the container — the same pattern as trader terminals (e.g. freqtrade):
-host terminal → <code>docker compose run --rm &lt;service&gt; &lt;subcommand&gt;</code>.</p>
-<blockquote>
-<p><strong>Docker Hub namespace (temporary)</strong> — there is no <code>pysatl</code> organization on
-Docker Hub yet, so the image is temporarily published from a contributor's
-personal account. Pull commands below use the placeholder
-<code>&lt;dockerhub-username&gt;</code> — do <strong>not</strong> substitute a real account name.
-Target name after org creation: <code>pysatl/pysatl-experiment</code> (see <strong>issue #1</strong>;
-pull commands by <code>pysatl/…</code> appear only after that issue is closed).</p>
-</blockquote>
-<h2 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>pull<span class="w"> </span>&lt;dockerhub-username&gt;/pysatl-experiment:latest
-mkdir<span class="w"> </span>-p<span class="w"> </span>user_data
-docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/user_data:/app/user_data"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>&lt;dockerhub-username&gt;/pysatl-experiment:latest<span class="w"> </span>--help
-</code></pre></div>
-<p>With compose (service already mounts <code>./user_data</code>):</p>
-<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>user_data
+<p>The image runs the current <code>experiment</code> CLI as a non-root user. Only current
+configuration files are supported; the old package and CLI are not included.</p>
+<h2 id="build-and-inspect">Build and inspect<a class="headerlink" href="#build-and-inspect" title="Permanent link">&para;</a></h2>
+<p>From the repository root, select a local image tag and build using the committed dependency lock file:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">PYSATL_EXPERIMENT_IMAGE</span><span class="o">=</span>pysatl-experiment:local
+docker<span class="w"> </span>compose<span class="w"> </span>build
 docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>--help
 </code></pre></div>
-<h2 id="full-scenario">Full scenario<a class="headerlink" href="#full-scenario" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>create<span class="w"> </span>my-exp
-docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>configure<span class="w"> </span>my-exp<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-cr<span class="w"> </span>KS<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-l<span class="w"> </span><span class="m">0</span>.05<span class="w"> </span>-l<span class="w"> </span><span class="m">0</span>.01<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-s<span class="w"> </span><span class="m">100</span><span class="w"> </span>-s<span class="w"> </span><span class="m">200</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-c<span class="w"> </span><span class="m">1000</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-h<span class="w"> </span>normal<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-expt<span class="w"> </span>critical_value<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-con<span class="w"> </span>sqlite:///user_data/pysatl.sqlite
-docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>show<span class="w"> </span>my-exp
-docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>build-and-run<span class="w"> </span>my-exp
+<p>The image installs a wheel with bundled configuration and report templates.
+It does not require a source checkout inside the running container.</p>
+<p>Before copying installed packages into the runtime image, the build removes
+reviewed <code>tests</code> directories from NumPy, SciPy, pandas, Matplotlib, and NetworkX.
+Numba tests and <code>scipy.special.tests</code> remain because library modules import
+helpers from them. Public <code>testing</code> helpers, native modules, and package data
+are preserved. This cleanup affects only the Docker image, not published wheels
+or local development environments.</p>
+<h2 id="run-an-experiment">Run an experiment<a class="headerlink" href="#run-an-experiment" title="Permanent link">&para;</a></h2>
+<p>Compose mounts <code>./user_data</code> at <code>/app/user_data</code> and persists the registry there.
+Create the host directory before starting:</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>user_data
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>init<span class="w"> </span>user_data/critical.yaml<span class="w"> </span>--type<span class="w"> </span>critical_value
+<span class="c1"># Review and edit user_data/critical.yaml on the host.</span>
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>validate<span class="w"> </span>user_data/critical.yaml
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>plan<span class="w"> </span>user_data/critical.yaml
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>run<span class="w"> </span>user_data/critical.yaml
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>list
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>runs<span class="w"> </span>list<span class="w"> </span>critical
 </code></pre></div>
-<blockquote>
-<p>The quick-start scenario above mirrors the local one in <code>README.md</code> and
-<code>experiment_example/Quick-Start_Template.md</code>. If you prefer running natively
-(without Docker), see the local quick start there.</p>
-</blockquote>
-<p>Notes:</p>
-<ul>
-<li>Command names use dashes: <code>build-and-run</code>, not <code>build_and_run</code>.</li>
-<li><code>configure --connection</code> is <strong>required</strong>. Inside the container always pass
-  <code>sqlite:///user_data/&lt;name&gt;.sqlite</code> so the DB lands in the mounted volume.</li>
-<li>Logs go to stderr by default; add <code>--log-file user_data/&lt;name&gt;.log</code> to
-  <code>build-and-run</code> to keep them. Example configs live in
-  <code>experiment_example/configs/</code>.</li>
-</ul>
-<h2 id="where-the-data-lives">Where the data lives<a class="headerlink" href="#where-the-data-lives" title="Permanent link">&para;</a></h2>
-<p>Everything is in <strong>one folder</strong>: <code>./user_data</code> on the host, mounted at
-<code>/app/user_data</code> in the container (<code>docker-compose.yml</code>).</p>
+<p><code>init</code> supports <code>critical_value</code>, <code>power</code>, and <code>time_complexity</code>. To configure
+PDF reports, set <code>output_format: pdf</code> in the report definition. To keep logs:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>--log-level<span class="w"> </span>INFO<span class="w"> </span>--log-file<span class="w"> </span>user_data/critical.log<span class="w"> </span>run<span class="w"> </span>user_data/critical.yaml
+</code></pre></div>
+<p>Reuse mode fills missing checkpoints. Each run creates its own history entry
+and report artifacts. For power experiments, an absent calibration source can
+be simulated automatically; a critical-value experiment can also prepare the
+shared catalog first. See <a href="../experiments/">the experiment workflow</a>.</p>
+<h2 id="concurrent-containers-and-lock-storage">Concurrent containers and lock storage<a class="headerlink" href="#concurrent-containers-and-lock-storage" title="Permanent link">&para;</a></h2>
+<p>Compose mounts the named volume <code>experiment-locks</code> at <code>/app/locks</code> and sets
+<code>PYSATL_EXPERIMENT_LOCK_DIRECTORY=/app/locks</code>. All containers accessing the same
+registry must share this lock volume. Configurations, the existing registry,
+databases, and reports keep their previous paths under <code>/app/user_data</code>.</p>
+<p>Ownership uses separate SQLite transactions through <code>SQLAlchemyExperimentLock</code>
+for each experiment, independently of PID visibility. A second run or deletion fails while an owner is active; process
+termination releases its lock. Failed deletions retain their <code>deleting</code> state
+and must be retried. A short separate lock serializes registry metadata access.</p>
+<p>Some shared filesystems do not propagate advisory locks between containers.
+This was reproduced on a <code>fakeowner</code> bind mount; that filesystem is rejected
+for lock storage. Native Docker volumes provide the required locking semantics.
+Do not put the lock volume on the host bind mount or remove lock files while
+containers are running. For multi-host deployment, supply an
+<code>AbstractExperimentLock</code> implementation backed by the shared coordination service.</p>
+<h2 id="postgresql">PostgreSQL<a class="headerlink" href="#postgresql" title="Permanent link">&para;</a></h2>
+<p>The official image includes the <code>postgres</code> extra: source-built <code>psycopg2</code>
+linked to system libpq. No driver installation is needed at container startup.
+Run PostgreSQL separately and set the configuration field, for example:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">storage_connection</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgresql+psycopg2://experiment:password@postgres:5432/experiments</span>
+</code></pre></div>
+<p>Here <code>postgres</code> is the database service name on a shared Docker network.
+For PostgreSQL running on the Docker Desktop host, use <code>host.docker.internal</code>.
+<code>localhost</code> inside the experiment container refers to that container.
+The user must have permission to create the experiment tables.
+The CLI registry remains SQLite in <code>/app/user_data/registry.sqlite</code>.</p>
+<h2 id="paths-and-persistence">Paths and persistence<a class="headerlink" href="#paths-and-persistence" title="Permanent link">&para;</a></h2>
+<p>Paths inside a configuration resolve relative to its directory. The starter
+configuration at <code>user_data/critical.yaml</code> uses these locations:</p>
 <table>
 <thead>
 <tr>
 <th>Artifact</th>
-<th>Path on host</th>
+<th>Host path</th>
+<th>Container path</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Experiment configs</td>
-<td><code>user_data/.experiments/&lt;name&gt;.json</code></td>
+<td>Configuration</td>
+<td><code>user_data/critical.yaml</code></td>
+<td><code>/app/user_data/critical.yaml</code></td>
 </tr>
 <tr>
-<td>Reports (PDF)</td>
-<td><code>user_data/.results/&lt;report&gt;.pdf</code></td>
+<td>Registry</td>
+<td><code>user_data/registry.sqlite</code></td>
+<td><code>/app/user_data/registry.sqlite</code></td>
 </tr>
 <tr>
-<td>SQLite databases</td>
-<td><code>user_data/*.sqlite</code></td>
+<td>Database</td>
+<td><code>user_data/data/experiments.sqlite</code></td>
+<td><code>/app/user_data/data/experiments.sqlite</code></td>
 </tr>
 <tr>
-<td>Logs (if <code>--log-file</code> used)</td>
-<td><code>user_data/&lt;name&gt;.log</code></td>
+<td>Reports</td>
+<td><code>user_data/reports/</code></td>
+<td><code>/app/user_data/reports/</code></td>
+</tr>
+<tr>
+<td>Optional log</td>
+<td><code>user_data/critical.log</code></td>
+<td><code>/app/user_data/critical.log</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Data survives <code>docker rm</code>.</strong> Nothing valuable is written to the container
-layer: configs, reports and the DB sit in the volume. Verify it: run an
-experiment, remove the container, run again — the results are still there.</p>
-<p>Do not override the workdir (<code>docker run -w &lt;dir&gt;</code>): the image and compose
-pin <code>WORKDIR /app</code>, and the <code>sqlite:///user_data/...</code> paths are relative to it.</p>
-<h2 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h2>
-<p>Default is SQLite in the volume: <code>sqlite:///user_data/pysatl.sqlite</code>.
-The legacy code default (<code>AbstractDbStore</code>) points there as well.</p>
-<p><strong>Power experiments need critical values first.</strong> The checker reads the
-<code>limit_distributions</code> table, so before a <code>power</code> run either execute a
-<code>critical_value</code> experiment against the same DB file first, or copy a
-populated DB into <code>user_data/</code>. Without it the power run fails with
-<code>ConnectionError</code>.</p>
-<p>To use an external database, pass any SQLAlchemy URL via <code>configure
---connection</code>, e.g. <code>postgresql://user:pass@host/db</code>. No code changes needed.</p>
-<h2 id="migration-from-the-old-default">Migration from the old default<a class="headerlink" href="#migration-from-the-old-default" title="Permanent link">&para;</a></h2>
-<p>If you ran the project before and have a database in the repo root, move it
-into <code>user_data/</code> so the new default (<code>sqlite:///user_data/...</code>) picks it up:</p>
-<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>user_data
-mv<span class="w"> </span>pysatl.sqlite<span class="w"> </span>user_data/<span class="w">          </span><span class="c1"># if present</span>
-mv<span class="w"> </span>training_samples.sqlite<span class="w"> </span>user_data/<span class="w"> </span><span class="c1"># if present (generation_only runs)</span>
+<p>The image defaults <code>PYSATL_EXPERIMENT_REGISTRY</code> to
+<code>/app/user_data/registry.sqlite</code>. Override it with the environment variable or
+<code>--registry PATH</code> before the command. Keep it on a persistent mount.</p>
+<p>Custom templates should also be inside the mounted directory, referenced by
+<code>template_path</code> relative to the configuration. Built-in names such as
+<code>template: critical_value_template</code> resolve from the installed package.</p>
+<p>A different working directory does not change paths inside the configuration.
+Use an absolute container path for the configuration argument in that case:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--workdir<span class="w"> </span>/tmp<span class="w"> </span>pysatl-experiment<span class="w"> </span>validate<span class="w"> </span>/app/user_data/critical.yaml
 </code></pre></div>
-<h2 id="tags">Tags<a class="headerlink" href="#tags" title="Permanent link">&para;</a></h2>
+<p>Keep the same container mount location across runs: registrations and history
+store absolute container paths. Configurations with host-specific absolute paths
+must be adapted to paths available inside the container. Merely moving an old
+database does not convert its configuration or schema.</p>
+<p>The default container user has UID 1000. The host mount must be writable by the
+container user. On Linux, if necessary, run with your host UID and GID. First give that UID
+ownership of the native lock volume (all participating containers should use
+that same UID):</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span><span class="m">0</span><span class="w"> </span>--entrypoint<span class="w"> </span>sh<span class="w"> </span>pysatl-experiment<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-c<span class="w"> </span><span class="s1">'touch /app/locks/.initialized &amp;&amp; chown "$1:$2" /app/locks'</span><span class="w"> </span>sh<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span>
+</code></pre></div>
+<p>Then run commands with your host UID and GID:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>pysatl-experiment<span class="w"> </span>init<span class="w"> </span>user_data/power.yaml<span class="w"> </span>--type<span class="w"> </span>power
+</code></pre></div>
+<p>Numba and Matplotlib caches use writable directories under <code>/tmp</code>, including
+when a custom UID is supplied. These disposable caches are not experiment data.</p>
+<h2 id="run-without-compose">Run without Compose<a class="headerlink" href="#run-without-compose" title="Permanent link">&para;</a></h2>
+<p>Use the locally built image with the same persistent directory:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>pysatl-experiment:local<span class="w"> </span>.
+mkdir<span class="w"> </span>-p<span class="w"> </span>user_data
+docker<span class="w"> </span>volume<span class="w"> </span>create<span class="w"> </span>pysatl-experiment-locks
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/user_data:/app/user_data"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span>pysatl-experiment-locks:/app/locks<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">PYSATL_EXPERIMENT_LOCK_DIRECTORY</span><span class="o">=</span>/app/locks<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>pysatl-experiment:local<span class="w"> </span>--help
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/user_data:/app/user_data"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span>pysatl-experiment-locks:/app/locks<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">PYSATL_EXPERIMENT_LOCK_DIRECTORY</span><span class="o">=</span>/app/locks<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>pysatl-experiment:local<span class="w"> </span>run<span class="w"> </span>/app/user_data/critical.yaml
+</code></pre></div>
+<h2 id="delete-an-experiment">Delete an experiment<a class="headerlink" href="#delete-an-experiment" title="Permanent link">&para;</a></h2>
+<p>Deletion requires an interactive confirmation:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>delete<span class="w"> </span>critical
+</code></pre></div>
+<p>It removes experiment-owned database records, the configuration, and registry
+entry. Reports, the database file, other experiments, and the shared calibration
+catalog remain. See <a href="../configuration/#experiment-identity-and-permanent-deletion">configuration and deletion</a>.</p>
+<h2 id="verify-an-image">Verify an image<a class="headerlink" href="#verify-an-image" title="Permanent link">&para;</a></h2>
+<p>The smoke check uses an isolated temporary host directory. It runs all four
+experiment types, validates and plans from another working directory, repeats
+a run in separate containers, checks PDF output and history, and confirms
+experiment deletion.</p>
+<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>scripts/smoke_docker.sh<span class="w"> </span>pysatl-experiment:local
+</code></pre></div>
+<p>The script requires Docker and Python 3 on the host. CI runs the same check
+before publishing Docker images.</p>
+<h2 id="published-image-tags">Published image tags<a class="headerlink" href="#published-image-tags" title="Permanent link">&para;</a></h2>
+<p>Images are published to
+<a href="https://hub.docker.com/r/pysatl/pysatl-experiment"><code>pysatl/pysatl-experiment</code></a>.</p>
 <table>
 <thead>
 <tr>
@@ -728,44 +968,51 @@ mv<span class="w"> </span>training_samples.sqlite<span class="w"> </span>user_da
 <tbody>
 <tr>
 <td><code>latest</code></td>
-<td>Last stable release.</td>
-</tr>
-<tr>
-<td><code>edge</code></td>
-<td>Last <code>main</code> commit. May be unstable.</td>
+<td>Last stable release</td>
 </tr>
 <tr>
 <td><code>vX.Y.Z</code></td>
-<td>A specific release.</td>
-</tr>
-<tr>
-<td><code>main-&lt;sha&gt;</code></td>
-<td>A specific commit (<code>edge</code> builds only).</td>
+<td>Specific release</td>
 </tr>
 </tbody>
 </table>
-<h2 id="deployment-todo">Deployment (TODO)<a class="headerlink" href="#deployment-todo" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> GitHub repository secrets: <code>DOCKERHUB_USERNAME</code> (your Docker Hub login)
-    and <code>DOCKERHUB_TOKEN</code> (access token with <code>Read &amp; Write</code>, not the password).
-    Configure at GitHub → Settings → Secrets and variables → Actions.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> CI pushes to <code>&lt;dockerhub-username&gt;/pysatl-experiment</code> on push to <code>main</code>
-    (<code>edge</code>) and on releases (<code>latest</code>).</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Smoke check (temporary name):
-    <code>docker pull &lt;dockerhub-username&gt;/pysatl-experiment:latest</code> +
-    <code>docker run --rm &lt;dockerhub-username&gt;/pysatl-experiment:latest --help</code>.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>issue #1</strong> — migrate publish target to <code>pysatl/pysatl-experiment</code>
-    after the <code>pysatl</code> organization exists on Docker Hub; then update
-    <code>docs/docker.md</code> and <code>README.md</code> (replace <code>&lt;dockerhub-username&gt;</code> with
-    <code>pysatl</code>). Until then, do <strong>not</strong> use <code>pysatl/…</code> in pull commands.</li>
-</ul>
-<h2 id="links">Links<a class="headerlink" href="#links" title="Permanent link">&para;</a></h2>
+<p>The repository's <code>docker-compose.yml</code> defaults to the published <code>latest</code> image. Use
+<code>docker compose pull pysatl-experiment</code> from the directory containing the file.
+Set <code>PYSATL_EXPERIMENT_IMAGE</code> to select a different tag.</p>
+<p>To pull and run the image directly with Docker:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>pull<span class="w"> </span>pysatl/pysatl-experiment:latest
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl/pysatl-experiment:latest<span class="w"> </span>--help
+</code></pre></div>
+<p>Stable GitHub releases with tags <code>X.Y.Z</code> or <code>vX.Y.Z</code> publish both <code>vX.Y.Z</code> and
+<code>latest</code> after the Python checks, PostgreSQL integration checks, and Docker smoke
+check pass. Prereleases and pushes to <code>main</code> do not publish Docker images.
+The image is built once for <code>linux/amd64</code>, tested, and pushed without rebuilding.
+BuildKit layers are cached between runs.</p>
+<p>Docker smoke checks run automatically for stable releases. Use <strong>Run workflow</strong>
+in <strong>Docker image</strong> to build and test an image for a PR or any selected branch
+without publishing it.</p>
+<p>To enable publishing, add repository secrets in GitHub under
+<strong>Settings → Secrets and variables → Actions</strong>:</p>
 <ul>
-<li>Design notes and diagrams: see the project docs and <code>pysatl_flow.png</code>.</li>
-<li>CI deploys the image on push to <code>main</code> (<code>edge</code>) and on releases (<code>latest</code>).</li>
-<li>Local quick start: <code>README.md</code> → 🚀 Quickstart; example configs:
-  <code>experiment_example/Quick-Start_Template.md</code>.</li>
+<li><code>DOCKERHUB_TOKEN</code>: a Docker Hub access token with write access to
+  <code>pysatl/pysatl-experiment</code>.</li>
+<li><code>DOCKERHUB_USERNAME</code>: the Docker Hub account owning the token; defaults to
+  <code>pysatl</code> if omitted. An account publishing to the <code>pysatl</code> organization must
+  have permission to push to this repository.</li>
 </ul>
+<p>Create the <code>pysatl-experiment</code> repository in the <code>pysatl</code> Docker Hub namespace
+before the first release. Authentication does not change the destination namespace.
+The local build commands above do not require Docker Hub credentials.</p>
+<h2 id="interactive-configuration-wizard">Interactive configuration wizard<a class="headerlink" href="#interactive-configuration-wizard" title="Permanent link">&para;</a></h2>
+<p>Run the wizard in an interactive terminal (do not pass <code>-T</code>):</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>init<span class="w"> </span>user_data/experiment.yaml<span class="w"> </span>--interactive
+</code></pre></div>
+<p>Use arrow keys and Enter to select an experiment and options; Space toggles
+criteria. Review the settings, preview the file, and choose <strong>Validate and save</strong>.
+Cancel or Ctrl+C writes no configuration. Compose must mount the configuration
+workspace as described above; paths inside the file remain relative to its
+location. For scripts or redirected input use <code>init CONFIG --type KIND</code> without
+<code>--interactive</code>. See the <a href="../cli/#create-and-edit-configurations">CLI guide</a>.</p>
 
 
 
@@ -802,7 +1049,7 @@ mv<span class="w"> </span>training_samples.sqlite<span class="w"> </span>user_da
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href=".." class="md-footer__link md-footer__link--prev" aria-label="Previous: Home">
+          <a href="../criterion_caching/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Criterion caching">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -812,11 +1059,27 @@ mv<span class="w"> </span>training_samples.sqlite<span class="w"> </span>user_da
                 Previous
               </span>
               <div class="md-ellipsis">
-                Home
+                Criterion caching
               </div>
             </div>
           </a>
         
+        
+          
+          <a href="../experiments/" class="md-footer__link md-footer__link--next" aria-label="Next: Experiments">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Experiments
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
         
       </nav>
     

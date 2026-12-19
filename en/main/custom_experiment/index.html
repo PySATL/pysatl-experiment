@@ -1,0 +1,1472 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="PySATL is a free and open source statistics lib written in Python, designed to support all major researcher demands">
+      
+      
+      
+        <link rel="canonical" href="https://pysatl.github.io/pysatl-experiment/en/stable/custom_experiment/">
+      
+      
+        <link rel="prev" href="../architecture/">
+      
+      
+        <link rel="next" href="../criterion_caching/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../images/logo.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Custom experiments - PySATL</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/ft.extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="tear">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#write-your-own-experiment" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="PySATL" class="md-header__button md-logo" aria-label="PySATL" data-md-component="logo">
+      
+  <img src="../images/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PySATL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Custom experiments
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="tear"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="tear"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/PySATL/pysatl-experiment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+
+  <!-- Main navigation -->
+  
+  
+  <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+    <div class="md-sidebar__scrollwrap">
+      <div class="md-sidebar__inner">
+        
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="PySATL" class="md-nav__button md-logo" aria-label="PySATL" data-md-component="logo">
+      
+  <img src="../images/logo.png" alt="logo">
+
+    </a>
+    PySATL
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/PySATL/pysatl-experiment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom experiments
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom experiments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objects-you-need" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objects you need
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-define-configuration-and-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Define configuration and validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-define-tasks-and-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Define tasks and persistence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-plan-and-execute-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Plan and execute separately
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-assemble-one-provider" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Assemble one provider
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-register-the-provider-in-an-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Register the provider in an application
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-run-the-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Run the example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#extending-the-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extending the example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify-an-extension" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify an extension
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#report-internal-progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Report internal progress
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-an-interactive-configuration-dialog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add an interactive configuration dialog
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../criterion_caching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Criterion caching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Experiments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+      </div>
+    </div>
+  </div>
+  
+
+  <!-- Table of contents -->
+  
+  
+  <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+    <div class="md-sidebar__scrollwrap">
+      <div class="md-sidebar__inner">
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objects-you-need" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objects you need
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-define-configuration-and-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Define configuration and validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-define-tasks-and-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Define tasks and persistence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-plan-and-execute-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Plan and execute separately
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-assemble-one-provider" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Assemble one provider
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-register-the-provider-in-an-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Register the provider in an application
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-run-the-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Run the example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#extending-the-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extending the example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify-an-extension" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify an extension
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#report-internal-progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Report internal progress
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-an-interactive-configuration-dialog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add an interactive configuration dialog
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      </div>
+    </div>
+  </div>
+  
+
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="write-your-own-experiment">Write your own experiment<a class="headerlink" href="#write-your-own-experiment" title="Permanent link">&para;</a></h1>
+<p>An experiment kind is connected to the application through <strong>one provider</strong>.
+The provider assembles the kind's configuration, planner, steps, storage, and
+permanent cleanup. The framework supplies command dispatch, registration, locking,
+execution history, and plan execution.</p>
+<p>This tutorial implements <code>integer_sum</code>: calculate <code>1 + 2 + ... + N</code>, save the
+result, and reuse it on subsequent runs with the same input. It uses constant
+memory and needs neither generated samples nor reports. It intentionally has its
+own configuration structure.</p>
+<p>The complete runnable source is
+<a href="https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/custom_experiment/integer_sum.py"><code>integer_sum.py</code></a>.
+A ready-to-use configuration is
+<a href="https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/custom_experiment/config.yaml"><code>config.yaml</code></a>.
+Both are in <code>experiment_example/custom_experiment/</code> in the checkout. The example
+uses only the project's existing dependencies and supports its Python versions.</p>
+<h2 id="objects-you-need">Objects you need<a class="headerlink" href="#objects-you-need" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Object in this example</th>
+<th>Responsibility</th>
+<th>Required for every new kind?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IntegerSumExperimentConfig</code></td>
+<td>Pydantic configuration inheriting <code>AbstractExperimentConfig</code></td>
+<td>Yes: supply a typed config for the kind.</td>
+</tr>
+<tr>
+<td><code>IntegerSumConfigParser</code></td>
+<td>Validate <code>RawConfig</code> and translate validation errors</td>
+<td>Yes: implement <code>AbstractConfigParser</code>.</td>
+</tr>
+<tr>
+<td><code>IntegerSumTask</code></td>
+<td>Describe one calculation by experiment name and input</td>
+<td>Supply suitable task types for your steps; existing types can be reused.</td>
+</tr>
+<tr>
+<td><code>AbstractIntegerSumDAO</code></td>
+<td>Storage contract consumed by planning and calculation</td>
+<td>Needed here to isolate storage; reuse an existing contract when appropriate.</td>
+</tr>
+<tr>
+<td><code>SQLAlchemyIntegerSumDAO</code></td>
+<td>Read and write results through short sessions</td>
+<td>Needed here because this kind introduces persisted results.</td>
+</tr>
+<tr>
+<td><code>RESULTS</code></td>
+<td>SQLAlchemy table describing owned results</td>
+<td>Needed here; a mapped ORM table is also supported.</td>
+</tr>
+<tr>
+<td><code>IntegerSumExperimentPlanner</code></td>
+<td>Schedule missing work using saved state</td>
+<td>Yes: supply an <code>AbstractExperimentPlanner</code>.</td>
+</tr>
+<tr>
+<td><code>IntegerSumCalculationStep</code></td>
+<td>Execute a prepared task</td>
+<td>Supply or reuse implementations of <code>AbstractExperimentStep</code>.</td>
+</tr>
+<tr>
+<td><code>IntegerSumExperimentProvider</code></td>
+<td>Assemble all capabilities of the kind</td>
+<td>Yes: one provider and one registration.</td>
+</tr>
+</tbody>
+</table>
+<p><code>ExperimentComponentsFactory</code> is reused as the adapter to the execution contract.
+There is no new concrete runtime factory, command-registry factory, deletion
+factory, or schema manager for this kind.</p>
+<p>For readability, the tutorial keeps its classes in one file. In a production
+extension, split them by responsibility, preferably one class per file: configs
+in <code>types/configuration</code>, tasks in <code>types/planning</code>, storage contracts and adapters
+in <code>persistence</code>, planners and steps in <code>service</code>, and the provider in <code>factory</code>.
+Add package docstrings and explicit public re-exports through <code>__all__</code>.</p>
+<h2 id="1-define-configuration-and-validation">1. Define configuration and validation<a class="headerlink" href="#1-define-configuration-and-validation" title="Permanent link">&para;</a></h2>
+<p><code>IntegerSumExperimentConfig</code> declares the kind identifier, storage connection,
+and <code>upper_bound</code>. Its upper limit keeps the saved total within the database
+integer range. Common metadata comes from <code>AbstractExperimentConfig</code>; the base
+class does not impose storage or computation settings on other kinds.</p>
+<p>The parser accepts already normalized <code>RawConfig</code>, calls Pydantic, and converts
+<code>ValidationError</code> into <code>ConfigValidationError</code> with <code>ConfigIssue</code> entries. It
+neither reads files nor creates services, directories, or database tables.</p>
+<p>File loading and path resolution are supplied by <code>ExperimentConfigService</code>.
+Using the existing <code>storage_connection</code> field lets the default <code>ConfigPathResolver</code>
+resolve relative SQLite paths against the configuration directory. If your
+configuration has different path fields or nesting, inject your own
+<code>AbstractConfigPathResolver</code> through the provider's <code>path_resolver</code> argument.</p>
+<h2 id="2-define-tasks-and-persistence">2. Define tasks and persistence<a class="headerlink" href="#2-define-tasks-and-persistence" title="Permanent link">&para;</a></h2>
+<p><code>IntegerSumTask</code> contains only an experiment name and an upper bound. It carries
+no DAO, session, or full dataset.</p>
+<p><code>RESULTS</code> uses <code>(experiment_name, upper_bound)</code> as its primary key. This is also
+the reuse identity: changing <code>N</code> must schedule a new calculation, while returning
+to a saved <code>N</code> can reuse its result. For more complex experiments, include every
+input and implementation revision that affects whether results can be reused.</p>
+<p>The DAO contract separates planning and calculation from SQLAlchemy. The adapter
+opens a short session for each read and a transaction for each write. During
+inspection, a missing table means there are no saved results. Actual execution
+uses strict schema behavior; the provider creates declared tables first.</p>
+<p>Every table supplied to the standard deletion DAO must contain an
+<code>experiment_name</code> column. <code>owned_tables()</code> must include <strong>all</strong> data belonging to
+the kind, in foreign-key-safe deletion order, including checkpoints and generated
+samples when used. Exclude shared catalogs and external archives. The SQLAlchemy
+provider adds common history and identity tables automatically.</p>
+<h2 id="3-plan-and-execute-separately">3. Plan and execute separately<a class="headerlink" href="#3-plan-and-execute-separately" title="Permanent link">&para;</a></h2>
+<p>The planner reads the saved result. It returns an empty plan when that exact
+input is complete; otherwise it returns one <code>ExperimentPlanItem</code> whose <code>step_id</code>
+is <code>calculate</code> and whose task is <code>IntegerSumTask</code>.</p>
+<p>The calculation step checks its task type, calculates <code>N * (N + 1) // 2</code>, and
+writes the result. It does not choose other steps or their order. The provider's
+step mapping uses the same <code>calculate</code> identifier as the plan.</p>
+<p>This example always reuses completed calculations. It does not declare an
+<code>overwrite</code> setting. To support overwrite, add an explicit deletion task and
+step, and let the planner schedule subsequent work against the expected state
+after that deletion. Planning itself must remain read-only.</p>
+<h2 id="4-assemble-one-provider">4. Assemble one provider<a class="headerlink" href="#4-assemble-one-provider" title="Permanent link">&para;</a></h2>
+<p><code>IntegerSumExperimentProvider</code> inherits <code>SQLAlchemyExperimentProvider</code> and provides:</p>
+<ul>
+<li><code>kind</code>: the identifier used by configuration and command dispatch;</li>
+<li><code>create_config_parser()</code>: structural validation;</li>
+<li><code>storage_connection(config)</code>: extract this kind's database URL;</li>
+<li><code>owned_tables()</code>: declare schema and deletion ownership;</li>
+<li><code>create_draft(name)</code>: initial configuration for <code>init</code>;</li>
+<li><code>create_configuration_flow()</code>: optional interactive dialog (defaults to <code>None</code>);</li>
+<li><code>assemble(config, sessions, inspection=...)</code>: bind the planner and deferred steps.</li>
+</ul>
+<p>The same assembly path serves inspection and execution. The <code>inspection</code> flag is
+passed to the DAO so missing tables are accepted only during inspection. The
+nested step builder receives <code>execution_id</code>; reporting steps can use it to scope
+artifacts. This calculation has no report artifacts and does not use that value.</p>
+<p>If execution needs additional resources, override the context manager
+<code>open_components()</code>, acquire them there, and release them in <code>finally</code> or with
+nested context managers. <code>open_planner()</code> must not acquire those resources.
+History is opened separately before computation setup; setup and disposal
+failures can therefore still be recorded as failed executions.</p>
+<p>Here is the complete implementation, included directly from the runnable source:</p>
+<div class="highlight"><pre><span></span><code><span class="sd">"""Run an independently registered experiment that sums integers from 1 to N.</span>
+
+<span class="sd">Run this file with the project's installed dependencies. The tutorial deliberately</span>
+<span class="sd">keeps its classes together; production extensions should separate configuration,</span>
+<span class="sd">planning, execution, and persistence into their corresponding packages.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">ValidationError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">BigInteger</span><span class="p">,</span> <span class="n">Column</span><span class="p">,</span> <span class="n">MetaData</span><span class="p">,</span> <span class="n">String</span><span class="p">,</span> <span class="n">Table</span><span class="p">,</span> <span class="n">insert</span><span class="p">,</span> <span class="n">inspect</span><span class="p">,</span> <span class="n">select</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">override</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_experiment.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_cli</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_experiment.exception</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigValidationError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_experiment.factory</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">AbstractExperimentFactory</span><span class="p">,</span>
+    <span class="n">CLIApplicationFactory</span><span class="p">,</span>
+    <span class="n">ExperimentComponentsFactory</span><span class="p">,</span>
+    <span class="n">ExperimentProviderRegistry</span><span class="p">,</span>
+    <span class="n">SQLAlchemyExperimentProvider</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_experiment.persistence.sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemySessionManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_experiment.service</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractConfigParser</span><span class="p">,</span> <span class="n">AbstractExperimentPlanner</span><span class="p">,</span> <span class="n">AbstractExperimentStep</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_experiment.types.configuration</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractExperimentConfig</span><span class="p">,</span> <span class="n">ConfigIssue</span><span class="p">,</span> <span class="n">RawConfig</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_experiment.types.planning</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExperimentPlan</span><span class="p">,</span> <span class="n">ExperimentPlanItem</span><span class="p">,</span> <span class="n">ExperimentTask</span>
+
+
+<span class="c1"># Only experiment-owned data belongs here; history and identity are added by the provider base.</span>
+<span class="n">RESULTS</span> <span class="o">=</span> <span class="n">Table</span><span class="p">(</span>
+    <span class="s2">"example_integer_sum_result"</span><span class="p">,</span>
+    <span class="n">MetaData</span><span class="p">(),</span>
+    <span class="n">Column</span><span class="p">(</span><span class="s2">"experiment_name"</span><span class="p">,</span> <span class="n">String</span><span class="p">(</span><span class="mi">255</span><span class="p">),</span> <span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+    <span class="n">Column</span><span class="p">(</span><span class="s2">"upper_bound"</span><span class="p">,</span> <span class="n">BigInteger</span><span class="p">,</span> <span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+    <span class="n">Column</span><span class="p">(</span><span class="s2">"total"</span><span class="p">,</span> <span class="n">BigInteger</span><span class="p">,</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+<span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">IntegerSumExperimentConfig</span><span class="p">(</span><span class="n">AbstractExperimentConfig</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Describe one bounded integer sum without requiring sample generation."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"integer_sum"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"integer_sum"</span>
+    <span class="n">storage_connection</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
+    <span class="n">upper_bound</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">1_000_000</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">10</span>
+
+    <span class="nd">@property</span>
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">kind</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the kind registered by this extension."""</span>
+        <span class="k">return</span> <span class="s2">"integer_sum"</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">IntegerSumConfigParser</span><span class="p">(</span><span class="n">AbstractConfigParser</span><span class="p">[</span><span class="n">IntegerSumExperimentConfig</span><span class="p">]):</span>
+<span class="w">    </span><span class="sd">"""Validate normalized values without opening files or storage."""</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">raw</span><span class="p">:</span> <span class="n">RawConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntegerSumExperimentConfig</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Convert Pydantic validation failures to framework configuration errors."""</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">IntegerSumExperimentConfig</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
+        <span class="k">except</span> <span class="n">ValidationError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ConfigValidationError</span><span class="p">(</span>
+                <span class="p">[</span>
+                    <span class="n">ConfigIssue</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">issue</span><span class="p">[</span><span class="s2">"loc"</span><span class="p">]),</span> <span class="n">issue</span><span class="p">[</span><span class="s2">"type"</span><span class="p">],</span> <span class="n">issue</span><span class="p">[</span><span class="s2">"msg"</span><span class="p">])</span>
+                    <span class="k">for</span> <span class="n">issue</span> <span class="ow">in</span> <span class="n">error</span><span class="o">.</span><span class="n">errors</span><span class="p">(</span><span class="n">include_input</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">include_context</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                <span class="p">]</span>
+            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">IntegerSumTask</span><span class="p">(</span><span class="n">ExperimentTask</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Identify one calculation without carrying stored rows or services."""</span>
+
+    <span class="n">experiment_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">upper_bound</span><span class="p">:</span> <span class="nb">int</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">AbstractIntegerSumDAO</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Keep the planner and step independent of SQLAlchemy."""</span>
+
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">experiment_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">upper_bound</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Read a saved total, or return None when no result exists."""</span>
+
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">experiment_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">upper_bound</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">total</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Save a newly calculated total."""</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SQLAlchemyIntegerSumDAO</span><span class="p">(</span><span class="n">AbstractIntegerSumDAO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Use short sessions and an explicit empty-state rule during inspection."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sessions</span><span class="p">:</span> <span class="n">SQLAlchemySessionManager</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">inspection</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sessions</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_inspection</span> <span class="o">=</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">inspection</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">experiment_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">upper_bound</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Inspect existing data without initializing the result table."""</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sessions</span><span class="o">.</span><span class="n">session</span><span class="p">()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_inspection</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">inspect</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">connection</span><span class="p">())</span><span class="o">.</span><span class="n">has_table</span><span class="p">(</span><span class="n">RESULTS</span><span class="o">.</span><span class="n">name</span><span class="p">):</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+                <span class="n">select</span><span class="p">(</span><span class="n">RESULTS</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">total</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+                    <span class="n">RESULTS</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">experiment_name</span> <span class="o">==</span> <span class="n">experiment_name</span><span class="p">,</span>
+                    <span class="n">RESULTS</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">upper_bound</span> <span class="o">==</span> <span class="n">upper_bound</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">scalar_one_or_none</span><span class="p">()</span>
+            <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">experiment_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">upper_bound</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">total</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Commit one result; the application lifecycle serializes runs by name."""</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sessions</span><span class="o">.</span><span class="n">transaction</span><span class="p">()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="n">session</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+                <span class="n">insert</span><span class="p">(</span><span class="n">RESULTS</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">(</span>
+                    <span class="n">experiment_name</span><span class="o">=</span><span class="n">experiment_name</span><span class="p">,</span>
+                    <span class="n">upper_bound</span><span class="o">=</span><span class="n">upper_bound</span><span class="p">,</span>
+                    <span class="n">total</span><span class="o">=</span><span class="n">total</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">IntegerSumExperimentPlanner</span><span class="p">(</span><span class="n">AbstractExperimentPlanner</span><span class="p">[</span><span class="n">IntegerSumExperimentConfig</span><span class="p">]):</span>
+<span class="w">    </span><span class="sd">"""Reuse a result only when both its experiment name and input match."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">results</span><span class="p">:</span> <span class="n">AbstractIntegerSumDAO</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_results</span> <span class="o">=</span> <span class="n">results</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plan</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">IntegerSumExperimentConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExperimentPlan</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Schedule a missing calculation without writing any data."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_results</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">experiment_name</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">upper_bound</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">ExperimentPlan</span><span class="p">()</span>
+        <span class="n">task</span> <span class="o">=</span> <span class="n">IntegerSumTask</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">experiment_name</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">upper_bound</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">ExperimentPlan</span><span class="p">((</span><span class="n">ExperimentPlanItem</span><span class="p">(</span><span class="s2">"calculate"</span><span class="p">,</span> <span class="n">task</span><span class="p">),))</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">IntegerSumCalculationStep</span><span class="p">(</span><span class="n">AbstractExperimentStep</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Calculate a prepared sum in constant memory and save its result."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">results</span><span class="p">:</span> <span class="n">AbstractIntegerSumDAO</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_results</span> <span class="o">=</span> <span class="n">results</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="n">ExperimentTask</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Execute only this step's task, without deciding subsequent work."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">IntegerSumTask</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"IntegerSumCalculationStep requires IntegerSumTask"</span><span class="p">)</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">task</span><span class="o">.</span><span class="n">upper_bound</span> <span class="o">*</span> <span class="p">(</span><span class="n">task</span><span class="o">.</span><span class="n">upper_bound</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_results</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">task</span><span class="o">.</span><span class="n">experiment_name</span><span class="p">,</span> <span class="n">task</span><span class="o">.</span><span class="n">upper_bound</span><span class="p">,</span> <span class="n">total</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">IntegerSumExperimentProvider</span><span class="p">(</span><span class="n">SQLAlchemyExperimentProvider</span><span class="p">[</span><span class="n">IntegerSumExperimentConfig</span><span class="p">]):</span>
+<span class="w">    </span><span class="sd">"""Connect configuration, planning, calculation, schema, and full deletion."""</span>
+
+    <span class="nd">@property</span>
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">kind</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the same identifier as the configuration model."""</span>
+        <span class="k">return</span> <span class="s2">"integer_sum"</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_config_parser</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbstractConfigParser</span><span class="p">[</span><span class="n">IntegerSumExperimentConfig</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Supply the extension's parser."""</span>
+        <span class="k">return</span> <span class="n">IntegerSumConfigParser</span><span class="p">()</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">storage_connection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">IntegerSumExperimentConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Extract storage without adding storage fields to the framework base config."""</span>
+        <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">storage_connection</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">owned_tables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Table</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Declare result ownership for schema creation and permanent deletion."""</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">RESULTS</span><span class="p">,)</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_draft</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RawConfig</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Supply a starter document without requiring a packaged JSON template."""</span>
+        <span class="k">return</span> <span class="n">RawConfig</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"experiment_name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+                <span class="s2">"experiment_type"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">kind</span><span class="p">,</span>
+                <span class="s2">"storage_connection"</span><span class="p">:</span> <span class="s2">"sqlite:///results.sqlite"</span><span class="p">,</span>
+                <span class="s2">"upper_bound"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">assemble</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">config</span><span class="p">:</span> <span class="n">IntegerSumExperimentConfig</span><span class="p">,</span>
+        <span class="n">sessions</span><span class="p">:</span> <span class="n">SQLAlchemySessionManager</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">inspection</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbstractExperimentFactory</span><span class="p">[</span><span class="n">IntegerSumExperimentConfig</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Reuse the same planner construction for inspection and actual execution."""</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="n">SQLAlchemyIntegerSumDAO</span><span class="p">(</span><span class="n">sessions</span><span class="p">,</span> <span class="n">inspection</span><span class="o">=</span><span class="n">inspection</span><span class="p">)</span>
+        <span class="n">planner</span> <span class="o">=</span> <span class="n">IntegerSumExperimentPlanner</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">steps</span><span class="p">(</span><span class="n">execution_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">AbstractExperimentStep</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="p">{</span><span class="s2">"calculate"</span><span class="p">:</span> <span class="n">IntegerSumCalculationStep</span><span class="p">(</span><span class="n">results</span><span class="p">)}</span>
+
+        <span class="k">return</span> <span class="n">ExperimentComponentsFactory</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">create_config_parser</span><span class="p">(),</span> <span class="n">planner</span><span class="p">,</span> <span class="n">steps</span><span class="p">)</span>
+
+
+<span class="c1"># This application deliberately registers only the example kind.</span>
+<span class="n">application_factory</span> <span class="o">=</span> <span class="n">CLIApplicationFactory</span><span class="p">(</span>
+    <span class="n">providers</span><span class="o">=</span><span class="n">ExperimentProviderRegistry</span><span class="p">([</span><span class="n">IntegerSumExperimentProvider</span><span class="p">()]),</span>
+<span class="p">)</span>
+<span class="n">cli</span> <span class="o">=</span> <span class="n">create_cli</span><span class="p">(</span><span class="n">application_factory</span><span class="o">.</span><span class="n">create</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">cli</span><span class="p">(</span><span class="n">args</span><span class="o">=</span><span class="p">[</span><span class="s2">"--help"</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="5-register-the-provider-in-an-application">5. Register the provider in an application<a class="headerlink" href="#5-register-the-provider-in-an-application" title="Permanent link">&para;</a></h2>
+<p>The final lines of the example create an <code>ExperimentProviderRegistry</code>, pass it to
+<code>CLIApplicationFactory(providers=...)</code>, and create a command tree with
+<code>create_cli(application_factory.create)</code>. This registry supplies both commands
+and permanent deletion; there is no separate registration of cleanup support.
+Duplicate kind identifiers are rejected.</p>
+<p>The example application registers only <code>integer_sum</code>. To expose it alongside the
+built-in kinds, use:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_experiment.factory</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CLIApplicationFactory</span><span class="p">,</span>
+    <span class="n">CriticalValueExperimentProvider</span><span class="p">,</span>
+    <span class="n">ExperimentProviderRegistry</span><span class="p">,</span>
+    <span class="n">PowerExperimentProvider</span><span class="p">,</span>
+    <span class="n">TimeComplexityExperimentProvider</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">application_factory</span> <span class="o">=</span> <span class="n">CLIApplicationFactory</span><span class="p">(</span>
+    <span class="n">providers</span><span class="o">=</span><span class="n">ExperimentProviderRegistry</span><span class="p">([</span>
+        <span class="n">TimeComplexityExperimentProvider</span><span class="p">(),</span>
+        <span class="n">CriticalValueExperimentProvider</span><span class="p">(),</span>
+        <span class="n">PowerExperimentProvider</span><span class="p">(),</span>
+        <span class="n">IntegerSumExperimentProvider</span><span class="p">(),</span>
+    <span class="p">]),</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>This replaces the application's provider list. It does not automatically install
+the extension into the standard <code>experiment</code> executable. Run your own command
+tree, as the example does, or add the provider to
+<code>src/pysatl_experiment/factory/provider/default_experiment_providers.py</code> when
+contributing a kind to this repository. Register the kind once; do not modify the
+CLI's command implementations.</p>
+<p>The default built-in registry injects a shared deletion handler that removes
+stray records for the same globally unique name across built-in result tables.
+A custom provider list uses each provider's declared ownership. If several kinds
+need cleanup across a union of tables, compose one
+<code>SQLAlchemyExperimentDeletionDAO</code> in deletion order and pass it through their
+<code>deletion_handler</code> constructor argument. Individual providers must still declare
+all data their kind owns.</p>
+<h2 id="6-run-the-example">6. Run the example<a class="headerlink" href="#6-run-the-example" title="Permanent link">&para;</a></h2>
+<p>From the repository root, install dependencies and create a disposable directory:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>install
+mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/pysatl-integer-sum
+</code></pre></div>
+<p>Initialize a configuration through the example CLI. Keep this command prefix for
+all subsequent operations; the stock CLI does not register <code>integer_sum</code>.</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>experiment_example/custom_experiment/integer_sum.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--registry<span class="w"> </span>/tmp/pysatl-integer-sum/registry.sqlite<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>init<span class="w"> </span>/tmp/pysatl-integer-sum/demo.yaml<span class="w"> </span>--type<span class="w"> </span>integer_sum
+</code></pre></div>
+<p>The generated document contains:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">experiment_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">demo</span>
+<span class="nt">experiment_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">integer_sum</span>
+<span class="nt">storage_connection</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sqlite:///results.sqlite</span>
+<span class="nt">upper_bound</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</code></pre></div>
+<p>Alternatively, copy the supplied <code>config.yaml</code> into the disposable directory. Its
+experiment name is <code>integer_sum_demo</code>; use that name in management commands.
+Relative storage resolves to <code>/tmp/pysatl-integer-sum/results.sqlite</code> regardless
+of the working directory used to launch the CLI.</p>
+<p>Validate, inspect the plan, and execute:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>experiment_example/custom_experiment/integer_sum.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--registry<span class="w"> </span>/tmp/pysatl-integer-sum/registry.sqlite<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>validate<span class="w"> </span>/tmp/pysatl-integer-sum/demo.yaml
+
+poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>experiment_example/custom_experiment/integer_sum.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--registry<span class="w"> </span>/tmp/pysatl-integer-sum/registry.sqlite<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>plan<span class="w"> </span>/tmp/pysatl-integer-sum/demo.yaml<span class="w"> </span>--json
+
+poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>experiment_example/custom_experiment/integer_sum.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--registry<span class="w"> </span>/tmp/pysatl-integer-sum/registry.sqlite<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>run<span class="w"> </span>/tmp/pysatl-integer-sum/demo.yaml<span class="w"> </span>--json
+</code></pre></div>
+<p>Initialization, validation, and plan inspection do not create the result database
+or register an execution. The first plan includes <code>calculate</code>. Execution saves
+<code>55</code> in <code>example_integer_sum_result</code> and records a succeeded execution. The CLI
+reports an execution identifier and no report paths because this kind does not
+build reports.</p>
+<p>Run <code>plan</code> again: there is no work. Run <code>run</code> again: the saved result is reused,
+and a new succeeded history entry is still recorded. Change <code>upper_bound</code> to
+<code>20</code>: planning schedules a calculation for the new input, whose result is <code>210</code>.</p>
+<p>Read the saved results using SQLAlchemy:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'PY'</span>
+<span class="s">from sqlalchemy import create_engine, text</span>
+
+<span class="s">engine = create_engine("sqlite:////tmp/pysatl-integer-sum/results.sqlite")</span>
+<span class="s">try:</span>
+<span class="s">    with engine.connect() as connection:</span>
+<span class="s">        for row in connection.execute(text(</span>
+<span class="s">            "SELECT experiment_name, upper_bound, total "</span>
+<span class="s">            "FROM example_integer_sum_result ORDER BY upper_bound"</span>
+<span class="s">        )):</span>
+<span class="s">            print(tuple(row))</span>
+<span class="s">finally:</span>
+<span class="s">    engine.dispose()</span>
+<span class="s">PY</span>
+</code></pre></div>
+<p>Inspect history, then remove the disposable experiment:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>experiment_example/custom_experiment/integer_sum.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--registry<span class="w"> </span>/tmp/pysatl-integer-sum/registry.sqlite<span class="w"> </span>runs<span class="w"> </span>list<span class="w"> </span>demo
+
+poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>experiment_example/custom_experiment/integer_sum.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--registry<span class="w"> </span>/tmp/pysatl-integer-sum/registry.sqlite<span class="w"> </span>delete<span class="w"> </span>demo
+</code></pre></div>
+<p>Deletion asks for confirmation. It removes owned result rows, execution history,
+identity, the configuration file, and registration. Other experiments, the
+result database file, shared catalogs, and report files are retained. The sample
+configuration shipped in the repository is untouched when using the disposable
+copy created above.</p>
+<h2 id="extending-the-example">Extending the example<a class="headerlink" href="#extending-the-example" title="Permanent link">&para;</a></h2>
+<p>For generated observations, reuse <code>Sample</code>, generator factories, batch readers,
+processors, and writers. Keep large computations bounded in memory; do not put
+full datasets into tasks or plans. Add report steps as separate plan assignments;
+multiple templates are supported, and report construction is sequential.</p>
+<p>For another database backend, reuse the DAO contract and replace its adapter.
+For a backend outside SQLAlchemy, implement <code>AbstractExperimentProvider</code> with
+appropriate command, resource, and deletion adapters. These changes do not
+require branches in generic command dispatch or execution.</p>
+<h2 id="verify-an-extension">Verify an extension<a class="headerlink" href="#verify-an-extension" title="Permanent link">&para;</a></h2>
+<p>The executable tutorial is covered by
+<code>tests/integration/test_custom_experiment_example.py</code>:</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>tests/integration/test_custom_experiment_example.py
+</code></pre></div>
+<p>It launches the example CLI from another working directory, checks that inspection
+creates no database, verifies the saved totals and reuse behavior, reads execution
+history, and confirms permanent cleanup. Invalid limits are rejected before any
+storage is created. For your own kind, also unit-test the planner and calculation
+step against a fake DAO, keeping those tests independent of a real database.</p>
+<h2 id="report-internal-progress">Report internal progress<a class="headerlink" href="#report-internal-progress" title="Permanent link">&para;</a></h2>
+<p>The SQLAlchemy provider base receives an execution observer from the application.
+Pass <code>self._progress</code> into steps and services that support it. Components depend
+on <code>AbstractProgressObserver</code>, with <code>NullProgressObserver</code> as their standalone
+default. They do not import Rich or send the observer to worker processes.</p>
+<p>For a calculation, the internal pattern is:</p>
+<div class="highlight"><pre><span></span><code><span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_progress</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"Calculation"</span><span class="p">,</span> <span class="n">total</span><span class="o">=</span><span class="n">expected_count</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"samples"</span><span class="p">)</span> <span class="k">as</span> <span class="n">scope</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">receive_worker_results</span><span class="p">():</span>
+        <span class="n">scope</span><span class="o">.</span><span class="n">advance</span><span class="p">()</span>
+        <span class="n">buffer</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+    <span class="n">scope</span><span class="o">.</span><span class="n">phase</span><span class="p">(</span><span class="s2">"Saving remaining results"</span><span class="p">)</span>
+    <span class="n">buffer</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+</code></pre></div>
+<p>The writer calls <code>scope.persisted(represented_count)</code> after a successful commit,
+including for full batches written during the loop. An aggregate can represent
+many samples despite occupying one database row. An in-memory writer must not
+claim persistence. Use <code>BatchProgressObserver(scope)</code> with the reusable batch
+runner for per-input completion notifications.</p>
+<p>For unknown-duration library work, use <code>scope.phase("Resolving calibration")</code>
+with an unknown total. Do not invent completion percentages. See
+<a href="../architecture/#scoped-execution-progress">scoped execution progress</a> for the
+shared observer lifecycle, thread safety, and presentation configuration.</p>
+<h2 id="add-an-interactive-configuration-dialog">Add an interactive configuration dialog<a class="headerlink" href="#add-an-interactive-configuration-dialog" title="Permanent link">&para;</a></h2>
+<p>Implement <code>AbstractConfigurationFlow</code> from <code>pysatl_experiment.cli.interactive</code>.
+Its <code>sections</code> property returns an ordered mapping of section identifiers to
+labels. Its <code>edit(section, draft, ui, catalog)</code> method edits the supplied
+<code>ConfigurationDraft</code> using <code>AbstractWizardUI</code> prompts. The wizard presents these
+sections, revisits them on request, and handles preview, final validation, and
+saving. The draft stores unvalidated source values; the flow must not create a
+second validated configuration model or resolve file paths itself.</p>
+<p>Override <code>create_configuration_flow()</code> on the same experiment provider to return
+your flow. No additional provider registration or branch in the CLI is needed.
+The flow can use an arbitrary section structure; the built-in scenario dialogs
+are reusable helpers, not a requirement for new experiment kinds.</p>
+<p>A minimal provider hook looks like this (using your concrete flow):</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@override</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_configuration_flow</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbstractConfigurationFlow</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">MyConfigurationFlow</span><span class="p">()</span>
+</code></pre></div>
+<p>Import contracts from their concrete modules for internal dependencies. Keep
+imports of a concrete dialog inside the provider hook if needed to avoid loading
+terminal presentation while importing the provider. A provider without a dialog
+continues to support noninteractive <code>init CONFIG --type KIND</code>.</p>
+<p>For UI-independent tests, inject <code>wizard_ui</code> and <code>catalog</code> into
+<code>CLIApplicationFactory</code>. Tests can supply an <code>AbstractWizardUI</code> implementation
+with scripted answers; no terminal, database, or experiment runtime is needed.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+    
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../architecture/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Architecture">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Architecture
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../criterion_caching/" class="md-footer__link md-footer__link--next" aria-label="Next: Criterion caching">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Criterion caching
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+
+    <!-- Place this tag in your head or just before your close body tag. -->
+    <script async defer src="https://buttons.github.io/buttons.js"></script>
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"
+      integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
+
+
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.annotate", "search.share", "content.code.copy", "navigation.top", "navigation.footer"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../javascripts/config.js"></script>
+      
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

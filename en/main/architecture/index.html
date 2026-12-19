@@ -13,6 +13,10 @@
         <link rel="canonical" href="https://pysatl.github.io/pysatl-experiment/en/stable/architecture/">
       
       
+        <link rel="prev" href="../configuration/">
+      
+      
+        <link rel="next" href="../custom_experiment/">
       
       
         
@@ -296,6 +300,360 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#module-responsibilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module responsibilities
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Module responsibilities">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dependency-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dependency boundaries
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#experiment-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Experiment architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execution-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execution lifecycle
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Execution lifecycle">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuration-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration boundary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#registration-history-and-resource-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Registration, history and resource ownership
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#planning-and-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planning and execution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#batch-processing-and-parallel-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Batch processing and parallel work
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scoped-execution-progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scoped execution progress
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#persistence-and-durable-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Persistence and durable results
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Persistence and durable results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#locks-and-deletion-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Locks and deletion boundaries
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#experiment-specific-result-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Experiment-specific result ownership
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#history-reads-and-report-publication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        History reads and report publication
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#extension-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extension points
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../custom_experiment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom experiments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../criterion_caching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Criterion caching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../docker/" class="md-nav__link">
         
   
@@ -323,7 +681,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../experiment_example/Quick-Start_Template.md" class="md-nav__link">
+      <a href="../experiments/" class="md-nav__link">
         
   
   
@@ -372,66 +730,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#module-responsibilities" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Module responsibilities
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#experiment-types" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Experiment Types
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Experiment Types">
+    <nav class="md-nav" aria-label="Module responsibilities">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#1-critical-value-analysis" class="md-nav__link">
+  <a href="#dependency-boundaries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Critical Value Analysis
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-power-evaluation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Power Evaluation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-time-complexity-measurement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. Time Complexity Measurement
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-generation-only" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Generation Only
+        Dependency boundaries
       
     </span>
   </a>
@@ -444,10 +758,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#workflow" class="md-nav__link">
+  <a href="#experiment-architecture" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Workflow
+        Experiment architecture
       
     </span>
   </a>
@@ -455,13 +769,124 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration-files" class="md-nav__link">
+  <a href="#execution-lifecycle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuration Files
+        Execution lifecycle
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Execution lifecycle">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuration-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration boundary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#registration-history-and-resource-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Registration, history and resource ownership
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#planning-and-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planning and execution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#batch-processing-and-parallel-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Batch processing and parallel work
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scoped-execution-progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scoped execution progress
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#persistence-and-durable-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Persistence and durable results
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Persistence and durable results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#locks-and-deletion-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Locks and deletion boundaries
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#experiment-specific-result-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Experiment-specific result ownership
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#history-reads-and-report-publication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        History reads and report publication
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -469,7 +894,7 @@
   <a href="#extension-points" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Extension Points
+        Extension points
       
     </span>
   </a>
@@ -497,51 +922,361 @@
 
 
 <h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h1>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>PySATL Experiment provides a structured 4-step workflow for statistical experiment design, evaluation, and optimization. The system is designed to be modular, allowing researchers to mix and match different experiment types based on their specific needs.</p>
-<h2 id="experiment-types">Experiment Types<a class="headerlink" href="#experiment-types" title="Permanent link">&para;</a></h2>
-<p>The framework supports four distinct experiment types, each serving a specific purpose:</p>
-<h3 id="1-critical-value-analysis">1. Critical Value Analysis<a class="headerlink" href="#1-critical-value-analysis" title="Permanent link">&para;</a></h3>
-<p><strong>Purpose</strong>: Calculate critical values for statistical tests given a significance level (alpha) and distribution.</p>
-<p><strong>Use case</strong>: Determining the threshold at which a test statistic would lead to rejection of the null hypothesis.</p>
-<p><strong>Configuration</strong>: Uses <code>normal_critical_values.json</code> with parameters for distribution, significance level, and degrees of freedom.</p>
-<h3 id="2-power-evaluation">2. Power Evaluation<a class="headerlink" href="#2-power-evaluation" title="Permanent link">&para;</a></h3>
-<p><strong>Purpose</strong>: Evaluate the statistical power of tests to detect effects of a given size.</p>
-<p><strong>Use case</strong>: Planning experiments to ensure sufficient sample size for detecting meaningful effects.</p>
-<p><strong>Configuration</strong>: Uses <code>normal_power.json</code> with parameters for effect size, sample size, significance level, and power target.</p>
-<h3 id="3-time-complexity-measurement">3. Time Complexity Measurement<a class="headerlink" href="#3-time-complexity-measurement" title="Permanent link">&para;</a></h3>
-<p><strong>Purpose</strong>: Measure the performance and time complexity of experiment execution.</p>
-<p><strong>Use case</strong>: Profiling and optimizing experiment pipelines for large-scale studies.</p>
-<p><strong>Configuration</strong>: Uses <code>normal_time_complexity.json</code> with parameters for number of iterations, dataset sizes, and measurement parameters.</p>
-<h3 id="4-generation-only">4. Generation Only<a class="headerlink" href="#4-generation-only" title="Permanent link">&para;</a></h3>
-<p><strong>Purpose</strong>: Generate samples or data without performing statistical evaluation.</p>
-<p><strong>Use case</strong>: Rapid prototyping, data generation for testing, or creating baseline datasets.</p>
-<p><strong>Configuration</strong>: Uses <code>normal_generation_only.json</code> with parameters for sample generation method and output format.</p>
-<h2 id="workflow">Workflow<a class="headerlink" href="#workflow" title="Permanent link">&para;</a></h2>
-<p>The standard workflow follows these steps in sequence:</p>
-<ol>
-<li><strong>Calculate Critical Values</strong> - Establish the statistical thresholds</li>
-<li><strong>Evaluate Power</strong> - Assess the ability to detect effects</li>
-<li><strong>Measure Time Complexity</strong> - Profile performance characteristics</li>
-<li><strong>Generation Only</strong> - Create samples/data as needed</li>
-</ol>
-<p>Each step can be run independently using <code>poetry run experiment build-and-run &lt;step_number&gt;_&lt;step_name&gt;</code>.</p>
-<h2 id="configuration-files">Configuration Files<a class="headerlink" href="#configuration-files" title="Permanent link">&para;</a></h2>
-<p>All experiment configurations are stored in <code>experiment_example/configs/&lt;experiment_type&gt;/</code> and follow a consistent JSON structure with the following common fields:</p>
-<ul>
-<li><code>hypothesis</code> - The statistical hypothesis being tested</li>
-<li><code>distribution</code> - The assumed data distribution</li>
-<li><code>criteria</code> - Evaluation criteria/tests</li>
-<li><code>parameters</code> - Experiment-specific parameters</li>
-</ul>
-<h2 id="extension-points">Extension Points<a class="headerlink" href="#extension-points" title="Permanent link">&para;</a></h2>
-<p>New experiment types can be added by:</p>
-<ol>
-<li>Creating a new configuration directory under <code>experiment_example/configs/</code></li>
-<li>Adding a corresponding step in the Quick-Start template</li>
-<li>Updating the CLI to handle the new step number</li>
-<li>Adding documentation for the new experiment type</li>
-</ol>
+<p><code>pysatl_experiment</code> separates component assembly, configuration, planning,
+execution and persistence. Experiment kinds share lifecycle mechanisms while
+supplying their own configuration models, planners and steps. The built-in
+providers cover time complexity, critical values, power and efficiency; these
+are registrations, not a closed list of experiment designs.</p>
+<p>This page describes implementation responsibilities and extension contracts.
+Installation and commands are covered in the <a href="../cli/">CLI guide</a> and
+<a href="../cli/#quick-start">Quick Start</a>. Configuration fields
+belong in the <a href="../configuration/">configuration reference</a>, study sequences in
+<a href="../experiments/">Experiment workflow</a>, and container setup in <a href="../docker/">Docker</a>.</p>
+<h2 id="module-responsibilities">Module responsibilities<a class="headerlink" href="#module-responsibilities" title="Permanent link">&para;</a></h2>
+<p>Paths below are relative to <code>src/pysatl_experiment/</code>, except <code>resources/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cli/</code></td>
+<td>Adapt command input and presentation to application services. <code>cli/interactive/</code> owns terminal dialogs and navigation.</td>
+</tr>
+<tr>
+<td><code>factory/</code></td>
+<td>Select concrete implementations and inject dependencies. <code>CLIApplicationFactory</code> is the default application composition root.</td>
+</tr>
+<tr>
+<td><code>factory/provider/</code></td>
+<td>Register each kind's configuration, planning, execution and permanent deletion together.</td>
+</tr>
+<tr>
+<td><code>service/</code></td>
+<td>Configuration, planners, executors, steps, calculations and report preparation. Abstract contracts live at the package root; implementations are grouped by responsibility.</td>
+</tr>
+<tr>
+<td><code>persistence/</code></td>
+<td>Abstract DAO and history-reader contracts, records and queries. <code>persistence/sqlalchemy/</code> owns ORM mappings, sessions, transactions and SQLAlchemy implementations.</td>
+</tr>
+<tr>
+<td><code>types/</code></td>
+<td>Validated configuration models, specifications, plans, tasks, keys and results, without execution or storage logic.</td>
+</tr>
+<tr>
+<td><code>context/</code></td>
+<td>Explicit input data for particular operations, such as <code>ExperimentRunContext</code>.</td>
+</tr>
+<tr>
+<td><code>parallel/</code></td>
+<td>General scheduling and bounded buffering, independent of experiment-specific calculations.</td>
+</tr>
+<tr>
+<td><code>exception/</code></td>
+<td>Framework exceptions, exported through the package's public API.</td>
+</tr>
+<tr>
+<td><code>loggers/</code>, <code>utils/</code></td>
+<td>Logging and shared helpers. Subsystem-specific rules remain in their subsystem.</td>
+</tr>
+<tr>
+<td>Repository <code>resources/</code></td>
+<td>Configuration and report templates, packaged once under <code>pysatl_experiment/resources/</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Functional packages expose public classes and abstract contracts through explicit
+<code>__all__</code> exports. Internal dependencies use concrete module imports. Package
+imports do not open connections, create runtime objects or register components
+as side effects.</p>
+<h3 id="dependency-boundaries">Dependency boundaries<a class="headerlink" href="#dependency-boundaries" title="Permanent link">&para;</a></h3>
+<p>CLI adapters call injected application operations. Services receive replaceable
+components through abstract contracts; they do not construct SQLAlchemy DAOs or
+issue ORM queries. Providers and factories bind concrete implementations. DAOs
+own data access and transactions; planners select work and steps execute it.</p>
+<p><code>Sample</code> represents one observation sample. It owns a finite, one-dimensional
+float64 array with read-only values and has no dependency on experiments or
+storage. Records such as <code>GeneratedSample</code> wrap it with keys. Adapters use
+<code>sample.values</code> at external-library and serialization boundaries. Algorithms
+requiring mutation create an explicit working copy. Timing blocks, statistics
+and aggregates are separate result types.</p>
+<h2 id="experiment-architecture">Experiment architecture<a class="headerlink" href="#experiment-architecture" title="Permanent link">&para;</a></h2>
+<p><img alt="Provider registration, configuration and execution components" src="../diagrams/experiment_architecture.svg" /></p>
+<p><code>ExperimentProviderRegistry</code> holds one <code>AbstractExperimentProvider</code> per kind and
+rejects duplicates. <code>CLIApplicationFactory</code> uses that same registry to assemble
+command handlers, permanent-deletion handlers and optional configuration dialogs.
+Generic dispatch and execution contain no branch for each built-in kind.</p>
+<p><code>SQLAlchemyExperimentProvider[ConfigT]</code> reuses configuration and command
+composition while keeping three resource scopes separate:</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>open_history(config)</code></td>
+<td>Supply execution history independently of computation setup and cleanup.</td>
+</tr>
+<tr>
+<td><code>open_planner(config)</code></td>
+<td>Inspect checkpoints without initializing execution storage or computation resources.</td>
+</tr>
+<tr>
+<td><code>open(config)</code></td>
+<td>Initialize declared execution tables, claim the experiment's database identity and acquire runtime components.</td>
+</tr>
+</tbody>
+</table>
+<p>Concrete providers supply their parser, storage selector, owned tables and
+component assembly. <code>open_components</code> can acquire additional execution resources,
+such as the native criterion catalog. <code>ExperimentComponentsFactory</code> adapts the
+assembled parser, planner and deferred step builder to
+<code>AbstractExperimentFactory</code>; a new factory subclass per kind is unnecessary.</p>
+<p>The factory supplies available components. The planner determines which steps
+are needed and in what order. The executor binds prepared tasks to those steps.
+An experiment can omit generation, repeat a step or use a different set of
+operations.</p>
+<h2 id="execution-lifecycle">Execution lifecycle<a class="headerlink" href="#execution-lifecycle" title="Permanent link">&para;</a></h2>
+<p><img alt="Registration, durable history and runtime scopes" src="../diagrams/execution_lifecycle.svg" /></p>
+<h3 id="configuration-boundary">Configuration boundary<a class="headerlink" href="#configuration-boundary" title="Permanent link">&para;</a></h3>
+<p><code>ConfigLoader</code> selects an <code>AbstractConfigReader</code> by extension and returns
+<code>LoadedConfig</code>: an unvalidated <code>RawConfig</code> plus the absolute source path.
+<code>ExperimentConfigService</code> applies an <code>AbstractConfigPathResolver</code>, then invokes
+the kind's <code>AbstractConfigParser.parse(raw)</code>.</p>
+<p>The parser validates through Pydantic and returns a concrete
+<code>*ExperimentConfig</code>. That model is the internal configuration passed to services;
+there is no duplicate configuration dataclass. <code>AbstractExperimentConfig</code> and
+<code>ConfigModel</code> hold shared fields and settings without imposing a single
+experiment-specific schema.</p>
+<p>Path resolution precedes parsing. Relative filesystem paths, including relative
+SQLite paths, resolve from the configuration directory. Server database URLs
+retain their meaning. Parsers do not read files, discover library components or
+construct generators and criteria. Loading and validation do not create
+storage, directories or reports.</p>
+<p><code>ConfigurationDocumentService</code> shares the loader, writer and provider operations
+for initialization and snapshot export. Interactive editing keeps unfinished
+source values in <code>ConfigurationDraft</code>, validates through the same chain and
+preserves source-relative paths. Component catalogs supply discovery hints;
+runtime compatibility is resolved separately.</p>
+<h3 id="registration-history-and-resource-ownership">Registration, history and resource ownership<a class="headerlink" href="#registration-history-and-resource-ownership" title="Permanent link">&para;</a></h3>
+<p><code>ConfiguredExperimentRunner</code> validates the configuration and reserves the name
+through the registry execution scope. It opens history, allocates <code>execution_id</code>
+and commits a <code>running</code> record before acquiring computation components. The
+record captures the name, kind, source path, validated configuration snapshot
+and start time. If history cannot be started, execution does not begin.</p>
+<p>Inside the runtime scope, the runner obtains the planner and step map, prepares
+the plan and executes it. It collects report paths and closes runtime resources
+before recording success. Runtime construction, execution and cleanup failures
+are recorded through the still-open history scope. Each history transition uses
+its own transaction.</p>
+<p>Completion records <code>succeeded</code> or <code>failed</code>, finish time, report paths or traceback.
+Errors expose the allocated execution identifier. Abrupt process termination can
+leave the committed record <code>running</code>. Reuse and overwrite preserve attempts;
+only permanent deletion removes the experiment's execution history.</p>
+<h3 id="planning-and-execution">Planning and execution<a class="headerlink" href="#planning-and-execution" title="Permanent link">&para;</a></h3>
+<p><code>AbstractExperimentPlanner</code> receives the typed configuration and reads saved
+state through persistence contracts. Its output is an <code>ExperimentPlan</code> of ordered
+<code>ExperimentPlanItem</code> objects, each containing a <code>step_id</code> and a task. Plans
+describe ranges and identities, not observation payloads. The representation
+allows future dependency metadata without imposing a fixed pipeline.</p>
+<p><code>ExperimentPlanBuilder</code> captures repeatable assignment segments;
+<code>PlanItemSequence</code> composes them without copying task objects. Built-in prepared
+plans retain no checkpoint-reader sessions. Memory scales with configuration
+dimensions and missing-range fragmentation, so plans themselves can grow large
+even though sample reading remains bounded.</p>
+<p>Planning does not mutate stored state. An overwrite plan includes an explicit
+deletion task and computes later assignments against the expected cleared state.
+<code>SequentialExperimentExecutor</code> checks step registrations before executing tasks
+in plan order. Steps execute their assignments without planning other steps.</p>
+<p>Inspection uses the same planner assembly in a separate scope. For SQLite,
+<code>SQLAlchemyInspectionSessionFactory</code> reads existing files in read-only mode and
+uses an empty transient connection when the file is absent. Inspection creates
+no persistent schema, directories, identity claims or history entries. Inspection
+DAOs treat absent tables as empty; execution uses strict schema behavior.
+Server connections must already be accessible; storage errors propagate.</p>
+<h3 id="batch-processing-and-parallel-work">Batch processing and parallel work<a class="headerlink" href="#batch-processing-and-parallel-work" title="Permanent link">&para;</a></h3>
+<p><code>BatchRunner</code> implements reader → optional processor → writer. Readers and
+writers stay in the caller; a supplied <code>Scheduler</code> can execute independent
+processing tasks with bounded pending work. <code>BufferedSaver</code> writes accumulated
+results in configured batches. Steps can use other mechanisms when appropriate,
+such as a single scoped deletion query.</p>
+<p>Worker contexts are created once per worker. Process factories, tasks and results
+must be serializable; sessions remain owned by persistence operations.
+Parallelism is configured within steps, not by starting all dependent steps at
+once. Time-complexity measurement uses isolated process sessions with a single
+active measurement. Reports execute sequentially.</p>
+<p>Bounded sample processing does not imply constant memory for metadata or
+external operations. Measurement assignment indexes retain range metadata.
+Reports retain aggregate records and chart curves, rather than raw observations.
+The criterion library requires a whole statistic population for catalog
+operations; <code>catalog_max_statistics</code> explicitly bounds that allocation.</p>
+<h3 id="scoped-execution-progress">Scoped execution progress<a class="headerlink" href="#scoped-execution-progress" title="Permanent link">&para;</a></h3>
+<p><code>AbstractProgressObserver.open</code> returns an <code>AbstractProgressScope</code> with separate
+notifications for accepted work (<code>advance</code>), confirmed persistence (<code>persisted</code>)
+and opaque phases (<code>phase</code>). Scope exit finalizes status without forcing
+unfinished counters to their totals.</p>
+<p><code>ProgressExperimentExecutor</code> observes plan assignments while preserving the
+wrapped executor's ordering and validation. <code>BatchProgressObserver</code> adapts batch
+notifications; a writer callback alone does not imply a committed transaction.
+Steps confirm persistence after the relevant DAO or library operation completes.</p>
+<p><code>RichProgressObserver</code> is a presentation adapter supplied during composition.
+<code>NullProgressObserver</code> supports standalone use. Observers remain in the parent
+process and do not enter timed statistic calls. Rendering is throttled and
+synchronous; it still contributes to parent-side overhead.</p>
+<h2 id="persistence-and-durable-results">Persistence and durable results<a class="headerlink" href="#persistence-and-durable-results" title="Permanent link">&para;</a></h2>
+<p><img alt="Current registry and experiment tables" src="../diagrams/database_schema.svg" /></p>
+<p>The user registry and experiment databases have independent schemas and
+lifecycles. Dashed arrows show logical references, not declared SQL foreign keys.
+<code>SQLAlchemyExperimentRegistryDAO</code> maps the registry through
+<code>ExperimentRegistrationORM</code>. Result access uses abstract DAO contracts and their
+SQLAlchemy implementations. Services receive records and queries, not live ORM
+sessions.</p>
+<p>A name identifies its experiment kind, configuration path and database in the
+registry. <code>experiment_identity</code> also fixes the kind for that name in the result
+database. Overwrite retains both registrations. A name cannot change kind until
+permanent deletion completes.</p>
+<h3 id="locks-and-deletion-boundaries">Locks and deletion boundaries<a class="headerlink" href="#locks-and-deletion-boundaries" title="Permanent link">&para;</a></h3>
+<p><code>SQLAlchemyExperimentLock</code> implements <code>AbstractExperimentLock</code> with a dedicated
+SQLite exclusive transaction through SQLAlchemy. Its lease connection is
+separate from short registry transactions, so unrelated names are not blocked
+for the duration of a run. Process termination releases the lease. Active
+execution excludes a competing run or deletion of the same name.</p>
+<p>Overwrite is a planner-selected step with an explicit cleanup scope. For time
+complexity, <code>TimeComplexityDeletionStep</code> delegates to
+<code>TimeComplexityDeletionFacade</code>. Permanent deletion is coordinated separately by
+<code>ExperimentDeletionFacade</code>: owned database rows first, then configuration file
+and registration, after caller confirmation. It does not acquire computation
+components or validate a full experiment configuration.</p>
+<p>Database commits and filesystem deletion are not one atomic transaction. Failed
+deletion retains the registration in a retryable deleting state and blocks new
+runs. Shared library catalogs, reports and the database file survive permanent
+deletion. Providers declare owned tables; shared catalogs are excluded. The
+default registry derives a shared cleanup handler from built-in declarations to
+remove stray rows under the same globally unique name.</p>
+<h3 id="experiment-specific-result-ownership">Experiment-specific result ownership<a class="headerlink" href="#experiment-specific-result-ownership" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Durable state and computation boundary</th>
+<th>Step diagram</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Time complexity</td>
+<td><code>generated_sample</code> retains observations; <code>time_complexity_result</code> stores raw timing blocks under exact measurement identities. Reports aggregate saved timings.</td>
+<td><a href="../diagrams/time_complexity_flow.svg">Time complexity</a></td>
+</tr>
+<tr>
+<td>Critical value</td>
+<td><code>PreparedStatisticDistributionResolver</code> supplies sample statistics to the library without another Monte Carlo simulation. <code>critical_value_reference</code> links work identities to immutable library calculations; sources and bounds belong to the library.</td>
+<td><a href="../diagrams/critical_value_flow.svg">Critical values</a></td>
+</tr>
+<tr>
+<td>Power</td>
+<td><code>PowerCalibrationService</code> restores or durably freezes bounds before statistic processing. <code>power_calibration</code> retains bounds and provenance; <code>power_result</code> stores binomial counts. Intermediate statistics are not persisted.</td>
+<td><a href="../diagrams/power_flow.svg">Power</a></td>
+</tr>
+<tr>
+<td>Efficiency</td>
+<td>The planner selects a successful power execution and validates source curves. <code>efficiency_result</code> stores estimates and source execution identity. No observation-generation stage is required.</td>
+<td><a href="../diagrams/efficiency_flow.svg">Efficiency</a></td>
+</tr>
+</tbody>
+</table>
+<p>Power calibration resolution reuses a library source or simulates a missing one
+through <code>AbstractCalibrationResolver</code>. Planners do not call catalog operations
+that can write a cache. Frozen bounds and completed aggregates are reused;
+incomplete aggregates are recalculated from retained samples. See
+<a href="../criterion_caching/">Criterion caching</a> for the native integration boundary.</p>
+<p>Library catalog writes and experiment reference writes use separate transactions.
+A failed local reference write can leave an unreferenced library archive; retry
+can finish the reference without deleting the archive. Reports read saved
+references and frozen results, rather than substituting current catalog rows or
+performing calculations to repair missing results.</p>
+<h3 id="history-reads-and-report-publication">History reads and report publication<a class="headerlink" href="#history-reads-and-report-publication" title="Permanent link">&para;</a></h3>
+<p><code>AbstractExperimentExecutionReader</code> exposes read, latest and paginated history
+operations. <code>AbstractExperimentExecutionDAO</code> adds start and finish. Inspection
+services receive reader contracts and do not initialize history storage. History
+lookups enforce experiment ownership, and listing uses bounded pages.</p>
+<p>Report components prepare estimates, labels and charts, then delegate strict
+template loading and file publication to <code>JinjaReportPublisher</code>. HTML is streamed
+to a temporary file; HTML/PDF publication replaces the destination only after
+successful rendering or conversion, and cleans up temporary HTML.</p>
+<p><code>ReportArtifactPathResolver</code> scopes artifacts by execution identifier and report
+identity. The runner passes <code>execution_id</code> into deferred step construction so
+new attempts do not replace reports referenced by earlier history. Each
+configured template has its own report task. Reconstruction reads durable
+results, without a mutable cross-step result holder. Aggregate tuples and chart
+data scale with selected series and levels.</p>
+<h2 id="extension-points">Extension points<a class="headerlink" href="#extension-points" title="Permanent link">&para;</a></h2>
+<p>Extensions reuse the lifecycle through replaceable contracts and explicit
+registration. They need not adopt the built-in step sequence or full
+configuration schema.</p>
+<table>
+<thead>
+<tr>
+<th>Extension</th>
+<th>Contract and composition point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Experiment kind</td>
+<td>Register one <code>AbstractExperimentProvider</code> in <code>ExperimentProviderRegistry</code>. It supplies command operations, deletion and an optional configuration flow.</td>
+</tr>
+<tr>
+<td>SQLAlchemy-backed kind</td>
+<td>Subclass <code>SQLAlchemyExperimentProvider</code>; implement <code>kind</code>, <code>create_config_parser</code>, <code>storage_connection</code>, <code>owned_tables</code> and <code>assemble</code>. Reuse <code>ExperimentComponentsFactory</code> for assembled components.</td>
+</tr>
+<tr>
+<td>Additional runtime resources</td>
+<td>Override <code>open_components</code> while keeping <code>open_history</code> independent. Steps receive the execution identifier for report scoping.</td>
+</tr>
+<tr>
+<td>Step or step combination</td>
+<td>Implement <code>AbstractExperimentStep</code>, expose it in the factory's step map and let the kind's planner produce its assignments and dependencies.</td>
+</tr>
+<tr>
+<td>Storage implementation</td>
+<td>Implement persistence contracts and bind them in a provider. Non-SQLAlchemy backends can implement <code>AbstractExperimentProvider</code> with their own resource scopes and deletion adapters.</td>
+</tr>
+<tr>
+<td>Configuration format</td>
+<td>Supply <code>AbstractConfigReader</code> implementations to <code>ConfigLoader</code> and serializers to <code>ConfigDocumentWriter</code> through <code>CLIApplicationFactory</code>.</td>
+</tr>
+<tr>
+<td>Path rules and validated schema</td>
+<td>Supply <code>AbstractConfigPathResolver</code> and <code>AbstractConfigParser</code> for the kind, with its own <code>AbstractExperimentConfig</code> subclass.</td>
+</tr>
+<tr>
+<td>Report templates</td>
+<td>Add built-in resources or use resolved custom template paths. Keep multiple report definitions and inject the required renderer/converter.</td>
+</tr>
+<tr>
+<td>Interactive creation</td>
+<td>Supply <code>create_configuration_flow</code> and shared or custom dialogs through the provider. <code>AbstractWizardUI</code> isolates terminal presentation.</td>
+</tr>
+<tr>
+<td>Progress presentation</td>
+<td>Inject an <code>AbstractProgressObserver</code> factory without changing calculations or task ordering.</td>
+</tr>
+</tbody>
+</table>
+<p>SQLAlchemy providers declare owned tables in safe deletion order; common history
+and identity tables are added by the base provider. Sample storage is optional,
+not mandatory for every kind. Custom assemblies can inject a shared deletion
+handler when multiple providers need a union of owned tables.</p>
+<p>The <a href="../custom_experiment/">custom experiment guide</a> gives a complete provider
+example. <a href="../diagrams/">Diagram sources and regeneration</a> document how to
+keep component, lifecycle and storage views synchronized with implementation.</p>
 
 
 
@@ -573,6 +1308,44 @@
     
         <footer class="md-footer">
   
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../configuration/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Configuration">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Configuration
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../custom_experiment/" class="md-footer__link md-footer__link--next" aria-label="Next: Custom experiments">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Custom experiments
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
     
   
   <div class="md-footer-meta md-typeset">
