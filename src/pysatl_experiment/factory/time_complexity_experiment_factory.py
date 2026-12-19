@@ -1,6 +1,7 @@
 """Supply components for time complexity experiments."""
 
 from collections.abc import Mapping
+from contextlib import nullcontext
 
 from typing_extensions import override
 
@@ -30,6 +31,7 @@ from pysatl_experiment.service.reporting.jinja_time_complexity_report_renderer i
 from pysatl_experiment.service.reporting.time_complexity_report_step import TimeComplexityReportStep
 from pysatl_experiment.service.reporting.xhtml2_pdf_converter import Xhtml2PDFConverter
 from pysatl_experiment.types.configuration.time_complexity_experiment_config import TimeComplexityExperimentConfig
+from pysatl_experiment.types.planning.experiment_plan import AtomicScope
 from pysatl_experiment.types.planning.time_complexity_step_ids import TimeComplexityStepIds
 
 
@@ -54,7 +56,9 @@ class TimeComplexityExperimentFactory(AbstractExperimentFactory[TimeComplexityEx
         measurement_session: AbstractMeasurementSession | None = None,
         step_ids: TimeComplexityStepIds | None = None,
         progress: AbstractProgressObserver | None = None,
+        atomic: AtomicScope = nullcontext,
     ) -> None:
+        self._atomic = atomic
         self._progress = progress
         self._report_renderer = report_renderer
         self._measurement_session = measurement_session
@@ -95,6 +99,7 @@ class TimeComplexityExperimentFactory(AbstractExperimentFactory[TimeComplexityEx
             generator_factory=self._generators,
             criterion_factory=self._criteria,
             step_ids=self._step_ids,
+            atomic=self._atomic,
         )
 
     @override
@@ -111,7 +116,7 @@ class TimeComplexityExperimentFactory(AbstractExperimentFactory[TimeComplexityEx
                 DbBatchItemWriter(self._sample_dao.write_batch),
                 self._runners if self._runners is not None else BatchRunnerFactory(),
                 progress=self._progress,
-                durable_writes=True,
+                durable_writes=config.run_mode != "overwrite",
             )
         }
 

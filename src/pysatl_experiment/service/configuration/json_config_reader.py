@@ -2,7 +2,7 @@
 
 import json
 import math
-from typing import Any
+from typing import Any, NoReturn
 
 from typing_extensions import override
 
@@ -40,7 +40,7 @@ class JsonConfigReader(AbstractConfigReader):
         return values
 
     @staticmethod
-    def _invalid_constant(value: str) -> Any:
+    def _invalid_constant(value: str) -> NoReturn:
         raise ConfigReadError(f"Non-finite JSON constant: {value}")
 
     @staticmethod

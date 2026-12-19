@@ -2,6 +2,8 @@
 
 import logging
 
+import pytest
+
 from pysatl_experiment.loggers.context import ExperimentContextAdapter
 
 
@@ -61,7 +63,7 @@ def test_process_preserves_other_kwargs() -> None:
 
 
 # Checks that context lands on the emitted record attributes end to end.
-def test_adapter_attaches_context_to_records(caplog) -> None:
+def test_adapter_attaches_context_to_records(caplog: pytest.LogCaptureFixture) -> None:
     adapter = make_adapter(experiment_id=42)
 
     with caplog.at_level(logging.INFO, logger="test.context"):

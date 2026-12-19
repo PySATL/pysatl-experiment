@@ -1,6 +1,7 @@
 """Persistence contract for execution history independent of experiment kinds."""
 
 from abc import abstractmethod
+from collections.abc import Sequence
 
 from pysatl_experiment.persistence.abstract_experiment_execution_reader import AbstractExperimentExecutionReader
 from pysatl_experiment.persistence.models.experiment_execution import ExperimentExecution
@@ -17,6 +18,11 @@ class AbstractExperimentExecutionDAO(AbstractExperimentExecutionReader):
     @abstractmethod
     def finish(self, execution: ExperimentExecution) -> None:
         """Complete an existing running attempt without changing its original inputs."""
+
+    def record_pending(self, execution: ExperimentExecution, items: Sequence[tuple[int, str]]) -> None:
+        """Register a bounded page of planned assignments before execution."""
+        for position, step_id in items:
+            self.record_step(execution, position, step_id, StepStatus.PENDING, 0, 0)
 
     def record_step(
         self, execution: ExperimentExecution, position: int, step_id: str, status: StepStatus, total: int, failed: int

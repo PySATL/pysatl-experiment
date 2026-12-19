@@ -13,7 +13,7 @@ class RawConfig:
             raise TypeError("Configuration must be a mapping with string keys")
         self._values = deepcopy(dict(values))
 
-    def get(self, name: str, default: Any = None) -> Any:
+    def get(self, name: str, default: object = None) -> object:
         """Return an independent value, or the supplied default for a missing key."""
         return deepcopy(self._values[name]) if name in self._values else default
 

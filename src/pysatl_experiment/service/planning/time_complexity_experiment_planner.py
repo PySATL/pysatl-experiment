@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from contextlib import nullcontext
 from dataclasses import replace
 from functools import partial
 from typing import TYPE_CHECKING
@@ -24,7 +25,7 @@ from pysatl_experiment.service.planning.experiment_plan_builder import Experimen
 from pysatl_experiment.service.planning.missing_range_planner import MissingRangePlanner
 from pysatl_experiment.types.configuration.time_complexity_experiment_config import TimeComplexityExperimentConfig
 from pysatl_experiment.types.generation.resolved_generator_spec import ResolvedGeneratorSpec
-from pysatl_experiment.types.planning.experiment_plan import ExperimentPlan
+from pysatl_experiment.types.planning.experiment_plan import AtomicScope, ExperimentPlan
 from pysatl_experiment.types.planning.experiment_plan_item import ExperimentPlanItem
 from pysatl_experiment.types.planning.generation_task import GenerationTask
 from pysatl_experiment.types.planning.time_complexity_deletion_task import TimeComplexityDeletionTask
@@ -58,7 +59,9 @@ class TimeComplexityExperimentPlanner(AbstractExperimentPlanner[TimeComplexityEx
         generator_factory: AbstractSampleGeneratorFactory,
         criterion_factory: AbstractCriterionFactory,
         step_ids: TimeComplexityStepIds | None = None,
+        atomic: AtomicScope = nullcontext,
     ) -> None:
+        self._atomic = atomic
         self._generators = generator_factory
         self._criteria = criterion_factory
         self._samples = sample_dao
@@ -75,7 +78,7 @@ class TimeComplexityExperimentPlanner(AbstractExperimentPlanner[TimeComplexityEx
         measurement_id = self._identities.create_measurement_id(config.execute.measurement)
         specs = {scenario.name: self._generators.resolve(scenario.distribution) for scenario in config.scenarios}
         series = self._report_series(config, measurement_id, specs)
-        with ExperimentPlanBuilder() as work:
+        with ExperimentPlanBuilder(atomic=self._atomic) as work:
             if empty:
                 samples = GeneratedSampleQuery(experiment_name=config.experiment_name)
                 work.append(
@@ -88,6 +91,8 @@ class TimeComplexityExperimentPlanner(AbstractExperimentPlanner[TimeComplexityEx
                     )
                 )
             work.extend(self._generation_items(config, series, specs, empty))
+            if empty:
+                work.seal_atomic_prefix()
             for item in self._measurement_items(config, series, empty, work):
                 work.append(item)
             for report in config.reports:

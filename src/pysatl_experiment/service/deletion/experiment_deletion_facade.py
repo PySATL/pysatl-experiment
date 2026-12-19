@@ -1,11 +1,13 @@
 """Coordinate permanent deletion separately from experiment overwrite steps."""
 
 from collections.abc import Mapping
+from dataclasses import replace
 
 from pysatl_experiment.persistence.abstract_experiment_deletion_dao import AbstractExperimentDeletionDAO
 from pysatl_experiment.persistence.abstract_experiment_registry_dao import AbstractExperimentRegistryDAO
 from pysatl_experiment.persistence.models.experiment_registration import ExperimentRegistration
 from pysatl_experiment.service.configuration.config_loader import ConfigLoader
+from pysatl_experiment.service.configuration.registered_connection import runtime_connection
 
 
 class ExperimentDeletionFacade:
@@ -42,7 +44,7 @@ class ExperimentDeletionFacade:
         self._check_source(registration)
         self._registry.begin_deletion(registration)
         try:
-            deleter.delete(registration)
+            deleter.delete(replace(registration, storage_connection=runtime_connection(self._loader, registration)))
             self._check_source(registration)
             registration.config_path.unlink(missing_ok=True)
             self._registry.remove(registration)

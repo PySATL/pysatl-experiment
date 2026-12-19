@@ -402,6 +402,11 @@ distribution:
 
 This creates 100 samples of each size, 200 in total. Numeric arguments are
 constant. Each uniform argument is drawn independently for every sample.
+Uniform rules now use the `labelled-v2` series identifier. Earlier `labelled-v1`
+rows may contain the lower bound for every draw. Reuse creates a separate
+series and leaves old rows untouched. Select the current series ID when
+reading a mixed database or back up the data and use overwrite to regenerate
+the experiment. Constant-only configurations keep their original identifiers.
 Both bounds must satisfy the generator's parameter constraints. Omitted
 arguments use generator defaults. Planning checks the installed generator
 before any overwrite.

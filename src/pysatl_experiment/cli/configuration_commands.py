@@ -7,6 +7,7 @@ import click
 
 from pysatl_experiment.cli.cli_application import CLIApplication
 from pysatl_experiment.cli.output import command_errors, emit_json
+from pysatl_experiment.utils.storage_connection import public_snapshot
 
 
 @click.command("init")
@@ -44,7 +45,7 @@ def config_group() -> None:
 def show_config(application: CLIApplication, config: Path, as_json: bool) -> None:
     """Show validated settings with resolved paths and explicit defaults."""
     validated = application.configuration.validate(config)
-    emit_json(json.loads(validated.model_dump_json()))
+    emit_json(json.loads(public_snapshot(validated.model_dump_json())))
 
 
 @config_group.command("export")

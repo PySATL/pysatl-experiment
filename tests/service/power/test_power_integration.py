@@ -169,6 +169,14 @@ def test_power_counts_pdf_reuse_recovery_and_overwrite(tmp_path: Path, workers: 
             executor.execute(planner.plan(power), factory.create_steps(power))
             assert results.read("power", result_id) is not None
             overwrite = power.model_copy(update={"run_mode": "overwrite"})
+            with (
+                patch.object(SQLAlchemyGeneratedSampleDAO, "write_batch", side_effect=RuntimeError("write failed")),
+                pytest.raises(RuntimeError, match="write failed"),
+            ):
+                executor.execute(planner.plan(overwrite), factory.create_steps(overwrite))
+            assert results.read("power", result_id) is not None
+            assert results.read_calibration("power", snapshot.calibration_id) == snapshot
+            assert not any(isinstance(item.task, GenerationTask) for item in planner.plan(power).items)
             executor.execute(planner.plan(overwrite), factory.create_steps(overwrite))
             for snapshot in snapshots:
                 updated = results.read_calibration("power", snapshot.calibration_id)

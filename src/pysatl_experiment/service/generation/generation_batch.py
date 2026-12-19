@@ -54,7 +54,10 @@ class GenerationBatch(Generic[RecordT]):
                     scope.persisted(len(items))
 
             with self._runners.create(
-                write_batch_size=task.write_batch_size, parallel_workers=task.parallel_workers
+                write_batch_size=task.write_batch_size,
+                parallel_workers=task.parallel_workers,
+                failure_policy=task.failure_policy,
+                failure_threshold=task.failure_threshold,
             ) as runner:
                 runner.run(
                     reader,

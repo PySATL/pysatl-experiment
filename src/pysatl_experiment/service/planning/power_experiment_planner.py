@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from contextlib import nullcontext
 from typing import TYPE_CHECKING
 
 from typing_extensions import override
@@ -15,7 +16,7 @@ from pysatl_experiment.service.planning.checkpoint_range_planner import Checkpoi
 from pysatl_experiment.service.planning.experiment_plan_builder import ExperimentPlanBuilder
 from pysatl_experiment.service.power.power_series_resolver import PowerSeriesResolver
 from pysatl_experiment.types.configuration.power_experiment_config import PowerExperimentConfig
-from pysatl_experiment.types.planning.experiment_plan import ExperimentPlan
+from pysatl_experiment.types.planning.experiment_plan import AtomicScope, ExperimentPlan
 from pysatl_experiment.types.planning.experiment_plan_item import ExperimentPlanItem
 from pysatl_experiment.types.planning.generation_task import GenerationTask
 from pysatl_experiment.types.planning.power_deletion_task import PowerDeletionTask
@@ -37,7 +38,10 @@ class PowerExperimentPlanner(AbstractExperimentPlanner[PowerExperimentConfig]):
         generators: AbstractSampleGeneratorFactory,
         criteria: AbstractCriterionFactory,
         calibrations: AbstractCalibrationIdentityResolver,
+        *,
+        atomic: AtomicScope = nullcontext,
     ) -> None:
+        self._atomic = atomic
         self._ranges = CheckpointRangePlanner(samples)
         self._series = PowerSeriesResolver(generators, criteria, calibrations)
 
@@ -47,7 +51,7 @@ class PowerExperimentPlanner(AbstractExperimentPlanner[PowerExperimentConfig]):
         generators = self._series.generators(config)
         series = self._series.resolve(config, generators)
         empty = config.run_mode == "overwrite"
-        with ExperimentPlanBuilder() as work:
+        with ExperimentPlanBuilder(atomic=self._atomic) as work:
             if empty:
                 work.append(ExperimentPlanItem("delete", PowerDeletionTask(config.experiment_name)))
 
@@ -73,6 +77,8 @@ class PowerExperimentPlanner(AbstractExperimentPlanner[PowerExperimentConfig]):
                         )
 
             work.extend(generation_items())
+            if empty:
+                work.seal_atomic_prefix()
             task = PowerTask(
                 tuple(series),
                 tuple(config.execute.significance_levels),

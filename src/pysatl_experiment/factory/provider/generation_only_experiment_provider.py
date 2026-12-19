@@ -58,13 +58,17 @@ class GenerationOnlyExperimentProvider(SQLAlchemyExperimentProvider[GenerationOn
         """Build a planner and lazily supply the execution steps."""
         samples = SQLAlchemyLabelledSampleDAO(sessions, missing_tables_empty=inspection)
         generators = PysatlLabelledGeneratorFactory()
-        planner = GenerationOnlyExperimentPlanner(samples, generators)
+        planner = GenerationOnlyExperimentPlanner(samples, generators, atomic=sessions.atomic)
 
         def steps(execution_id: int | None) -> Mapping[str, AbstractExperimentStep]:
             return {
                 "delete": GenerationOnlyDeletionStep(samples),
                 "generate": LabelledGenerationStep(
-                    generators, DbBatchItemWriter(samples.write_batch), BatchRunnerFactory(), progress=self._progress
+                    generators,
+                    DbBatchItemWriter(samples.write_batch),
+                    BatchRunnerFactory(),
+                    progress=self._progress,
+                    durable_writes=config.run_mode != "overwrite",
                 ),
             }
 

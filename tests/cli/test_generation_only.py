@@ -5,11 +5,15 @@ import sqlite3
 from pathlib import Path
 
 import numpy as np
+import pytest
 from click.testing import CliRunner, Result
 
 from pysatl_experiment.cli.cli import cli
 from pysatl_experiment.factory.generation import PysatlSampleGeneratorFactory
+from pysatl_experiment.persistence.models.generated_sample_key import GeneratedSampleKey
+from pysatl_experiment.persistence.models.labelled_sample import LabelledSample
 from pysatl_experiment.persistence.sqlalchemy import SampleBinaryCodec
+from pysatl_experiment.service.generation.labelled_sample_processor import LabelledSampleProcessor
 from pysatl_experiment.types.configuration import DistributionConfig
 
 
@@ -44,6 +48,9 @@ def test_labelled_generation_lifecycle(tmp_path: Path) -> None:
         )
         rows = db.execute(query).fetchall()
         assert len(rows) == 8
+        assert db.execute("SELECT DISTINCT substr(series_id,1,11) FROM labelled_sample").fetchall() == [
+            ("labelled-v2",)
+        ]
         assert len({row[2] for row in rows}) == 8
         generators = PysatlSampleGeneratorFactory()
         for size, _, labels, seed, payload in rows:
@@ -92,3 +99,46 @@ def test_invalid_rules_fail_before_generation(tmp_path: Path) -> None:
     source.write_text(json.dumps(config))
     assert runner.invoke(cli, [*args, "plan", str(source)]).exit_code != 0
     assert not (tmp_path / "data").exists()
+
+
+def test_overwrite_rolls_back_all_batches_and_records_failure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    runner = CliRunner()
+    source = tmp_path / "training.json"
+    args = ["--registry", str(tmp_path / "registry.sqlite")]
+    assert runner.invoke(cli, [*args, "init", str(source), "--type", "generation_only"]).exit_code == 0
+    config = json.loads(source.read_text())
+    config["storage_connection"] = "sqlite:///training.sqlite"
+    config["generate"].update(sample_sizes=[8, 10], samples_count=10, write_batch_size=2)
+    source.write_text(json.dumps(config))
+    run = [*args, "run", str(source)]
+    assert runner.invoke(cli, run).exit_code == 0
+    storage = tmp_path / "training.sqlite"
+    query = "SELECT * FROM labelled_sample ORDER BY sample_size,sample_index"
+    with sqlite3.connect(storage) as db:
+        before = db.execute(query).fetchall()
+    assert len(before) == 20
+    config["run_mode"] = "overwrite"
+    config["generate"].update(seed=999, failure_policy="isolate", failure_threshold=0.09)
+    source.write_text(json.dumps(config))
+    original = LabelledSampleProcessor.process
+
+    def flaky(self: LabelledSampleProcessor, item: GeneratedSampleKey) -> LabelledSample:
+        if item.sample_size == 10 and item.sample_index == 7:
+            raise RuntimeError("interrupted generation")
+        return original(self, item)
+
+    monkeypatch.setattr(LabelledSampleProcessor, "process", flaky)
+    result = runner.invoke(cli, run)
+    assert result.exit_code != 0
+    assert "1 of 10 tasks failed" in result.output
+    with sqlite3.connect(storage) as db:
+        assert db.execute(query).fetchall() == before
+        assert db.execute("SELECT status FROM experiment_execution ORDER BY started_at").fetchall() == [
+            ("succeeded",),
+            ("failed",),
+        ]
+    config["generate"]["failure_threshold"] = 0.1
+    source.write_text(json.dumps(config))
+    assert runner.invoke(cli, run).exit_code == 0
+    with sqlite3.connect(storage) as db:
+        assert len(db.execute(query).fetchall()) == 19

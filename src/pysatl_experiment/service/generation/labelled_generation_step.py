@@ -31,10 +31,11 @@ class LabelledGenerationStep(AbstractExperimentStep):
         batch_runner_factory: AbstractBatchRunnerFactory,
         *,
         progress: AbstractProgressObserver | None = None,
+        durable_writes: bool = True,
     ) -> None:
         self._generators = generator_factory
         self._batch = GenerationBatch[LabelledSample](
-            writer, batch_runner_factory, progress=progress, durable_writes=True
+            writer, batch_runner_factory, progress=progress, durable_writes=durable_writes
         )
 
     @override

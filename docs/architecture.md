@@ -118,8 +118,8 @@ and start time. If history cannot be started, execution does not begin.
 Inside the runtime scope, the runner obtains the planner and step map, prepares
 the plan and executes it. It collects report paths and closes runtime resources
 before recording success. Runtime construction, execution and cleanup failures
-are recorded through the still-open history scope. Each history transition uses
-its own transaction.
+are recorded through the still-open history scope. Run start and completion
+use independent transactions. Pending step rows are inserted in pages of up to 500 positions before work starts.
 
 Completion records `succeeded` or `failed`, finish time, report paths or traceback.
 Errors expose the allocated execution identifier. Abrupt process termination can
@@ -142,14 +142,27 @@ allows future dependency metadata without imposing a fixed pipeline.
 
 `ExperimentPlanBuilder` captures repeatable assignment segments;
 `PlanItemSequence` composes them without copying task objects. Built-in prepared
-plans retain no checkpoint-reader sessions. Memory scales with configuration
-dimensions and missing-range fragmentation, so plans themselves can grow large
-even though sample reading remains bounded.
+plans retain no checkpoint-reader sessions. Streams of up to 1,024 entries
+stay in memory. Larger generation and measurement streams use pages of 1,024
+entries in private temporary files, with a separate offset index for random
+access. Their size on disk grows with checkpoint fragmentation. The builder
+writes only process-local objects and never opens user-provided plan files.
+Extensions using large snapshots must supply serializable metadata. Use
+`with planner.plan(config) as plan` to release pages after inspection or execution.
+Planning failures close partially built snapshots.
 
 Planning does not mutate stored state. An overwrite plan includes an explicit
 deletion task and computes later assignments against the expected cleared state.
 `SequentialExperimentExecutor` checks step registrations before executing tasks
 in plan order. Steps execute their assignments without planning other steps.
+
+A planner may mark an initial group of assignments with
+`ExperimentPlanBuilder.seal_atomic_prefix()`. The provider supplies the transaction
+scope. The SQLAlchemy generation planners use this for overwrite cleanup and
+replacement samples. DAO writes flush each batch into the same transaction.
+Step history is published after commit or rollback so a second SQLite writer
+cannot block the group. Rolled-back positions are marked failed. Calculations
+and report publication run after this transaction has committed.
 
 Inspection uses the same planner assembly in a separate scope. For SQLite,
 `SQLAlchemyInspectionSessionFactory` reads existing files in read-only mode and
@@ -176,7 +189,11 @@ Bounded sample processing does not imply constant memory for metadata or
 external operations. Measurement assignment indexes retain range metadata.
 Reports retain aggregate records and chart curves, rather than raw observations.
 The criterion library requires a whole statistic population for catalog
-operations; `catalog_max_statistics` explicitly bounds that allocation.
+operations. The provider injects the batch runner factory into the prepared
+statistic resolver. `catalog_max_statistics` bounds its result list. On 64-bit
+CPython, budget roughly 32 MiB per million floats for a list and its values,
+plus the library's working copies, batch buffers and workers. A smaller read
+batch reduces sample memory but does not shrink the final population.
 
 ### Scoped execution progress
 

@@ -76,7 +76,9 @@ class CLIApplicationFactory:
             configuration=documents,
             registration=ExperimentRegistrationService(registry, commands, loader=self._loader),
             commands=commands,
-            inspection=ExperimentInspectionService(registry, SQLAlchemyExecutionHistoryReaderFactory()),
+            inspection=ExperimentInspectionService(
+                registry, SQLAlchemyExecutionHistoryReaderFactory(), loader=self._loader
+            ),
             deletion=ExperimentDeletionFacade(
                 registry, self._providers.create_deletion_handlers(), loader=self._loader
             ),

@@ -107,6 +107,7 @@ class TimeComplexityExperimentProvider(SQLAlchemyExperimentProvider[TimeComplexi
         """Bind the same planner dependencies for inspection and execution."""
         generators, criteria = PysatlSampleGeneratorFactory(), PysatlCriterionFactory()
         return TimeComplexityExperimentFactory(
+            atomic=sessions.atomic,
             sample_dao=SQLAlchemyGeneratedSampleDAO(sessions, missing_tables_empty=inspection),
             result_dao=SQLAlchemyTimeComplexityResultDAO(sessions, missing_tables_empty=inspection),
             batch_runner_factory=BatchRunnerFactory(),

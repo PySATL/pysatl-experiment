@@ -52,6 +52,7 @@ def test_history_is_committed_before_runtime_and_finalized_on_every_outcome(load
     factory.create_steps.return_value = {}
     factory.create_planner.return_value.plan.return_value = ExperimentPlan()
     url = loaded.raw.get("storage_connection")
+    assert isinstance(url, str)
     sessions = SQLAlchemySessionManager(url)
     history = SQLAlchemyExperimentExecutionDAO(sessions)
 
@@ -115,7 +116,9 @@ def test_step_history_distinguishes_repeated_assignments(loaded: LoadedConfig) -
     from pysatl_experiment.types.planning import ExperimentPlanItem, ExperimentTask
 
     runtime = create_autospec(AbstractExperimentRuntimeFactory, instance=True)
-    runtime.open_history.return_value = SQLAlchemyExecutionHistoryFactory().open(loaded.raw.get("storage_connection"))
+    url = loaded.raw.get("storage_connection")
+    assert isinstance(url, str)
+    runtime.open_history.return_value = SQLAlchemyExecutionHistoryFactory().open(url)
     factory = runtime.open.return_value.__enter__.return_value
     item = ExperimentPlanItem("work", ExperimentTask())
     factory.create_planner.return_value.plan.return_value = ExperimentPlan((item, item, item))
@@ -133,7 +136,7 @@ def test_step_history_distinguishes_repeated_assignments(loaded: LoadedConfig) -
     executor = ProgressExperimentExecutor(SequentialExperimentExecutor())
     with pytest.raises(ExperimentExecutionError, match="processor failure"):
         ConfiguredExperimentRunner(TimeComplexityConfigParser(), runtime, executor).run(loaded)
-    sessions = SQLAlchemySessionManager(loaded.raw.get("storage_connection"))
+    sessions = SQLAlchemySessionManager(url)
     try:
         with sessions.session() as session:
             rows = session.scalars(select(ExecutionStepORM).order_by(ExecutionStepORM.position))
@@ -144,3 +147,21 @@ def test_step_history_distinguishes_repeated_assignments(loaded: LoadedConfig) -
             ]
     finally:
         sessions.close()
+
+
+def test_failed_attempt_does_not_persist_database_password(loaded: LoadedConfig) -> None:
+    raw = loaded.raw.to_dict()
+    raw["storage_connection"] = "postgresql://reader:fake%40value@db/demo"
+    runtime = create_autospec(AbstractExperimentRuntimeFactory, instance=True)
+    history = runtime.open_history.return_value.__enter__.return_value
+    runtime.open.side_effect = RuntimeError("fake@value fake%40value")
+    runner = ConfiguredExperimentRunner(
+        TimeComplexityConfigParser(), runtime, create_autospec(AbstractExperimentExecutor, instance=True)
+    )
+    with pytest.raises(ExperimentExecutionError) as failure:
+        runner.run(LoadedConfig(RawConfig(raw), loaded.source_path))
+    assert "fake" not in str(failure.value)
+    assert "fake" not in history.start.call_args.args[0].configuration_json
+    saved = history.finish.call_args.args[0]
+    assert "fake" not in saved.configuration_json
+    assert "fake" not in saved.error

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Iterator
+from contextlib import nullcontext
 from typing import TYPE_CHECKING
 
 from typing_extensions import override
@@ -17,7 +19,7 @@ from pysatl_experiment.service.planning.missing_range_planner import MissingRang
 from pysatl_experiment.types.configuration.distribution_config import DistributionConfig
 from pysatl_experiment.types.configuration.generation_only_experiment_config import GenerationOnlyExperimentConfig
 from pysatl_experiment.types.configuration.uniform_parameter_config import UniformParameterConfig
-from pysatl_experiment.types.planning.experiment_plan import ExperimentPlan
+from pysatl_experiment.types.planning.experiment_plan import AtomicScope, ExperimentPlan
 from pysatl_experiment.types.planning.experiment_plan_item import ExperimentPlanItem
 from pysatl_experiment.types.planning.generation_only_deletion_task import GenerationOnlyDeletionTask
 from pysatl_experiment.types.planning.labelled_generation_task import LabelledGenerationTask
@@ -30,7 +32,14 @@ if TYPE_CHECKING:
 class GenerationOnlyExperimentPlanner(AbstractExperimentPlanner[GenerationOnlyExperimentConfig]):
     """Identify series by effective arguments, parameter rules and RNG revision."""
 
-    def __init__(self, samples: AbstractLabelledSampleDAO, generators: AbstractSampleGeneratorFactory) -> None:
+    def __init__(
+        self,
+        samples: AbstractLabelledSampleDAO,
+        generators: AbstractSampleGeneratorFactory,
+        *,
+        atomic: AtomicScope = nullcontext,
+    ) -> None:
+        self._atomic = atomic
         self._samples = samples
         self._generators = generators
 
@@ -58,24 +67,26 @@ class GenerationOnlyExperimentPlanner(AbstractExperimentPlanner[GenerationOnlyEx
             )
         base = IndexedSampleGenerator.series_id_for(spec, settings.seed)
         digest = hashlib.sha256(json.dumps([base, intervals]).encode()).hexdigest()
-        series = f"labelled-v1:{digest}"
+        revision = "labelled-v2" if intervals else "labelled-v1"
+        series = f"{revision}:{digest}"
         empty = config.run_mode == "overwrite"
-        with ExperimentPlanBuilder() as work:
+        with ExperimentPlanBuilder(atomic=self._atomic) as work:
             if empty:
                 work.append(ExperimentPlanItem("delete", GenerationOnlyDeletionTask(config.experiment_name)))
-            for size in settings.sample_sizes:
-                query = GeneratedSampleQuery(
-                    experiment_name=config.experiment_name,
-                    series_id=series,
-                    sample_size=size,
-                    sample_index_start=0,
-                    sample_index_stop=settings.samples_count,
-                )
-                for gap in MissingRangePlanner.plan(
-                    query, settings.write_batch_size, self._samples.read_indices, empty
-                ):
-                    work.append(
-                        ExperimentPlanItem(
+
+            def generation_items() -> Iterator[ExperimentPlanItem]:
+                for size in settings.sample_sizes:
+                    query = GeneratedSampleQuery(
+                        experiment_name=config.experiment_name,
+                        series_id=series,
+                        sample_size=size,
+                        sample_index_start=0,
+                        sample_index_stop=settings.samples_count,
+                    )
+                    for gap in MissingRangePlanner.plan(
+                        query, settings.write_batch_size, self._samples.read_indices, empty
+                    ):
+                        yield ExperimentPlanItem(
                             "generate",
                             LabelledGenerationTask(
                                 gap,
@@ -83,8 +94,13 @@ class GenerationOnlyExperimentPlanner(AbstractExperimentPlanner[GenerationOnlyEx
                                 settings.seed,
                                 settings.write_batch_size,
                                 settings.parallel_workers,
-                                intervals,
+                                failure_policy=settings.failure_policy,
+                                failure_threshold=settings.failure_threshold,
+                                intervals=intervals,
                             ),
                         )
-                    )
+
+            work.extend(generation_items())
+            if empty:
+                work.seal_atomic_prefix()
             return work.build()

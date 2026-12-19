@@ -22,6 +22,8 @@ class GenerationTask(ExperimentTask):
 
     def __post_init__(self) -> None:
         """Require exact selection and valid generation execution settings."""
+        if not isinstance(self.failure_policy, TaskFailurePolicy) or not 0 <= self.failure_threshold <= 1:
+            raise ValueError("Invalid generation failure settings")
         if self.samples.series_id is None or self.samples.sample_size is None:
             raise ValueError("Generation requires an exact series_id and sample_size")
         if self.samples.sample_index_start is None or self.samples.sample_index_stop is None:

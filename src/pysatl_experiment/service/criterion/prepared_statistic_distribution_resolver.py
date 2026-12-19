@@ -1,5 +1,9 @@
 """Supply generated samples to the native criterion distribution calculation."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from pysatl_criterion.hypothesis_testing.limit_distribution import AbstractLimitDistributionResolver
 from pysatl_criterion.statistics.goodness_of_fit.goodness_of_fit_statistic import AbstractGoodnessOfFitStatistic
 from typing_extensions import override
@@ -17,6 +21,10 @@ from pysatl_experiment.service.statistics.generated_sample_reader import Generat
 from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
+if TYPE_CHECKING:
+    from pysatl_experiment.factory.abstract_batch_runner_factory import AbstractBatchRunnerFactory
+
+
 class PreparedStatisticDistributionResolver(AbstractLimitDistributionResolver):
     """Calculate through the supplied native statistic without intermediate storage."""
 
@@ -26,6 +34,7 @@ class PreparedStatisticDistributionResolver(AbstractLimitDistributionResolver):
         query: GeneratedSampleQuery,
         read_batch_size: int,
         maximum: int,
+        runners: AbstractBatchRunnerFactory,
         *,
         write_batch_size: int = 100,
         parallel_workers: int = 1,
@@ -39,6 +48,7 @@ class PreparedStatisticDistributionResolver(AbstractLimitDistributionResolver):
         count = query.sample_index_stop - query.sample_index_start
         if read_batch_size <= 0 or not 0 < count <= maximum:
             raise ValueError("Prepared distribution exceeds configured source limits")
+        self._runners = runners
         self._progress = progress if progress is not None else NullProgressObserver()
         self._count = count
         self._samples, self._query, self._limit = samples, query, read_batch_size
@@ -49,14 +59,12 @@ class PreparedStatisticDistributionResolver(AbstractLimitDistributionResolver):
     @override
     def resolve(self, statistic: AbstractGoodnessOfFitStatistic, sample_size: int) -> list[float]:
         """Read samples in pages; leave source persistence and bounds to the library."""
-        from pysatl_experiment.factory.batch.batch_runner_factory import BatchRunnerFactory
-
         if sample_size != self._query.sample_size:
             raise ValueError("Prepared distribution sample size mismatch")
         reader = GeneratedSampleReader(self._samples, self._query, self._limit)
         values: list[float] = []
         with self._progress.open("Null statistics", total=self._count, unit="samples") as scope:
-            with BatchRunnerFactory().create(
+            with self._runners.create(
                 write_batch_size=self._write_batch_size,
                 parallel_workers=self._parallel_workers,
                 failure_policy=self._failure_policy,
