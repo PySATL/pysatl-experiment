@@ -16,7 +16,7 @@
         <link rel="prev" href="..">
       
       
-        <link rel="next" href="../configuration/">
+        <link rel="next" href="../logging/">
       
       
         
@@ -518,6 +518,33 @@
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging and task failures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1258,8 +1285,10 @@ page. Human-readable output prints the continuation hint to stderr.</p>
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>--log-level<span class="w"> </span>DEBUG<span class="w"> </span>--log-file<span class="w"> </span>experiment.log<span class="w"> </span>run<span class="w"> </span>configs/timing.yaml
 poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>--version
 </code></pre></div>
-<p>The default log level is WARNING. The logging options configure the
-<code>pysatl_experiment</code> logger hierarchy. Progress output is separate from log files.
+<p>The default log level is WARNING. The CLI sets the root and handler levels.
+Logs go to stderr and optionally to a rotating JSON Lines file. Progress output
+stays separate. See <a href="../logging/">Logging and task failures</a> for event fields
+and failure counts.
 Configuration snapshots and detailed configuration output may contain database
 credentials; handle exported documents and captured output accordingly.</p>
 <h2 id="moving-from-the-legacy-cli">Moving from the legacy CLI<a class="headerlink" href="#moving-from-the-legacy-cli" title="Permanent link">&para;</a></h2>
@@ -1354,13 +1383,13 @@ confirmed <code>delete NAME</code> interfaces are retained.</p>
         
         
           
-          <a href="../configuration/" class="md-footer__link md-footer__link--next" aria-label="Next: Configuration">
+          <a href="../logging/" class="md-footer__link md-footer__link--next" aria-label="Next: Logging and task failures">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Configuration
+                Logging and task failures
               </div>
             </div>
             <div class="md-footer__button md-icon">

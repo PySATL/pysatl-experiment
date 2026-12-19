@@ -327,6 +327,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging and task failures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../configuration/" class="md-nav__link">
         
   
@@ -1079,6 +1106,11 @@ its own transaction.</p>
 Errors expose the allocated execution identifier. Abrupt process termination can
 leave the committed record <code>running</code>. Reuse and overwrite preserve attempts;
 only permanent deletion removes the experiment's execution history.</p>
+<p>The sequential executor reports transitions through the run's plan callback.
+SQLAlchemy stores one row per execution and plan position in
+<code>experiment_execution_step</code>. The caller counts observed processor outcomes
+within the active step and saves the totals at its terminal transition.
+See <a href="../logging/">Logging and task failures</a> for recovery semantics.</p>
 <h3 id="planning-and-execution">Planning and execution<a class="headerlink" href="#planning-and-execution" title="Permanent link">&para;</a></h3>
 <p><code>AbstractExperimentPlanner</code> receives the typed configuration and reads saved
 state through persistence contracts. Its output is an <code>ExperimentPlan</code> of ordered
