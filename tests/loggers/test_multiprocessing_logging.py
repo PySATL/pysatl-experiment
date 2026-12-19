@@ -136,7 +136,7 @@ def test_scheduler_runs_worker_initializer() -> None:
     root.addHandler(_ListHandler(records))
     root.setLevel(logging.INFO)
 
-    with WorkerLogListener() as log_ctx:
+    with WorkerLogListener(mp_context=mp.get_context("spawn")) as log_ctx:
         with Scheduler(
             max_workers=1,
             context_factory=partial(_logging_worker_context, log_ctx.queue, log_ctx.level),
