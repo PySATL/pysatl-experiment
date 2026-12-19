@@ -103,3 +103,44 @@ def test_history_is_committed_before_runtime_and_finalized_on_every_outcome(load
             assert "Traceback" in saved.error
     finally:
         sessions.close()
+
+
+def test_step_history_distinguishes_repeated_assignments(loaded: LoadedConfig) -> None:
+    from sqlalchemy import select
+
+    from pysatl_experiment.persistence.sqlalchemy.models.execution_step_orm import ExecutionStepORM
+    from pysatl_experiment.service import AbstractExperimentStep, AbstractItemProcessor, AbstractItemWriter
+    from pysatl_experiment.service.batch import BatchRunner, SequenceItemReader
+    from pysatl_experiment.service.execution import ProgressExperimentExecutor, SequentialExperimentExecutor
+    from pysatl_experiment.types.planning import ExperimentPlanItem, ExperimentTask
+
+    runtime = create_autospec(AbstractExperimentRuntimeFactory, instance=True)
+    runtime.open_history.return_value = SQLAlchemyExecutionHistoryFactory().open(loaded.raw.get("storage_connection"))
+    factory = runtime.open.return_value.__enter__.return_value
+    item = ExperimentPlanItem("work", ExperimentTask())
+    factory.create_planner.return_value.plan.return_value = ExperimentPlan((item, item, item))
+    step = create_autospec(AbstractExperimentStep, instance=True)
+    processor = create_autospec(AbstractItemProcessor, instance=True)
+    processor.process.side_effect = [1, ValueError("processor failure")]
+
+    def execute(task: ExperimentTask) -> None:
+        BatchRunner().run(
+            SequenceItemReader([1]), create_autospec(AbstractItemWriter, instance=True), processor=processor
+        )
+
+    step.execute.side_effect = execute
+    factory.create_steps.return_value = {"work": step}
+    executor = ProgressExperimentExecutor(SequentialExperimentExecutor())
+    with pytest.raises(ExperimentExecutionError, match="processor failure"):
+        ConfiguredExperimentRunner(TimeComplexityConfigParser(), runtime, executor).run(loaded)
+    sessions = SQLAlchemySessionManager(loaded.raw.get("storage_connection"))
+    try:
+        with sessions.session() as session:
+            rows = session.scalars(select(ExecutionStepORM).order_by(ExecutionStepORM.position))
+            assert [(row.status, row.tasks_total, row.tasks_failed) for row in rows] == [
+                ("done", 1, 0),
+                ("failed", 1, 1),
+                ("pending", 0, 0),
+            ]
+    finally:
+        sessions.close()

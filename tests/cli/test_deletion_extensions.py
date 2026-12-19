@@ -111,6 +111,7 @@ def test_single_registration_covers_plan_run_schema_history_and_delete(tmp_path:
             "extension_result",
             "experiment_identity",
             "experiment_execution",
+            "experiment_execution_step",
         }
         with engine.begin() as session:
             session.execute(

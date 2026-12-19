@@ -24,6 +24,7 @@ from pysatl_experiment.persistence.sqlalchemy import (
     SQLAlchemySessionManager,
 )
 from pysatl_experiment.service.deletion import ExperimentDeletionFacade
+from pysatl_experiment.types.step_status import StepStatus
 
 
 def register(tmp_path: Path, kind: str = "time_complexity") -> ExperimentRegistration:
@@ -45,6 +46,9 @@ def populate(record: ExperimentRegistration) -> None:
                     execution_id, name, record.experiment_type, record.config_path, "{}", datetime.now(timezone.utc)
                 )
             )
+            execution = history.read(execution_id)
+            assert execution is not None
+            history.record_step(execution, 0, "generate", StepStatus.DONE, 1, 0)
     finally:
         sessions.close()
     with sqlite3.connect(record.config_path.parent / "data.sqlite") as connection:
@@ -100,6 +104,7 @@ def test_delete_removes_all_owned_tables_and_file_but_preserves_other_data(tmp_p
             "power_calibration",
             "experiment_identity",
             "experiment_execution",
+            "experiment_execution_step",
         ):
             assert connection.execute(f"SELECT experiment_name FROM {table}").fetchall() == [("other",)]
         assert connection.execute("SELECT value FROM shared_catalog").fetchall() == [(42,)]

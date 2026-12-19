@@ -90,6 +90,7 @@ lines_after_imports = 2
 skip_glob = ["**/.env*", "**/env/*", "**/.venv/*", "**/docs/*", "**/user_data/*"]
 
 [tool.ruff]
+target-version = "py310"
 line-length = 120
 extend-exclude = [".env", ".venv"]
 
@@ -122,6 +123,9 @@ enable_error_code = ["explicit-override"]
 plugins = ["pydantic.mypy"]
 mypy_path = "src"
 ignore_missing_imports = true
+# Same-named modules in different test directories (e.g. conftest.py)
+# must not collide: resolve module names against the directory tree.
+explicit_package_bases = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

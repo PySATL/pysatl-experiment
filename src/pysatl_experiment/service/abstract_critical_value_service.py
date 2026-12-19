@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from pysatl_experiment.types.critical_value.critical_value_estimate import CriticalValueEstimate
 from pysatl_experiment.types.critical_value.critical_value_series import CriticalValueSeries
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 class AbstractCriticalValueService(ABC):
@@ -20,6 +21,8 @@ class AbstractCriticalValueService(ABC):
         maximum: int,
         write_batch_size: int = 100,
         parallel_workers: int = 1,
+        failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST,
+        failure_threshold: float = 0.01,
     ) -> str:
         """Persist bounds and return an immutable backend calculation identifier."""
 

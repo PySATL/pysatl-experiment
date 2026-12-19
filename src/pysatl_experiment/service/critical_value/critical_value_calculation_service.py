@@ -47,6 +47,8 @@ class CriticalValueCalculationService:
                     maximum=task.catalog_max_statistics,
                     write_batch_size=task.write_batch_size,
                     parallel_workers=task.parallel_workers,
+                    failure_policy=task.failure_policy,
+                    failure_threshold=task.failure_threshold,
                 )
                 scope.phase("Saving experiment references")
                 self._references.write_batch(

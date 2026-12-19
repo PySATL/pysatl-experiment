@@ -278,3 +278,28 @@ def test_existing_undersized_source_does_not_trigger_simulation(tmp_path: Path) 
     with sqlite3.connect(tmp_path / "power.sqlite") as connection:
         assert connection.execute("select distinct monte_carlo_count from limit_distributions").fetchall() == [(30,)]
         assert connection.execute("select count(*) from power_calibration").fetchone()[0] == 0
+
+
+def test_isolated_failure_leaves_incomplete_aggregate_for_reuse(tmp_path: Path) -> None:
+    from pysatl_experiment.service.statistics.criterion_statistic_processor import CriterionStatisticProcessor
+    from pysatl_experiment.types import TaskFailurePolicy
+
+    critical, power = configurations(tmp_path)
+    prepare_calibration(critical)
+    data = power.model_dump(mode="json")
+    data["reports"] = []
+    data["execute"].update(failure_policy="isolate", failure_threshold=0.1)
+    data["generate"].update(failure_policy="isolate", failure_threshold=0.2)
+    power = PowerExperimentConfig.model_validate(data)
+    with PowerExperimentProvider().open(power) as factory:
+        planner = factory.create_planner(power)
+        plan = planner.plan(power)
+        generate = next(item.task for item in plan.items if isinstance(item.task, GenerationTask))
+        assert generate.failure_policy is TaskFailurePolicy.ISOLATE and generate.failure_threshold == 0.2
+        executor = SequentialExperimentExecutor()
+        with patch.object(CriterionStatisticProcessor, "process", side_effect=[ValueError("bad item")] + [1.0] * 191):
+            executor.execute(plan, factory.create_steps(power))
+        with sqlite3.connect(tmp_path / "power.sqlite") as connection:
+            assert connection.execute("SELECT COUNT(*) FROM power_result").fetchone() == (15,)
+            executor.execute(planner.plan(power), factory.create_steps(power))
+            assert connection.execute("SELECT COUNT(*) FROM power_result WHERE samples_count = 12").fetchone() == (16,)
