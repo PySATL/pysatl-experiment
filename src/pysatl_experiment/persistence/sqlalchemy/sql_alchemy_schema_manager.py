@@ -5,6 +5,7 @@ from typing import cast
 from sqlalchemy import Table
 
 from pysatl_experiment.persistence.sqlalchemy.models.critical_value_reference_orm import CriticalValueReferenceORM
+from pysatl_experiment.persistence.sqlalchemy.models.efficiency_result_orm import EfficiencyResultORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_execution_orm import ExperimentExecutionORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_identity_orm import ExperimentIdentityORM
 from pysatl_experiment.persistence.sqlalchemy.models.generated_sample_orm import GeneratedSampleORM
@@ -31,6 +32,7 @@ class SQLAlchemySchemaManager:
                 cast(Table, TimeComplexityResultORM.__table__),
                 cast(Table, PowerCalibrationORM.__table__),
                 cast(Table, PowerResultORM.__table__),
+                cast(Table, EfficiencyResultORM.__table__),
                 cast(Table, CriticalValueReferenceORM.__table__),
             ],
         )
