@@ -60,6 +60,10 @@ failures, across all write buffers. With 100 inputs and a threshold of 0.01,
 one failure is tolerated and two exceed the threshold. The same rule applies
 to sequential processing and worker pools. Already committed writes survive
 a failure. An unfinished write buffer is flushed only on normal completion.
+During overwrite, generated batches remain provisional until the whole
+generation group succeeds. They do not increment the per-batch durable
+counter. A failure within the allowed isolation threshold can still commit
+a partial set of samples. Use `reuse` to fill the remaining gaps.
 
 Isolation can leave gaps. A downstream step that requires a complete sample
 range or a complete power estimate can still fail. Incomplete power aggregates
@@ -73,7 +77,9 @@ the next run, including in existing databases. Earlier runs have no step rows.
 Each plan position starts as `pending`, becomes `running` and ends as `done`
 or `failed`. Terminal rows store processor counts. Steps without batch
 processing have zero counts. An abrupt exit can leave a running step without
-final counts. Inspect an execution with a bound execution ID using
+final counts. During atomic overwrite, step transitions are deferred until
+the transaction ends. An abrupt exit can leave those positions pending.
+Inspect an execution with a bound execution ID using
 
 ```sql
 SELECT position, step_id, status, tasks_total, tasks_failed

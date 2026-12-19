@@ -21,6 +21,8 @@ from pysatl_experiment.persistence.sqlalchemy import (
 )
 from pysatl_experiment.service import AbstractExperimentCommandHandler
 from pysatl_experiment.service.configuration import ExperimentCommandRegistry
+from pysatl_experiment.service.configuration.config_loader import ConfigLoader
+from pysatl_experiment.service.configuration.registered_connection import runtime_connection
 from pysatl_experiment.types.configuration import LoadedConfig, RawConfig
 
 
@@ -261,3 +263,49 @@ def test_debug_logging_does_not_mix_with_json_output(tmp_path: Path) -> None:
     assert "Unknown experiment" in result.stderr
     assert "Command failed" in log.read_text()
     assert not (tmp_path / "registry.sqlite").exists()
+
+
+def test_passwords_are_transient_and_registration_cannot_be_redirected(tmp_path: Path) -> None:
+    source = initialize(tmp_path)
+    values = json.loads(source.read_text())
+    connection = "postgresql://analyst:fake%40value@db/demo?password=other-value&sslmode=require"
+    values["storage_connection"] = connection
+    source.write_text(json.dumps(values))
+    result = invoke(tmp_path, "config", "show", str(source), "--json")
+    assert result.exit_code == 0, result.output
+    safe = "postgresql://analyst@db/demo?sslmode=require"
+    assert json.loads(result.stdout)["storage_connection"] == safe
+    assert invoke(tmp_path, "register", str(source)).exit_code == 0
+    registry = tmp_path / "registry.sqlite"
+    record = SQLAlchemyExperimentRegistryDAO(registry).read("example")
+    assert record is not None and record.storage_connection == safe
+    assert b"fake" not in registry.read_bytes() and b"other-value" not in registry.read_bytes()
+    assert runtime_connection(ConfigLoader(), record) == connection
+    values["storage_connection"] = connection.replace("@db/", "@elsewhere/")
+    source.write_text(json.dumps(values))
+    assert runtime_connection(ConfigLoader(), record) == safe
+
+
+def test_legacy_history_password_is_removed_on_show_and_export(tmp_path: Path) -> None:
+    source = initialize(tmp_path)
+    assert invoke(tmp_path, "register", str(source)).exit_code == 0
+    values = json.loads(source.read_text())
+    values["storage_connection"] = "postgresql://reader:fake%40value@db/demo"
+    (tmp_path / "data").mkdir()
+    sessions = SQLAlchemySessionManager(f"sqlite:///{tmp_path / 'data/experiments.sqlite'}")
+    try:
+        SQLAlchemySchemaManager(sessions).create_schema()
+        history = SQLAlchemyExperimentExecutionDAO(sessions)
+        history.start(
+            ExperimentExecution(10, "example", "critical_value", source, json.dumps(values), datetime.now(timezone.utc))
+        )
+    finally:
+        sessions.close()
+    for args in (("show", "example", "--json"), ("runs", "show", "example", "10", "--json")):
+        shown = invoke(tmp_path, *args)
+        assert shown.exit_code == 0, shown.output
+        assert "fake" not in shown.output
+    target = tmp_path / "export.json"
+    result = invoke(tmp_path, "config", "export", "example", "--execution", "10", "--output", str(target))
+    assert result.exit_code == 0, result.output
+    assert json.loads(target.read_text())["storage_connection"] == "postgresql://reader@db/demo"

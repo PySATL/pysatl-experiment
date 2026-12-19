@@ -39,7 +39,7 @@ def test_hook_logs_uncaught_exception(monkeypatch: pytest.MonkeyPatch, caplog: p
     record = caplog.records[0]
     assert record.levelno == logging.CRITICAL
     assert record.message == "Uncaught exception"
-    assert record.exc_info is not None
+    assert isinstance(record.exc_info, tuple)
     assert isinstance(record.exc_info[1], RuntimeError)
 
 

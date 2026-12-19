@@ -7,6 +7,7 @@ from pysatl_experiment.persistence.sqlalchemy.models.experiment_execution_orm im
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_identity_orm import ExperimentIdentityORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_registration_orm import ExperimentRegistrationORM
 from pysatl_experiment.persistence.sqlalchemy.models.generated_sample_orm import GeneratedSampleORM
+from pysatl_experiment.persistence.sqlalchemy.models.labelled_sample_orm import LabelledSampleORM
 from pysatl_experiment.persistence.sqlalchemy.models.orm_base import ORMBase
 from pysatl_experiment.persistence.sqlalchemy.models.power_calibration_orm import PowerCalibrationORM
 from pysatl_experiment.persistence.sqlalchemy.models.power_result_orm import PowerResultORM
@@ -14,6 +15,7 @@ from pysatl_experiment.persistence.sqlalchemy.models.time_complexity_result_orm 
 
 
 __all__ = [
+    "LabelledSampleORM",
     "EfficiencyResultORM",
     "ExperimentRegistrationORM",
     "CriticalValueReferenceORM",

@@ -1,10 +1,17 @@
-[tool.poetry]
+[project]
 name = "pysatl-experiment"
-version = "0.3.0"  # TODO: proper version!!
+dynamic = ["version", "dependencies"]
 description = "package for PySATL math statistics experiments"
-authors = ["PYSATL Team <pysatl@yahoo.com>"]
-license = "Apache License 2.0"
+authors = [{name = "PYSATL Team", email = "pysatl@yahoo.com"}]
+license = "Apache-2.0"
 readme = "README.md"
+requires-python = ">=3.10,<3.13"
+
+[project.optional-dependencies]
+postgres = ["psycopg2>=2.9.12,<3"]
+
+[tool.poetry]
+version = "0.3.0"
 packages = [
   {include = "pysatl_experiment", from = "src"},
   {include = "resources", to = "pysatl_experiment"},
@@ -34,9 +41,6 @@ psycopg2 = { version = ">=2.9.12,<3", optional = true }
 pysatl-criterion = { version = ">=1.1.0.dev58,<1.2", source = "testpypi", allow-prereleases = true }
 psutil = "^7.1.1"
 pyyaml = ">=6.0.3,<7"
-
-[tool.poetry.extras]
-postgres = ["psycopg2"]
 
 [tool.poetry.group.docs]
 optional = true
@@ -73,7 +77,7 @@ mypy = ">=1.15,<3.0"
 mkdocstrings = ">=0.30.0"
 mkdocstrings-python = "^2.0.3"
 
-[tool.poetry.scripts]
+[project.scripts]
 experiment = "pysatl_experiment.cli.cli:cli"
 
 [build-system]

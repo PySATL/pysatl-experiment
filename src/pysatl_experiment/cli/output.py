@@ -11,7 +11,6 @@ from typing import ParamSpec, TypeVar, cast
 import click
 from jinja2 import TemplateError
 from pydantic import JsonValue
-from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 
 from pysatl_experiment.exception.config_read_error import ConfigReadError
@@ -22,6 +21,7 @@ from pysatl_experiment.exception.report_render_error import ReportRenderError
 from pysatl_experiment.persistence.models.experiment_execution import ExperimentExecution
 from pysatl_experiment.persistence.models.experiment_registration import ExperimentRegistration
 from pysatl_experiment.types.configuration.catalog_entry import CatalogEntry
+from pysatl_experiment.utils.storage_connection import public_connection, public_error, public_snapshot
 
 
 Parameters = ParamSpec("Parameters")
@@ -58,9 +58,12 @@ def record_payload(record: ExperimentRegistration | ExperimentExecution | Catalo
     """Serialize detached records with exact string identifiers and masked DB passwords."""
     values = cast(dict[str, JsonValue], json.loads(json.dumps(asdict(record), default=str)))
     if isinstance(record, ExperimentRegistration):
-        values["storage_connection"] = make_url(record.storage_connection).render_as_string(hide_password=True)
+        values["storage_connection"] = public_connection(record.storage_connection)
     if isinstance(record, ExperimentExecution):
         values["execution_id"] = str(record.execution_id)
+        values["configuration_json"] = public_snapshot(record.configuration_json)
+        if record.error:
+            values["error"] = public_error(record.error, record.configuration_json)
     return values
 
 

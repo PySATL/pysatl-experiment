@@ -48,6 +48,8 @@ def invoke(cwd: Path, registry: Path, *arguments: str) -> str:
         (POWER, "power"),
         (POWER.with_suffix(".json"), "power"),
         (EFFICIENCY, "efficiency"),
+        (Path("generation_only/normal_generation_only.yaml"), "generation_only"),
+        (Path("generation_only/normal_generation_only.json"), "generation_only"),
     ],
 )
 def test_validate_documented_config(relative: Path, kind: str, tmp_path: Path) -> None:

@@ -9,6 +9,7 @@ from pysatl_experiment.service.configuration.experiment_command_registry import 
 from pysatl_experiment.types.configuration.abstract_experiment_config import AbstractExperimentConfig
 from pysatl_experiment.types.configuration.loaded_config import LoadedConfig
 from pysatl_experiment.types.configuration.raw_config import RawConfig
+from pysatl_experiment.utils.storage_connection import public_snapshot
 
 
 class ConfigurationDocumentService:
@@ -51,7 +52,7 @@ class ConfigurationDocumentService:
     def export_snapshot(self, configuration_json: str, destination: Path) -> Path:
         """Validate a stored snapshot and write it in a registered format."""
         target = self._destination(destination)
-        raw = RawConfig(json.loads(configuration_json))
+        raw = RawConfig(json.loads(public_snapshot(configuration_json)))
         loaded = LoadedConfig(raw, target)
         self._commands.select(loaded).validate(loaded)
         self._writer.write(raw, target)

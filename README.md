@@ -14,6 +14,7 @@ builds HTML or PDF reports.
 | `power` | The proportion of rejections under a specified alternative. |
 | `efficiency` | A numerical Hodges–Lehmann estimate from saved power results. |
 | `time_complexity` | The time needed to evaluate a test statistic across sample sizes. |
+| `generation_only` | Labelled samples with fixed or randomly drawn distribution parameters. |
 
 ## Download and install
 

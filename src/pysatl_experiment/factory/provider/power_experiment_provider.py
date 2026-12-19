@@ -105,7 +105,7 @@ class PowerExperimentProvider(SQLAlchemyExperimentProvider[PowerExperimentConfig
         results = SQLAlchemyPowerResultDAO(sessions)
         generators, criteria = PysatlSampleGeneratorFactory(), PysatlCriterionFactory()
         calibrations = PysatlCalibrationIdentityResolver(criteria)
-        planner = PowerExperimentPlanner(samples, generators, criteria, calibrations)
+        planner = PowerExperimentPlanner(samples, generators, criteria, calibrations, atomic=sessions.atomic)
 
         def steps(execution_id: int | None) -> Mapping[str, AbstractExperimentStep]:
             if catalog is None:
@@ -121,7 +121,7 @@ class PowerExperimentProvider(SQLAlchemyExperimentProvider[PowerExperimentConfig
                     DbBatchItemWriter(samples.write_batch),
                     runners,
                     progress=self._progress,
-                    durable_writes=True,
+                    durable_writes=config.run_mode != "overwrite",
                 ),
                 "calculate_power": PowerExperimentStep(
                     PowerCalibrationService(results, calibration_resolver, progress=self._progress),

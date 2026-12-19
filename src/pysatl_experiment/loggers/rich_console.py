@@ -14,11 +14,17 @@ safe default when terminal size cannot be determined.
 """
 
 import sys
+from collections.abc import Callable
+from datetime import datetime
 from shutil import get_terminal_size
-from typing import Any
+from typing import IO, Literal
 
 from rich._null_file import NullFile
 from rich.console import Console
+from rich.style import Style
+from rich.text import Text
+from rich.theme import Theme
+from typing_extensions import TypedDict, Unpack
 
 
 #: Fixed console width used for environments without a real terminal
@@ -84,7 +90,39 @@ def console_has_output(console: Console) -> bool:
     return not isinstance(console.file, NullFile)
 
 
-def get_rich_console(**kwargs: Any) -> Console:
+class _ConsoleOptions(TypedDict, total=False):
+    """Supported public Rich console keyword arguments."""
+
+    color_system: Literal["auto", "standard", "256", "truecolor", "windows"] | None
+    force_terminal: bool | None
+    force_jupyter: bool | None
+    force_interactive: bool | None
+    soft_wrap: bool
+    theme: Theme | None
+    stderr: bool
+    file: IO[str] | None
+    quiet: bool
+    width: int | None
+    height: int | None
+    style: str | Style | None
+    no_color: bool | None
+    tab_size: int
+    record: bool
+    markup: bool
+    emoji: bool
+    emoji_variant: Literal["emoji", "text"] | None
+    highlight: bool
+    log_time: bool
+    log_path: bool
+    log_time_format: str | Callable[[datetime], Text]
+    highlighter: Callable[[str | Text], Text] | None
+    legacy_windows: bool | None
+    safe_box: bool
+    get_datetime: Callable[[], datetime] | None
+    get_time: Callable[[], float] | None
+
+
+def get_rich_console(**kwargs: Unpack[_ConsoleOptions]) -> Console:
     """
     Create a configured Rich Console instance.
 

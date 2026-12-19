@@ -199,7 +199,11 @@ There is no separate `resume` command.
 
 With `run_mode: overwrite`, the experiment's overwrite step removes its owned
 calculation state before recomputation. Registration and execution history are
-retained. Set this mode deliberately in the configuration.
+retained. For built-in sample generation, cleanup and replacement batches
+commit together. A failed generation rolls them back. This transaction may
+hold the SQLite writer lock for the duration of generation. Later failures
+in calculation or reporting do not restore the previous data. Use `reuse` to
+continue from committed samples.
 
 Time complexity supports an explicit environment identity on both commands:
 
@@ -353,8 +357,18 @@ The default log level is WARNING. The CLI sets the root and handler levels.
 Logs go to stderr and optionally to a rotating JSON Lines file. Progress output
 stays separate. See [Logging and task failures](logging.md) for event fields
 and failure counts.
-Configuration snapshots and detailed configuration output may contain database
-credentials; handle exported documents and captured output accordingly.
+
+New registry entries and execution snapshots omit passwords embedded in
+`storage_connection` and the password, passwd, pwd, sslpassword, access_token
+and token query parameters. Configuration display, history display and export
+apply the same rule to older snapshots. Previously saved records and files
+are not rewritten retroactively.
+
+History lookup and deletion can use credentials from the registered source
+when the name, kind and database address still match. To work without the
+source file or to use an exported configuration, configure authentication
+through the database driver, for example a PostgreSQL password file.
+Keep source files and logs private. Custom fields may carry sensitive data.
 
 ## Moving from the legacy CLI
 

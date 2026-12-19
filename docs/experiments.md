@@ -74,6 +74,16 @@ Configure the same criteria and relevant distributions to study calculation
 cost. Timing execution uses independent process sessions. Keep the measurement
 environment stable when comparing results.
 
+## Generate a standalone dataset
+
+For [labelled samples](configuration.md#labelled-sample-generation), run a separate experiment.
+
+```bash
+poetry run experiment init configs/training.yaml --type generation_only
+poetry run experiment plan configs/training.yaml
+poetry run experiment run configs/training.yaml
+```
+
 ## Inspect and repeat
 
 ```bash

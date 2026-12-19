@@ -26,6 +26,7 @@ from pysatl_experiment.types.configuration.abstract_experiment_config import Abs
 from pysatl_experiment.types.configuration.loaded_config import LoadedConfig
 from pysatl_experiment.types.execution.experiment_run_result import ExperimentRunResult
 from pysatl_experiment.types.step_status import StepStatus
+from pysatl_experiment.utils.storage_connection import public_error, public_snapshot
 
 
 if TYPE_CHECKING:
@@ -62,12 +63,13 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
             else nullcontext()
         )
         with registration, self._runtime.open_history(config) as history:
+            snapshot = config.model_dump_json()
             execution = ExperimentExecution(
                 execution_id=uuid4().int,
                 experiment_name=config.experiment_name,
                 experiment_type=config.experiment_type,
                 source_path=loaded.source_path,
-                configuration_json=config.model_dump_json(),
+                configuration_json=public_snapshot(snapshot),
                 started_at=datetime.now(timezone.utc),
             )
             history.start(execution)
@@ -80,6 +82,7 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
                 },
             )
             failed_steps: list[str] = []
+            pending: list[tuple[int, str]] = []
 
             def record_step(position: int, step_id: str, status: StepStatus, total: int, failed: int) -> None:
                 if status is StepStatus.FAILED:
@@ -94,6 +97,12 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
                         "tasks_failed": failed,
                     },
                 )
+                if status is StepStatus.PENDING:
+                    pending.append((position, step_id))
+                    if len(pending) == 500 or position + 1 == len(plan.items):
+                        history.record_pending(execution, tuple(pending))
+                        pending.clear()
+                    return
                 try:
                     history.record_step(execution, position, step_id, status, total, failed)
                 except Exception:
@@ -117,22 +126,37 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
                         )
                     )
             except BaseException as error:
-                log.exception("Experiment run failed", extra={"failed_steps": failed_steps})
-                failed = replace(execution, status="failed", finished_at=datetime.now(timezone.utc), error=format_exc())
+                details = public_error(format_exc(), snapshot)
+                log.error(
+                    "Experiment run failed: %s",
+                    details,
+                    extra={"failed_steps": failed_steps},
+                )
+                failed = replace(
+                    execution,
+                    status="failed",
+                    finished_at=datetime.now(timezone.utc),
+                    error=details,
+                )
                 try:
                     history.finish(failed)
                 except Exception as history_error:
                     raise ExperimentExecutionError(
-                        execution.execution_id, f"{error}; could not persist failure: {history_error}"
+                        execution.execution_id,
+                        public_error(f"{error}; could not persist failure: {history_error}", snapshot),
                     ) from error
                 if isinstance(error, Exception):
-                    raise ExperimentExecutionError(execution.execution_id, str(error)) from error
+                    raise ExperimentExecutionError(
+                        execution.execution_id, public_error(str(error), snapshot)
+                    ) from error
                 raise
             try:
                 history.finish(
                     replace(execution, status="succeeded", finished_at=datetime.now(timezone.utc), report_paths=reports)
                 )
             except Exception as error:
-                raise ExperimentExecutionError(execution.execution_id, f"Could not persist success: {error}") from error
+                raise ExperimentExecutionError(
+                    execution.execution_id, public_error(f"Could not persist success: {error}", snapshot)
+                ) from error
             log.info("Experiment run finished")
         return ExperimentRunResult(execution_id=execution.execution_id, status="succeeded", report_paths=reports)

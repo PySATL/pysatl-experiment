@@ -1,0 +1,31 @@
+{
+  "experiment_type": "generation_only",
+  "experiment_name": "normal_training",
+  "storage_connection": "sqlite:///../../data/training.sqlite",
+  "run_mode": "reuse",
+  "generate": {
+    "seed": 20260912,
+    "sample_sizes": [
+      50,
+      100
+    ],
+    "samples_count": 100,
+    "write_batch_size": 25,
+    "parallel_workers": 1
+  },
+  "distribution": {
+    "distribution_type": "normal",
+    "distribution_params": {
+      "mean": {
+        "type": "random_uniform",
+        "low": -5,
+        "high": 5
+      },
+      "var": {
+        "type": "random_uniform",
+        "low": 0.5,
+        "high": 5
+      }
+    }
+  }
+}
