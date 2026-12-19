@@ -1,0 +1,80 @@
+"""Compose labelled generation with the shared SQLAlchemy lifecycle."""
+
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, cast
+
+from sqlalchemy import Table
+from typing_extensions import override
+
+from pysatl_experiment.factory.abstract_experiment_factory import AbstractExperimentFactory
+from pysatl_experiment.factory.batch.batch_runner_factory import BatchRunnerFactory
+from pysatl_experiment.factory.generation.pysatl_labelled_generator_factory import PysatlLabelledGeneratorFactory
+from pysatl_experiment.factory.provider.experiment_components_factory import ExperimentComponentsFactory
+from pysatl_experiment.factory.provider.sql_alchemy_experiment_provider import SQLAlchemyExperimentProvider
+from pysatl_experiment.persistence.sqlalchemy.models.labelled_sample_orm import LabelledSampleORM
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_labelled_sample_dao import SQLAlchemyLabelledSampleDAO
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
+from pysatl_experiment.service.abstract_experiment_step import AbstractExperimentStep
+from pysatl_experiment.service.batch.writer.db_batch_item_writer import DbBatchItemWriter
+from pysatl_experiment.service.configuration.generation_only_config_parser import GenerationOnlyConfigParser
+from pysatl_experiment.service.generation.generation_only_deletion_step import GenerationOnlyDeletionStep
+from pysatl_experiment.service.generation.labelled_generation_step import LabelledGenerationStep
+from pysatl_experiment.service.planning.generation_only_experiment_planner import GenerationOnlyExperimentPlanner
+from pysatl_experiment.types.configuration.generation_only_experiment_config import GenerationOnlyExperimentConfig
+
+
+if TYPE_CHECKING:
+    from pysatl_experiment.cli.interactive.abstract_configuration_flow import AbstractConfigurationFlow
+
+
+class GenerationOnlyExperimentProvider(SQLAlchemyExperimentProvider[GenerationOnlyExperimentConfig]):
+    """Register configuration, execution, and cleanup of standalone generation."""
+
+    @property
+    @override
+    def kind(self) -> str:
+        """Return the registered kind."""
+        return "generation_only"
+
+    @override
+    def create_config_parser(self) -> GenerationOnlyConfigParser:
+        """Supply structural validation."""
+        return GenerationOnlyConfigParser()
+
+    @override
+    def storage_connection(self, config: GenerationOnlyExperimentConfig) -> str:
+        """Return the database containing the labelled samples."""
+        return config.storage_connection
+
+    @override
+    def owned_tables(self) -> Sequence[Table]:
+        """Declare only the labelled sample table."""
+        return (cast(Table, LabelledSampleORM.__table__),)
+
+    @override
+    def assemble(
+        self, config: GenerationOnlyExperimentConfig, sessions: SQLAlchemySessionManager, *, inspection: bool = False
+    ) -> AbstractExperimentFactory[GenerationOnlyExperimentConfig]:
+        """Build a planner and lazily supply the execution steps."""
+        samples = SQLAlchemyLabelledSampleDAO(sessions, missing_tables_empty=inspection)
+        generators = PysatlLabelledGeneratorFactory()
+        planner = GenerationOnlyExperimentPlanner(samples, generators)
+
+        def steps(execution_id: int | None) -> Mapping[str, AbstractExperimentStep]:
+            return {
+                "delete": GenerationOnlyDeletionStep(samples),
+                "generate": LabelledGenerationStep(
+                    generators, DbBatchItemWriter(samples.write_batch), BatchRunnerFactory(), progress=self._progress
+                ),
+            }
+
+        return ExperimentComponentsFactory(self.create_config_parser(), planner, steps)
+
+    @override
+    def create_configuration_flow(self) -> "AbstractConfigurationFlow":
+        """Supply an interactive dialog for labelled generation."""
+        from pysatl_experiment.cli.interactive.flows.generation_only_configuration_flow import (
+            GenerationOnlyConfigurationFlow,
+        )
+
+        return GenerationOnlyConfigurationFlow()

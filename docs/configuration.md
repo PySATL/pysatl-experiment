@@ -30,7 +30,7 @@ template, and output paths are based on the configuration directory.
 it, the runtime records a stable description of host, OS, processor, and Python.
 Use a new identity when relevant execution conditions change. Other experiment
 kinds can register their own lifecycle handlers; the new CLI currently registers
-time complexity, power, critical values, and efficiency. Docker uses the same `experiment` CLI by default.
+time complexity, power, critical values, efficiency, and standalone generation. Docker uses the same `experiment` CLI by default.
 
 
 ## Critical values with the library catalog
@@ -367,3 +367,45 @@ can be added, edited, or removed. The final review menu supports preview and
 returning to sections; validation runs before saving, with relative paths resolved
 against the destination file. See the [CLI guide](cli.md#create-and-edit-configurations)
 for controls, parameter input, cancellation, and script usage.
+
+## Labelled sample generation
+
+Use `generation_only` to build a dataset from one distribution without running
+criteria or producing reports. The normal distribution example is available in
+[YAML](../experiment_example/configs/generation_only/normal_generation_only.yaml) and
+[JSON](../experiment_example/configs/generation_only/normal_generation_only.json).
+
+```yaml
+experiment_type: generation_only
+experiment_name: normal_training
+storage_connection: sqlite:///training.sqlite
+run_mode: reuse
+generate:
+  seed: 42
+  sample_sizes: [50, 100]
+  samples_count: 100
+  write_batch_size: 25
+  parallel_workers: 2
+distribution:
+  distribution_type: normal
+  distribution_params:
+    mean: {type: random_uniform, low: -5, high: 5}
+    var: 1
+```
+
+This creates 100 samples of each size, 200 in total. Numeric arguments are
+constant. Each uniform argument is drawn independently for every sample.
+Both bounds must satisfy the generator's parameter constraints. Omitted
+arguments use generator defaults. Planning checks the installed generator
+before any overwrite.
+
+Each `labelled_sample` row contains the experiment name, series ID, size,
+zero-based index, distribution type, effective parameters as JSON, observation
+seed and binary observations. Decode the payload with
+`SampleBinaryCodec().decode(row.sample_payload, size=row.sample_size)` from
+`pysatl_experiment.persistence.sqlalchemy`.
+
+With `reuse`, increasing the count fills missing indices. Changing worker or
+batch settings preserves the series. Changing the seed, parameter rules or
+generator revision creates a new series. Use `overwrite` to replace all
+series for this name while retaining execution history.
