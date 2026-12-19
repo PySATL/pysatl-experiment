@@ -1,16 +1,42 @@
 """Bounded parallel execution with a context created once per worker."""
 
-from collections.abc import Callable, Generator, Iterable
+import logging
+from collections.abc import Callable, Generator, Iterable, Sequence
 from concurrent.futures import FIRST_COMPLETED, Executor, Future, ProcessPoolExecutor, ThreadPoolExecutor, wait
-from itertools import islice
+from dataclasses import dataclass
 from multiprocessing import get_context
 from threading import local
 from types import TracebackType
 from typing import Generic, Literal, TypeVar, cast
 
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
+
 
 C = TypeVar("C")
 R = TypeVar("R")
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class TaskFailure:
+    """
+    Record of a single failed task.
+
+    Attributes
+    ----------
+    index : int
+        Position of the failed task in the submitted task sequence.
+    error : Exception
+        Exception raised by the task.
+    """
+
+    index: int
+    error: Exception
+
+
+class TaskFailuresExceededError(RuntimeError):
+    """Raised when the share of failed tasks exceeds the configured threshold."""
 
 
 class _WorkerState(local):
@@ -66,6 +92,7 @@ class Scheduler(Generic[C]):
         self.max_pending = max_pending if max_pending is not None else 2 * max_workers
         self.context_factory = context_factory
         self.backend = backend
+        self.failures: list[TaskFailure] = []
         self._executor: Executor | None = None
 
     def __enter__(self) -> "Scheduler[C]":
@@ -115,28 +142,93 @@ class Scheduler(Generic[C]):
         """Submit one task; its context is supplied by the worker."""
         return self._running_executor().submit(_execute_task, task)
 
-    def iterate_results(self, tasks: Iterable[Callable[[C], R]]) -> Generator[R, None, None]:
+    def iterate_results(
+        self,
+        tasks: Iterable[Callable[[C], R]],
+        failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST,
+        failure_threshold: float = 0.01,
+    ) -> Generator[R, None, None]:
         """Lazily execute tasks with bounded buffering and yield ready results.
 
+        Parameters
+        ----------
+        tasks : Iterable[Callable[[C], R]]
+            Tasks to execute; each receives the worker-local context. When the
+            iterable has a length, it is used for the failure-threshold share;
+            otherwise the threshold check is skipped.
+        failure_policy : TaskFailurePolicy, default=TaskFailurePolicy.FAIL_FAST
+            ``FAIL_FAST`` re-raises the first task exception and aborts the
+            iteration. ``ISOLATE`` logs the exception, records it in
+            ``self.failures`` and continues with the remaining tasks.
+        failure_threshold : float, default=0.01
+            Maximum allowed share of failed tasks under the ``ISOLATE``
+            policy. When the observed share is higher, the remaining results are
+            still drained and ``TaskFailuresExceededError`` is raised after the
+            iteration completes.
+
+        Raises
+        ------
+        ValueError
+            If ``failure_threshold`` is outside the [0, 1] range.
+        TaskFailuresExceededError
+            If the share of failed tasks exceeds ``failure_threshold`` under
+            the ``ISOLATE`` policy.
+
+        Notes
+        -----
         Close the iterator when abandoning it early to cancel its pending work.
         Cancellation is best effort; tasks already running may still complete.
         """
+        if not 0.0 <= failure_threshold <= 1.0:
+            raise ValueError("failure_threshold must be in the [0, 1] range.")
+        total = len(tasks) if isinstance(tasks, Sequence) else None
+        self.failures = []
+
         executor = self._running_executor()
         source = iter(tasks)
-        pending: set[Future[R]] = set()
+        indexed_source = enumerate(source)
+        pending: dict[Future[R], int] = {}
+
+        def submit_next() -> bool:
+            try:
+                index, task = next(indexed_source)
+            except StopIteration:
+                return False
+            pending[executor.submit(_execute_task, task)] = index
+            return True
+
         try:
-            for task in islice(source, self.max_pending):
-                pending.add(executor.submit(_execute_task, task))
+            for _ in range(self.max_pending):
+                if not submit_next():
+                    break
             while pending:
-                done, pending = wait(pending, return_when=FIRST_COMPLETED)
+                done, _ = wait(set(pending), return_when=FIRST_COMPLETED)
                 for future in done:
-                    yield future.result()
-                    for task in islice(source, 1):
-                        pending.add(executor.submit(_execute_task, task))
+                    index = pending.pop(future)
+                    try:
+                        yield future.result()
+                    except Exception as exc:
+                        if failure_policy is TaskFailurePolicy.FAIL_FAST:
+                            raise
+                        logger.exception("Task %s failed; continuing with remaining tasks.", index)
+                        self.failures.append(TaskFailure(index=index, error=exc))
+                    submit_next()
         finally:
             for future in pending:
                 future.cancel()
 
-    def run(self, tasks: Iterable[Callable[[C], R]]) -> list[R]:
+        failed_count = len(self.failures)
+        if total and failed_count and failed_count / total > failure_threshold:
+            raise TaskFailuresExceededError(
+                f"{failed_count} of {total} tasks failed ({failed_count / total:.2%}), "
+                f"which exceeds the configured threshold ({failure_threshold:.2%})."
+            )
+
+    def run(
+        self,
+        tasks: Iterable[Callable[[C], R]],
+        failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST,
+        failure_threshold: float = 0.01,
+    ) -> list[R]:
         """Collect results in availability order; use iterate_results for streaming."""
-        return list(self.iterate_results(tasks))
+        return list(self.iterate_results(tasks, failure_policy=failure_policy, failure_threshold=failure_threshold))

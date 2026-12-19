@@ -14,6 +14,7 @@ from pysatl_experiment.service.abstract_batch_runner import AbstractBatchRunner
 from pysatl_experiment.service.abstract_item_processor import AbstractItemProcessor
 from pysatl_experiment.service.abstract_item_reader import AbstractItemReader
 from pysatl_experiment.service.abstract_item_writer import AbstractItemWriter
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 InputT = TypeVar("InputT")
@@ -51,6 +52,8 @@ class BatchRunner(AbstractBatchRunner):
     def __init__(
         self,
         scheduler: Scheduler[None] | None = None,
+        failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST,
+        failure_threshold: float = 0.01,
         write_batch_size: int = 1000,
         *,
         observer_factory: Callable[[], AbstractContextManager[AbstractBatchObserver]] | None = None,
@@ -59,6 +62,8 @@ class BatchRunner(AbstractBatchRunner):
             raise ValueError("write_batch_size must be a positive integer")
         self._observer_factory = observer_factory
         self._scheduler = scheduler
+        self._failure_policy = failure_policy
+        self._failure_threshold = failure_threshold
         self._write_batch_size = write_batch_size
 
     @overload
@@ -132,5 +137,9 @@ class BatchRunner(AbstractBatchRunner):
                 yield processor.process(item)
         else:
             tasks = (partial(_process_item, processor, item) for item in _read_items(reader))
-            with closing(self._scheduler.iterate_results(tasks)) as results:
+            with closing(
+                self._scheduler.iterate_results(
+                    tasks, failure_policy=self._failure_policy, failure_threshold=self._failure_threshold
+                )
+            ) as results:
                 yield from results

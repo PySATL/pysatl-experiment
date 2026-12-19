@@ -15,7 +15,8 @@ from uuid import uuid4
 
 import pytest
 
-from pysatl_experiment.parallel import Scheduler, no_context
+from pysatl_experiment.parallel import Scheduler, TaskFailuresExceededError, no_context
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 Backend = Literal["thread", "process"]
@@ -167,6 +168,84 @@ def test_input_is_lazy_and_submitted_work_is_bounded(max_pending: int | None) ->
         finally:
             results.close()
         assert produced == list(range(bound + 1))
+
+
+def _success_task(context: None) -> str:
+    return "ok"
+
+
+def _failing_task(context: None) -> int:
+    raise ValueError("Task failed")
+
+
+# Checks that a task failure is isolated, recorded and does not stop the remaining tasks.
+def test_isolate_policy_records_failure_and_continues() -> None:
+    tasks = [_success_task, _failing_task, _success_task]
+
+    with Scheduler(2, no_context, backend="thread") as scheduler:
+        results = scheduler.run(tasks, failure_policy=TaskFailurePolicy.ISOLATE, failure_threshold=0.5)
+
+    assert sorted(results, key=str) == sorted(["ok", "ok"], key=str)
+    assert len(scheduler.failures) == 1
+    assert scheduler.failures[0].index == 1
+    assert isinstance(scheduler.failures[0].error, ValueError)
+
+
+# Checks that new tasks are still submitted after a failure under the isolate policy.
+def test_isolate_policy_keeps_submitting_after_failure() -> None:
+    tasks = [_failing_task, _success_task, _success_task, _success_task]
+
+    with Scheduler(2, no_context, backend="thread") as scheduler:
+        results = scheduler.run(tasks, failure_policy=TaskFailurePolicy.ISOLATE, failure_threshold=1.0)
+
+    assert results == ["ok", "ok", "ok"]
+    assert len(scheduler.failures) == 1
+
+
+# Checks that the failure records are reset between iterate_results calls.
+def test_failures_are_reset_between_runs() -> None:
+    with Scheduler(2, no_context, backend="thread") as scheduler:
+        scheduler.run([_failing_task], failure_policy=TaskFailurePolicy.ISOLATE, failure_threshold=1.0)
+        assert len(scheduler.failures) == 1
+
+        scheduler.run([_success_task])
+        assert scheduler.failures == []
+
+
+# Checks that exceeding the failure threshold escalates to TaskFailuresExceededError after draining.
+def test_isolate_policy_escalates_when_threshold_exceeded() -> None:
+    tasks = [_failing_task, _failing_task, _success_task, _success_task]
+
+    with Scheduler(2, no_context, backend="thread") as scheduler:
+        with pytest.raises(TaskFailuresExceededError, match="2 of 4 tasks failed"):
+            scheduler.run(tasks, failure_policy=TaskFailurePolicy.ISOLATE, failure_threshold=0.25)
+
+    assert len(scheduler.failures) == 2
+
+
+# Checks that a failure share equal to the threshold does not escalate.
+def test_isolate_policy_allows_failures_at_threshold() -> None:
+    tasks = [_failing_task, _success_task, _success_task, _success_task]
+
+    with Scheduler(2, no_context, backend="thread") as scheduler:
+        results = scheduler.run(tasks, failure_policy=TaskFailurePolicy.ISOLATE, failure_threshold=0.25)
+
+    assert results == ["ok", "ok", "ok"]
+
+
+# Checks that out-of-range failure thresholds are rejected.
+@pytest.mark.parametrize("threshold", [-0.1, 1.1])
+def test_invalid_failure_threshold_raises_value_error(threshold: float) -> None:
+    scheduler = Scheduler(2, no_context, backend="thread")
+
+    with pytest.raises(ValueError, match="failure_threshold"):
+        list(scheduler.iterate_results([_success_task], failure_threshold=threshold))
+
+
+# Checks that the fail-fast policy remains the default and re-raises task exceptions.
+def test_fail_fast_policy_is_default() -> None:
+    with pytest.raises(ValueError, match="Task failed"), Scheduler(2, no_context, backend="thread") as scheduler:
+        scheduler.run([_success_task, _failing_task])
 
 
 def test_ready_results_do_not_wait_for_slow_tasks() -> None:

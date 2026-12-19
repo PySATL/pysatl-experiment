@@ -6,6 +6,7 @@ from pydantic import Field, field_validator
 
 from pysatl_experiment.types.configuration.config_model import ConfigModel
 from pysatl_experiment.types.configuration.constraints import PositiveInt
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 class CriticalValueExecutionConfig(ConfigModel):
@@ -15,6 +16,8 @@ class CriticalValueExecutionConfig(ConfigModel):
     read_batch_size: PositiveInt = 100
     write_batch_size: PositiveInt = 100
     parallel_workers: PositiveInt = 1
+    failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST
+    failure_threshold: float = 0.01
     catalog_max_statistics: PositiveInt = 100_000
 
     @field_validator("significance_levels")

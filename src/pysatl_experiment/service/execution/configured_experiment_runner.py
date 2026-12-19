@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import replace
@@ -14,6 +15,7 @@ from uuid import uuid4
 from typing_extensions import override
 
 from pysatl_experiment.exception.experiment_execution_error import ExperimentExecutionError
+from pysatl_experiment.loggers.context import ExperimentContextAdapter
 from pysatl_experiment.persistence.models.experiment_execution import ExperimentExecution
 from pysatl_experiment.service.abstract_config_parser import AbstractConfigParser
 from pysatl_experiment.service.abstract_experiment_executor import AbstractExperimentExecutor
@@ -68,6 +70,15 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
                 started_at=datetime.now(timezone.utc),
             )
             history.start(execution)
+            log = ExperimentContextAdapter(
+                logging.getLogger(__name__),
+                {
+                    "experiment_name": execution.experiment_name,
+                    "experiment_type": execution.experiment_type,
+                    "execution_id": execution.execution_id,
+                },
+            )
+            log.info("Experiment run started")
             try:
                 with self._runtime.open(config) as factory:
                     planner = factory.create_planner(config)
@@ -83,6 +94,13 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
                         )
                     )
             except BaseException as error:
+                step_statuses = getattr(self._executor, "step_statuses", None)
+                failed_steps = (
+                    sorted(name for name, status in step_statuses.items() if status.value == "failed")
+                    if isinstance(step_statuses, dict)
+                    else []
+                )
+                log.error("Experiment run failed", extra={"failed_steps": failed_steps})
                 failed = replace(execution, status="failed", finished_at=datetime.now(timezone.utc), error=format_exc())
                 try:
                     history.finish(failed)
@@ -93,6 +111,7 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
                 if isinstance(error, Exception):
                     raise ExperimentExecutionError(execution.execution_id, str(error)) from error
                 raise
+            log.info("Experiment run finished")
             try:
                 history.finish(
                     replace(execution, status="succeeded", finished_at=datetime.now(timezone.utc), report_paths=reports)

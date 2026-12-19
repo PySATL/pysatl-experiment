@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "pysatl-experiment"
-version = "0.3.0"  # TODO: proper version!!
+version = "0.3.0"
 description = "package for PySATL math statistics experiments"
 authors = ["PYSATL Team <pysatl@yahoo.com>"]
 license = "Apache License 2.0"
@@ -122,6 +122,9 @@ enable_error_code = ["explicit-override"]
 plugins = ["pydantic.mypy"]
 mypy_path = "src"
 ignore_missing_imports = true
+# Same-named modules in different test directories (e.g. conftest.py)
+# must not collide: resolve module names against the directory tree.
+explicit_package_bases = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
