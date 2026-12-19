@@ -9,6 +9,7 @@ from pysatl_experiment.factory.provider.efficiency_experiment_provider import Ef
 from pysatl_experiment.factory.provider.experiment_provider_registry import ExperimentProviderRegistry
 from pysatl_experiment.factory.provider.power_experiment_provider import PowerExperimentProvider
 from pysatl_experiment.factory.provider.time_complexity_experiment_provider import TimeComplexityExperimentProvider
+from pysatl_experiment.persistence.sqlalchemy.models.execution_step_orm import ExecutionStepORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_execution_orm import ExperimentExecutionORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_identity_orm import ExperimentIdentityORM
 from pysatl_experiment.persistence.sqlalchemy.models.generated_sample_orm import GeneratedSampleORM
@@ -33,6 +34,7 @@ def default_experiment_providers() -> ExperimentProviderRegistry:
     samples = cast(Table, GeneratedSampleORM.__table__)
     cleanup = SQLAlchemyExperimentDeletionDAO(
         (
+            cast(Table, ExecutionStepORM.__table__),
             cast(Table, ExperimentExecutionORM.__table__),
             *(table for table in tables if table is not samples),
             samples,

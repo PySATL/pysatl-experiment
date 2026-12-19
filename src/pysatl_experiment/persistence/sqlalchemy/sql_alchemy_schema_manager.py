@@ -6,6 +6,7 @@ from sqlalchemy import Table
 
 from pysatl_experiment.persistence.sqlalchemy.models.critical_value_reference_orm import CriticalValueReferenceORM
 from pysatl_experiment.persistence.sqlalchemy.models.efficiency_result_orm import EfficiencyResultORM
+from pysatl_experiment.persistence.sqlalchemy.models.execution_step_orm import ExecutionStepORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_execution_orm import ExperimentExecutionORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_identity_orm import ExperimentIdentityORM
 from pysatl_experiment.persistence.sqlalchemy.models.generated_sample_orm import GeneratedSampleORM
@@ -26,6 +27,7 @@ class SQLAlchemySchemaManager:
         GeneratedSampleORM.metadata.create_all(
             self._sessions.engine,
             tables=[
+                cast(Table, ExecutionStepORM.__table__),
                 cast(Table, ExperimentExecutionORM.__table__),
                 cast(Table, ExperimentIdentityORM.__table__),
                 cast(Table, GeneratedSampleORM.__table__),

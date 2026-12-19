@@ -161,6 +161,8 @@ class TimeComplexityExperimentPlanner(AbstractExperimentPlanner[TimeComplexityEx
                         config.generate.seed,
                         config.generate.write_batch_size,
                         config.generate.parallel_workers,
+                        config.generate.failure_policy,
+                        config.generate.failure_threshold,
                     ),
                 )
 

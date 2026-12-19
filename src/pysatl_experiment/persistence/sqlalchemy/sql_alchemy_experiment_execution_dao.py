@@ -15,8 +15,10 @@ from typing_extensions import override
 from pysatl_experiment.persistence.abstract_experiment_execution_dao import AbstractExperimentExecutionDAO
 from pysatl_experiment.persistence.models.data_batch import DataBatch
 from pysatl_experiment.persistence.models.experiment_execution import ExperimentExecution
+from pysatl_experiment.persistence.sqlalchemy.models.execution_step_orm import ExecutionStepORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_execution_orm import ExperimentExecutionORM
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
+from pysatl_experiment.types.step_status import StepStatus
 
 
 class SQLAlchemyExperimentExecutionDAO(AbstractExperimentExecutionDAO):
@@ -154,3 +156,21 @@ class SQLAlchemyExperimentExecutionDAO(AbstractExperimentExecutionDAO):
                 payload = {"experiment_name": experiment_name, "execution_id": rows[limit - 1].execution_id}
                 next_cursor = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode()
             return DataBatch(tuple(self._record(row) for row in rows[:limit]), next_cursor)
+
+    @override
+    def record_step(
+        self, execution: ExperimentExecution, position: int, step_id: str, status: StepStatus, total: int, failed: int
+    ) -> None:
+        """Record one lifecycle transition when step history is supported."""
+        with self._sessions.transaction() as session:
+            session.merge(
+                ExecutionStepORM(
+                    execution_id=self._key(execution.execution_id),
+                    experiment_name=execution.experiment_name,
+                    position=position,
+                    step_id=step_id,
+                    status=status.value,
+                    tasks_total=total,
+                    tasks_failed=failed,
+                )
+            )

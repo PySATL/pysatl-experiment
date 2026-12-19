@@ -308,3 +308,26 @@ def test_default_observer_lifecycle_and_explicit_override() -> None:
     runner.run(SequenceItemReader([4]), writer, observer=explicit)
     assert events == ["entered", "exited"]
     assert explicit.events == [("processed", 1), ("written", 1)]
+
+
+@pytest.mark.parametrize("workers", [1, 2])
+@pytest.mark.parametrize("threshold", [0.2, 0.25])
+def test_isolation_counts_streamed_inputs(workers: int, threshold: float) -> None:
+    from pysatl_experiment.factory.batch.batch_runner_factory import BatchRunnerFactory
+    from pysatl_experiment.parallel import TaskFailuresExceededError
+    from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
+
+    writer: RecordingWriter[int] = RecordingWriter()
+    reader = IterableItemReader(iter([1, 2, 3, 4]))
+    with BatchRunnerFactory(backend="thread").create(
+        write_batch_size=1,
+        parallel_workers=workers,
+        failure_policy=TaskFailurePolicy.ISOLATE,
+        failure_threshold=threshold,
+    ) as batch:
+        if threshold < 0.25:
+            with pytest.raises(TaskFailuresExceededError, match="1 of 4"):
+                batch.run(reader, writer, processor=FailOnThird())
+        else:
+            batch.run(reader, writer, processor=FailOnThird())
+    assert sorted(writer.batches) == [[1], [2], [4]]

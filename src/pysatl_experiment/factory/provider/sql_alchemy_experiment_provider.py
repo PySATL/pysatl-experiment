@@ -19,6 +19,7 @@ from pysatl_experiment.persistence.abstract_experiment_deletion_dao import Abstr
 from pysatl_experiment.persistence.abstract_experiment_execution_dao import AbstractExperimentExecutionDAO
 from pysatl_experiment.persistence.abstract_experiment_registry_dao import AbstractExperimentRegistryDAO
 from pysatl_experiment.persistence.models.experiment_registration import ExperimentRegistration
+from pysatl_experiment.persistence.sqlalchemy.models.execution_step_orm import ExecutionStepORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_execution_orm import ExperimentExecutionORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_identity_orm import ExperimentIdentityORM
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_experiment_deletion_dao import SQLAlchemyExperimentDeletionDAO
@@ -97,6 +98,7 @@ class SQLAlchemyExperimentProvider(
 
     def _tables(self) -> tuple[Table, ...]:
         return (
+            cast(Table, ExecutionStepORM.__table__),
             cast(Table, ExperimentExecutionORM.__table__),
             *self.owned_tables(),
             cast(Table, ExperimentIdentityORM.__table__),

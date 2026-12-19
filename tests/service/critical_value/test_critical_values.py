@@ -16,6 +16,7 @@ from pysatl_experiment.service.critical_value import CriticalValueCalculationSer
 from pysatl_experiment.types.configuration import CriterionConfig, ReportConfig
 from pysatl_experiment.types.critical_value import CalibrationIdentity, CriticalValueEstimate, CriticalValueSeries
 from pysatl_experiment.types.planning import CriticalValueReportTask, CriticalValueTask
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 @pytest.fixture
@@ -50,6 +51,7 @@ def test_calculation_delegates_all_missing_levels_once_and_reuses_saved_referenc
 ) -> None:
     backend = create_autospec(AbstractCriticalValueService, instance=True)
     backend.calculate.return_value = "saved-library-result"
+    task = replace(task, failure_policy=TaskFailurePolicy.ISOLATE, failure_threshold=0.25)
     operation = CriticalValueCalculationService(backend, references)
     operation.execute(task)
     backend.calculate.assert_called_once_with(
@@ -59,6 +61,8 @@ def test_calculation_delegates_all_missing_levels_once_and_reuses_saved_referenc
         maximum=20,
         write_batch_size=100,
         parallel_workers=1,
+        failure_policy=TaskFailurePolicy.ISOLATE,
+        failure_threshold=0.25,
     )
     assert references.write_batch.call_args.args[0] == [
         CriticalValueResultReference(
@@ -72,7 +76,14 @@ def test_calculation_delegates_all_missing_levels_once_and_reuses_saved_referenc
     extended = replace(task, significance_levels=(*task.significance_levels, Decimal("0.05")))
     operation.execute(extended)
     backend.calculate.assert_called_with(
-        task.series[0], (Decimal("0.05"),), read_batch_size=2, maximum=20, write_batch_size=100, parallel_workers=1
+        task.series[0],
+        (Decimal("0.05"),),
+        read_batch_size=2,
+        maximum=20,
+        write_batch_size=100,
+        parallel_workers=1,
+        failure_policy=TaskFailurePolicy.ISOLATE,
+        failure_threshold=0.25,
     )
 
 

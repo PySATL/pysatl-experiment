@@ -4,6 +4,7 @@ from pydantic import Field, field_validator
 
 from pysatl_experiment.types.configuration.config_model import ConfigModel
 from pysatl_experiment.types.configuration.constraints import NonNegativeInt, PositiveInt
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 class GenerationConfig(ConfigModel):
@@ -14,6 +15,8 @@ class GenerationConfig(ConfigModel):
     sample_sizes: list[PositiveInt] = Field(min_length=1)
     write_batch_size: PositiveInt = 1000
     parallel_workers: PositiveInt = 1
+    failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST
+    failure_threshold: float = Field(default=0.01, ge=0, le=1, strict=True)
 
     @field_validator("sample_sizes")
     @classmethod

@@ -126,6 +126,12 @@ Errors expose the allocated execution identifier. Abrupt process termination can
 leave the committed record `running`. Reuse and overwrite preserve attempts;
 only permanent deletion removes the experiment's execution history.
 
+The sequential executor reports transitions through the run's plan callback.
+SQLAlchemy stores one row per execution and plan position in
+`experiment_execution_step`. The caller counts observed processor outcomes
+within the active step and saves the totals at its terminal transition.
+See [Logging and task failures](logging.md) for recovery semantics.
+
 ### Planning and execution
 
 `AbstractExperimentPlanner` receives the typed configuration and reads saved

@@ -9,11 +9,13 @@ from typing_extensions import override
 
 from pysatl_experiment.parallel.buffered_saver import BufferedSaver
 from pysatl_experiment.parallel.scheduler import Scheduler
+from pysatl_experiment.parallel.task_outcomes import TaskOutcomes
 from pysatl_experiment.service.abstract_batch_observer import AbstractBatchObserver
 from pysatl_experiment.service.abstract_batch_runner import AbstractBatchRunner
 from pysatl_experiment.service.abstract_item_processor import AbstractItemProcessor
 from pysatl_experiment.service.abstract_item_reader import AbstractItemReader
 from pysatl_experiment.service.abstract_item_writer import AbstractItemWriter
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 InputT = TypeVar("InputT")
@@ -53,12 +55,18 @@ class BatchRunner(AbstractBatchRunner):
         scheduler: Scheduler[None] | None = None,
         write_batch_size: int = 1000,
         *,
+        failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST,
+        failure_threshold: float = 0.01,
         observer_factory: Callable[[], AbstractContextManager[AbstractBatchObserver]] | None = None,
     ) -> None:
         if isinstance(write_batch_size, bool) or not isinstance(write_batch_size, int) or write_batch_size <= 0:
             raise ValueError("write_batch_size must be a positive integer")
         self._observer_factory = observer_factory
         self._scheduler = scheduler
+        if not 0 <= failure_threshold <= 1:
+            raise ValueError("failure_threshold must be in the [0, 1] range.")
+        self._failure_policy = failure_policy
+        self._failure_threshold = failure_threshold
         self._write_batch_size = write_batch_size
 
     @overload
@@ -128,9 +136,21 @@ class BatchRunner(AbstractBatchRunner):
             # The overload without a processor requires matching input/output types.
             yield from cast(Iterator[OutputT], _read_items(reader))
         elif self._scheduler is None:
-            for item in _read_items(reader):
-                yield processor.process(item)
+            outcomes = TaskOutcomes()
+            for index, item in enumerate(_read_items(reader)):
+                try:
+                    result = processor.process(item)
+                except Exception:
+                    outcomes.handle_failure(index, self._failure_policy)
+                else:
+                    outcomes.record()
+                    yield result
+            outcomes.check(self._failure_threshold)
         else:
             tasks = (partial(_process_item, processor, item) for item in _read_items(reader))
-            with closing(self._scheduler.iterate_results(tasks)) as results:
+            with closing(
+                self._scheduler.iterate_results(
+                    tasks, failure_policy=self._failure_policy, failure_threshold=self._failure_threshold
+                )
+            ) as results:
                 yield from results
