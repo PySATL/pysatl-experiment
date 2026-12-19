@@ -268,33 +268,38 @@ critical-bound curves. Only the final PDF is retained.
 
 ## Power
 
-Новый тип `experiment_type: power` использует общую цепочку загрузки и разрешения
-путей. Примеры новой схемы: `experiment_example/configs/power/normal_power.yaml`
-и одноимённый JSON. Исторический файл с тем же именем хранится отдельно в
-`experiment_example/legacy/power/` и не поддерживается текущим CLI.
+Power experiments (`experiment_type: power`) use the standard configuration loader
+and path resolution rules. See `experiment_example/configs/power/normal_power.yaml`
+or `normal_power.json` in the same directory. The current CLI does not support
+the older JSON file in `experiment_example/legacy/power/`.
 
-В сценарии `hypothesis` — объект с `distribution_type` и `distribution_params`,
-описывающий H₀ для калибровки; `distribution` имеет такую же структуру и описывает
-генератор проверяемых выборок. Эти распределения могут принадлежать разным семействам.
-Критерии разрешаются относительно семейства H₀. Фиксированные параметры критерия
-проверяются на совместимость с генератором нулевой гипотезы.
+Each scenario defines two distributions using `distribution_type` and
+`distribution_params`. The `hypothesis` object specifies the null distribution
+(H₀) used for calibration. The `distribution` object specifies how to generate
+the samples to test. The two distributions can belong to different families.
+The framework resolves criteria against the H₀ family and checks that fixed
+criterion parameters are compatible with the null distribution generator.
 
-`execute` содержит `significance_levels`, `read_batch_size`, `write_batch_size`,
-`parallel_workers`, `calibration_min_samples` (по умолчанию 1000) и
-`catalog_max_statistics` (по умолчанию 100000). Минимум не может превышать максимум.
-Источник калибровки переиспользуется из библиотечного каталога той же БД.
-Если его нет, вычислительный шаг запускает библиотечный Монте-Карло с
-`calibration_min_samples` симуляциями, сохраняет распределение и кеширует границы.
-Существующий источник вне заданных ограничений считается ошибкой и не заменяется.
-Автоматическая калибровка использует генератор и параметры из `hypothesis`.
-Поле `generate.seed` управляет выборками проверяемого сценария. Чтобы задать seed
-для самой калибровки, заранее выполните `critical_value`. Критические границы
-сохраняются за экспериментом, и обновление каталога не меняет их при `reuse`.
+The `execute` section includes `significance_levels`, `read_batch_size`,
+`write_batch_size`, `parallel_workers`, `calibration_min_samples` (default 1,000),
+and `catalog_max_statistics` (default 100,000). The minimum cannot exceed the maximum.
 
-Шаблон `power_template` формирует график и таблицы; пример задаёт `output_format: pdf`.
-Интервалы Уилсона отражают только погрешность доли отклонений при фиксированной
-калибровке. Для оценки уровня теста можно добавить контрольный сценарий с генерацией
-под H₀ и отдельным seed относительно калибровочного эксперимента.
+The calculation step reuses calibration data from the library catalog in the
+same database. If no matching entry exists, the step runs `calibration_min_samples`
+Monte Carlo simulations using the generator and parameters from `hypothesis`.
+It saves the resulting distribution and caches the critical values. If an
+existing entry falls outside the configured limits, the step reports an error
+and leaves the entry unchanged.
+
+`generate.seed` controls the samples for the scenario under test. To set the
+calibration seed, run a `critical_value` experiment first. The experiment stores
+its own critical values, so catalog updates do not change them in `reuse` mode.
+
+The `power_template` report includes a plot and tables. The example uses
+`output_format: pdf`. Wilson intervals quantify only the sampling uncertainty
+in the rejection rate for a fixed calibration. To estimate the test's size,
+add a control scenario that generates samples under H₀ using a seed different
+from the calibration seed.
 
 ## Experiment identity and permanent deletion
 
