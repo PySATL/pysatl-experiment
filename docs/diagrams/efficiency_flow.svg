@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="864pt" height="568.8pt" viewBox="0 0 864 568.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 568.8
+L 864 568.8
+L 864 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 28.8 100.8
+L 604.8 100.8
+L 604.8 176.4
+L 28.8 176.4
+z
+" clip-path="url(#pba07f79424)" style="fill: #ffffff; stroke: #243746; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 28.8 100.8
+L 604.8 100.8
+L 604.8 131.04
+L 28.8 131.04
+z
+" clip-path="url(#pba07f79424)" style="fill: #edf3f7; stroke: #243746; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 28.8 205.2
+L 604.8 205.2
+L 604.8 280.8
+L 28.8 280.8
+z
+" clip-path="url(#pba07f79424)" style="fill: #ffffff; stroke: #243746; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 28.8 205.2
+L 604.8 205.2
+L 604.8 235.44
+L 28.8 235.44
+z
+" clip-path="url(#pba07f79424)" style="fill: #edf3f7; stroke: #243746; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 316.8 179.398828
+Q 316.8 190.79865 316.8 200.968635
+" clip-path="url(#pba07f79424)" style="fill: none; stroke: #205c80; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 319.2 196.168635
+L 316.8 200.968635
+L 314.4 196.168635
+z
+" clip-path="url(#pba07f79424)" style="fill: #205c80; stroke: #205c80; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 28.8 309.6
+L 604.8 309.6
+L 604.8 385.2
+L 28.8 385.2
+z
+" clip-path="url(#pba07f79424)" style="fill: #ffffff; stroke: #243746; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 28.8 309.6
+L 604.8 309.6
+L 604.8 339.84
+L 28.8 339.84
+z
+" clip-path="url(#pba07f79424)" style="fill: #edf3f7; stroke: #243746; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 316.8 283.798828
+Q 316.8 295.19865 316.8 305.368635
+" clip-path="url(#pba07f79424)" style="fill: none; stroke: #205c80; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 319.2 300.568635
+L 316.8 305.368635
+L 314.4 300.568635
+z
+" clip-path="url(#pba07f79424)" style="fill: #205c80; stroke: #205c80; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 28.8 414
+L 604.8 414
+L 604.8 489.6
+L 28.8 489.6
+z
+" clip-path="url(#pba07f79424)" style="fill: #ffffff; stroke: #243746; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 28.8 414
+L 604.8 414
+L 604.8 444.24
+L 28.8 444.24
+z
+" clip-path="url(#pba07f79424)" style="fill: #edf3f7; stroke: #243746; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 316.8 388.198828
+Q 316.8 399.59865 316.8 409.768635
+" clip-path="url(#pba07f79424)" style="fill: none; stroke: #205c80; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 319.2 404.968635
+L 316.8 409.768635
+L 314.4 404.968635
+z
+" clip-path="url(#pba07f79424)" style="fill: #205c80; stroke: #205c80; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 648 100.8
+L 835.2 100.8
+L 835.2 244.8
+L 648 244.8
+z
+" clip-path="url(#pba07f79424)" style="fill: #ffffff; stroke: #243746; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 648 100.8
+L 835.2 100.8
+L 835.2 131.04
+L 648 131.04
+z
+" clip-path="url(#pba07f79424)" style="fill: #edf3f7; stroke: #243746; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 19px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="28.8" y="37.336289" transform="rotate(-0 28.8 37.336289)">Efficiency: analysis of saved power results</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="28.8" y="65.958047" transform="rotate(-0 28.8 65.958047)">No sample-generation step is needed for this experiment kind</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="118.518047" transform="rotate(-0 37.44 118.518047)">Select and validate a successful power execution</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="151.073438" transform="rotate(-0 37.44 151.073438)">PowerCurveReader resolves the source; the planner checks scenario and levels.</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="222.918047" transform="rotate(-0 37.44 222.918047)">Delete owned efficiency estimates  [overwrite only]</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="255.473438" transform="rotate(-0 37.44 255.473438)">Source power results and their frozen calibration are preserved.</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="327.318047" transform="rotate(-0 37.44 327.318047)">Calculate efficiency estimates</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="359.873438" transform="rotate(-0 37.44 359.873438)">Read saved power curves; persist estimates and source execution identity.</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="431.718047" transform="rotate(-0 37.44 431.718047)">Build reports sequentially</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="464.273438" transform="rotate(-0 37.44 464.273438)">One task per configured report; HTML or PDF output.</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="656.64" y="118.518047" transform="rotate(-0 656.64 118.518047)">efficiency_result</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #243746" transform="translate(656.64 150.948281)">experiment_name + result_id</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #243746" transform="translate(656.64 164.448281)">source_execution_id</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #243746" transform="translate(656.64 177.948281)">estimate_json</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="28.8" y="535.859375" transform="rotate(-0 28.8 535.859375)">Source power history and aggregates are read through persistence abstractions; no new critical-value simulation is planned.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pba07f79424">
+   <rect x="0" y="0" width="864" height="568.8"/>
+  </clipPath>
+ </defs>
+</svg>

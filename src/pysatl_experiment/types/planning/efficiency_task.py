@@ -1,0 +1,16 @@
+"""Work assigned to the efficiency calculation step."""
+
+from dataclasses import dataclass
+
+from pysatl_experiment.types.efficiency.efficiency_curve import EfficiencyCurve
+from pysatl_experiment.types.planning.experiment_task import ExperimentTask
+
+
+@dataclass(frozen=True)
+class EfficiencyTask(ExperimentTask):
+    """Estimate one curve from known source selectors."""
+
+    experiment_name: str
+    curve: EfficiencyCurve
+    strategy: tuple[str, str]
+    min_power: float

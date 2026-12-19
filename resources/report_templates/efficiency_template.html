@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ report_name }} · Efficiency</title>
+  <style>
+    body { font: 14px sans-serif; color: #172033; margin: 2rem; }
+    section { margin: 2rem 0; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #c7d0db; padding: .4rem .7rem; text-align: right; }
+  </style>
+</head>
+<body>
+  <h1>{{ report_name }} · Efficiency</h1>
+  {% for task, estimate, chart in estimates %}
+  {% set series = task.curve.series[0] %}
+  <section>
+    <h2>{{ series.scenario_name }} · {{ series.criterion_spec.criterion_code }} · α = {{ task.curve.alpha }}</h2>
+    <p>Criterion ID {{ series.criterion_spec.criterion_id }}</p>
+    <p>Source {{ series.samples.experiment_name }} · Execution {{ task.curve.source_execution_id }}</p>
+    <p>{{ task.strategy[0] }} / {{ task.strategy[1] }} · ρ = {{ '%.6g' | format(estimate.rho) }}
+       · SE = {{ '%.6g' | format(estimate.standard_error) }}
+       · Approximate 95% CI [{{ '%.6g' | format(estimate.confidence_interval[0]) }},
+       {{ '%.6g' | format(estimate.confidence_interval[1]) }}]</p>
+    {% if chart %}<img src="{{ chart }}" alt="Empirical power by sample size" width="480">{% endif %}
+    <table>
+      <thead><tr><th>Sample size</th><th>Rejected</th><th>Trials</th><th>Power</th></tr></thead>
+      <tbody>
+        {% for point in estimate.points %}
+        <tr><td>{{ point.sample_size }}</td><td>{{ point.rejected_count }}</td>
+            <td>{{ point.samples_count }}</td><td>{{ '%.5f' | format(point.power) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endfor %}
+</body>
+</html>

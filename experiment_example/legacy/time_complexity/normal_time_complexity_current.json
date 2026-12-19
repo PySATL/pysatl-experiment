@@ -1,0 +1,120 @@
+{
+  "experiment_type": "time_complexity",
+  "experiment_name": "normal_10_criteria_timing_current",
+  "storage_connection": "sqlite:///normal_time_complexity_current.sqlite",
+  "run_mode": "reuse",
+  "generate": {
+    "generator_type": "standard",
+    "parallel_workers": 1,
+    "distributions": [
+      {
+        "distribution_type": "normal",
+        "distribution_params": {
+          "mean": 0,
+          "var": 1
+        }
+      }
+    ],
+    "sample_sizes": [
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048
+    ],
+    "samples_count": 100
+  },
+  "execute": {
+    "hypothesis": "normal",
+    "hypothesis_params": {
+      "mean": 0,
+      "var": 1
+    },
+    "criteria": [
+      {
+        "criterion_code": "SW",
+        "parameters": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      {
+        "criterion_code": "SF",
+        "parameters": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      {
+        "criterion_code": "AD",
+        "parameters": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      {
+        "criterion_code": "CVM",
+        "parameters": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      {
+        "criterion_code": "LILLIE",
+        "parameters": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      {
+        "criterion_code": "JB",
+        "parameters": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      {
+        "criterion_code": "DAP",
+        "parameters": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      {
+        "criterion_code": "DH",
+        "parameters": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      {
+        "criterion_code": "CS",
+        "parameters": {
+          "mean": 0,
+          "var": 1
+        }
+      },
+      {
+        "criterion_code": "EP",
+        "parameters": {
+          "mean": 0,
+          "var": 1
+        }
+      }
+    ],
+    "executor_type": "standard",
+    "monte_carlo_count": 100,
+    "parallel_workers": 1,
+    "write_batch_size": 20,
+    "significance_levels": [
+      0.05
+    ]
+  },
+  "report": {
+    "report_builder_type": "standard",
+    "report_mode": "with-chart",
+    "results_path": "experiment_example/reports/time_complexity"
+  }
+}
