@@ -59,14 +59,9 @@ later write fails, committed library data remains available for a retry. Storage
 failures are never treated as cache misses. Library operations use
 `AlchemyDatabase.run` for its transaction and writer coordination.
 
-The former custom decision method, persisting resolver, quantile override,
-bounded unit of work, SQL quantile implementation, and publication service have
-been removed. Reports use immutable native archives instead of duplicated local
-critical-bound tables. Older development databases containing only local bounds
-need a new calculation to create native archives and references; there is no
-automatic conversion of those rows.
+Reports read immutable archives from the criterion library. Databases with only
+local bounds require a fresh calculation to create archives and references.
 
-The experiment has no `AbstractCalibrationCatalogDAO` or `AbstractCriterionStatisticDAO`.
 Calibration access goes through `AbstractCalibrationResolver` and its criterion
 adapter. Power evaluates observed samples through the criterion abstraction in
 bounded, optionally parallel batches. Intermediate scalar values are transient;

@@ -39,5 +39,4 @@ check constraints and the separate SQLite files used for lock coordination.
 
 Overwrite preserves execution history, identity and registration. Permanent
 deletion removes owned rows and the registration, while keeping reports, the
-database file and the shared library catalog. The obsolete schema drawings are
-available in Git history.
+database file and the shared library catalog.

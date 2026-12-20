@@ -5086,4 +5086,4 @@ postgres = ["psycopg2"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<3.13"
-content-hash = "17346730a4a5fc80e5610b6fe7b3dab18792d240e728440f1233618f17c40d10"
+content-hash = "c0ef17ddc83a50a86b3f20f67f48410ef49a76e499f9af17c5cd3e49b6735395"

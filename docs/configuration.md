@@ -3,13 +3,6 @@
 For configuration creation, validation, plan inspection, and historical snapshot
 export, see the [CLI guide](cli.md).
 
-> Only configurations for the current `pysatl_experiment` architecture are supported.
-> Run them with `poetry run experiment run CONFIG`. The previous implementation
-> and its tests are available in Git history; the old package and CLI are not shipped.
-> Legacy configuration compatibility and automatic conversion are not provided.
-> Default checks target the current package and `tests`.
-
-
 ## Processor failures
 
 Generation and the power and critical-value calculation settings accept
@@ -17,7 +10,7 @@ Generation and the power and critical-value calculation settings accept
 See [Logging and task failures](logging.md) for an example of `isolate`,
 threshold semantics and the effects on reuse.
 
-## New time complexity runner
+## Time complexity
 
 ```bash
 poetry install
@@ -35,9 +28,7 @@ template, and output paths are based on the configuration directory.
 
 `--environment-id ID` supplies an explicit timing environment identity; without
 it, the runtime records a stable description of host, OS, processor, and Python.
-Use a new identity when relevant execution conditions change. Other experiment
-kinds can register their own lifecycle handlers; the new CLI currently registers
-time complexity, power, critical values, efficiency, and standalone generation. Docker uses the same `experiment` CLI by default.
+Use a new identity when relevant execution conditions change.
 
 
 ## Critical values with the library catalog
@@ -217,12 +208,9 @@ See the [CLI guide](cli.md) for all commands.
 
 ## Empirical critical-value experiments
 
-The new `critical_value` handler uses the same loading, path resolution,
-execution service and CLI as time complexity. New examples are
-`configs/critical_values/normal_critical_value.yaml` and its JSON counterpart.
-The older plural `normal_critical_values.json` is archived under
-`experiment_example/legacy/critical_values/`. It uses an unsupported schema and
-is not a duplicate JSON representation of the current example.
+See the critical-value example in
+[YAML](../experiment_example/configs/critical_values/normal_critical_value.yaml) or
+[JSON](../experiment_example/configs/critical_values/normal_critical_value.json).
 
 Configuration contains `generate`, associated `scenarios`, `execute`, and
 multiple `reports`. `execute.significance_levels` is a nonempty unique list of
@@ -277,8 +265,7 @@ critical-bound curves. Only the final PDF is retained.
 
 Power experiments (`experiment_type: power`) use the standard configuration loader
 and path resolution rules. See `experiment_example/configs/power/normal_power.yaml`
-or `normal_power.json` in the same directory. The current CLI does not support
-the older JSON file in `experiment_example/legacy/power/`.
+or `normal_power.json` in the same directory.
 
 Each scenario defines two distributions using `distribution_type` and
 `distribution_params`. The `hypothesis` object specifies the null distribution
@@ -310,7 +297,7 @@ from the calibration seed.
 
 ## Experiment identity and permanent deletion
 
-The new CLI registers a validated configuration before execution. An experiment
+The CLI registers a validated configuration before execution. An experiment
 name identifies one kind, configuration file, and database in the user registry;
 changing its kind, configuration location, or database under the same name is
 rejected, including in overwrite mode. Runtime factories also retain the name's
@@ -362,8 +349,7 @@ docker run --rm -it \
 ```
 
 Use the same mount location when registering, running, and deleting. `-it` allows
-interactive confirmation. `register CONFIG` accepts only the current configuration
-schema; legacy registrations and configurations are unsupported.
+interactive confirmation.
 
 
 ## Interactive creation

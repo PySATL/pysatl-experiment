@@ -30,7 +30,6 @@ scipy = ">=1.11.2"
 matplotlib = ">=3.8.0"
 jinja2 = ">=3.1.5"
 xhtml2pdf = ">=0.2.17"
-pandas = ">=2.2.1"
 sqlalchemy = ">=2.0.36"
 rich = "==15.0.0"
 click = ">=8.2.1"
@@ -83,9 +82,6 @@ experiment = "pysatl_experiment.cli.cli:cli"
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
-
-# [tool.poetry.requires-plugins]
-# poetry-dynamic-versioning = { version = ">=1.8.0,<2.0.0", extras = ["plugin"] }
 
 [tool.isort]
 line_length = 120

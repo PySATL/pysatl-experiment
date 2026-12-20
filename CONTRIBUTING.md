@@ -68,9 +68,7 @@ Run the hooks from the Poetry environment with `poetry run pre-commit run --all-
 * Multiline docstrings should be indented to the level of the first quote
 * Docstrings should follow the NumPy style configured in Ruff and mkdocstrings, with sections such as `Parameters`, `Returns`, and `Raises` as needed.
 
-Checks target `src/pysatl_experiment` and `tests`. The previous implementation
-and its tests are available in Git history. Legacy configuration compatibility
-is not supported.
+Checks target `src/pysatl_experiment` and `tests`.
 
 ### 3. Test if all type-hints are correct
 
