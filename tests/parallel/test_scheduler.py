@@ -181,7 +181,7 @@ def _failing_task(context: None) -> str:
 
 # Checks that a task failure is isolated, recorded and does not stop the remaining tasks.
 def test_isolate_policy_records_failure_and_continues() -> None:
-    tasks = [_success_task, _failing_task, _success_task]
+    tasks: list[Callable[[None], str]] = [_success_task, _failing_task, _success_task]
 
     with Scheduler(2, no_context, backend="thread") as scheduler:
         results = scheduler.run(tasks, failure_policy=TaskFailurePolicy.ISOLATE, failure_threshold=0.5)
@@ -194,7 +194,7 @@ def test_isolate_policy_records_failure_and_continues() -> None:
 
 # Checks that new tasks are still submitted after a failure under the isolate policy.
 def test_isolate_policy_keeps_submitting_after_failure() -> None:
-    tasks = [_failing_task, _success_task, _success_task, _success_task]
+    tasks: list[Callable[[None], str]] = [_failing_task, _success_task, _success_task, _success_task]
 
     with Scheduler(2, no_context, backend="thread") as scheduler:
         results = scheduler.run(tasks, failure_policy=TaskFailurePolicy.ISOLATE, failure_threshold=1.0)
@@ -215,7 +215,7 @@ def test_failures_are_reset_between_runs() -> None:
 
 # Checks that exceeding the failure threshold escalates to TaskFailuresExceededError after draining.
 def test_isolate_policy_escalates_when_threshold_exceeded() -> None:
-    tasks = [_failing_task, _failing_task, _success_task, _success_task]
+    tasks: list[Callable[[None], str]] = [_failing_task, _failing_task, _success_task, _success_task]
 
     with Scheduler(2, no_context, backend="thread") as scheduler:
         with pytest.raises(TaskFailuresExceededError, match="2 of 4 tasks failed"):
@@ -226,7 +226,7 @@ def test_isolate_policy_escalates_when_threshold_exceeded() -> None:
 
 # Checks that a failure share equal to the threshold does not escalate.
 def test_isolate_policy_allows_failures_at_threshold() -> None:
-    tasks = [_failing_task, _success_task, _success_task, _success_task]
+    tasks: list[Callable[[None], str]] = [_failing_task, _success_task, _success_task, _success_task]
 
     with Scheduler(2, no_context, backend="thread") as scheduler:
         results = scheduler.run(tasks, failure_policy=TaskFailurePolicy.ISOLATE, failure_threshold=0.25)
@@ -246,7 +246,8 @@ def test_invalid_failure_threshold_raises_value_error(threshold: float) -> None:
 # Checks that the fail-fast policy remains the default and re-raises task exceptions.
 def test_fail_fast_policy_is_default() -> None:
     with pytest.raises(ValueError, match="Task failed"), Scheduler(2, no_context, backend="thread") as scheduler:
-        scheduler.run([_success_task, _failing_task])
+        tasks: list[Callable[[None], str]] = [_success_task, _failing_task]
+        scheduler.run(tasks)
 
 
 def test_ready_results_do_not_wait_for_slow_tasks() -> None:

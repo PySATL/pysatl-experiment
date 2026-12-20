@@ -103,13 +103,13 @@ class CriticalValueExperimentProvider(SQLAlchemyExperimentProvider[CriticalValue
         results = SQLAlchemyCriticalValueReferenceDAO(sessions)
         generators, criteria = PysatlSampleGeneratorFactory(), PysatlCriterionFactory()
         calibrations = PysatlCalibrationIdentityResolver(criteria)
-        planner = CriticalValueExperimentPlanner(samples, generators, criteria, calibrations)
+        planner = CriticalValueExperimentPlanner(samples, generators, criteria, calibrations, atomic=sessions.atomic)
 
         def steps(execution_id: int | None) -> Mapping[str, AbstractExperimentStep]:
             if catalog is None:
                 raise RuntimeError("Execution components require an open criterion catalog")
-            calculations = PysatlCriticalValueService(catalog, criteria, samples, progress=self._progress)
             runners, converter = BatchRunnerFactory(), Xhtml2PDFConverter()
+            calculations = PysatlCriticalValueService(catalog, criteria, samples, runners, progress=self._progress)
             return {
                 "delete": CriticalValueDeletionStep(samples, results),
                 "generate": GenerationStep(
@@ -117,7 +117,7 @@ class CriticalValueExperimentProvider(SQLAlchemyExperimentProvider[CriticalValue
                     DbBatchItemWriter(samples.write_batch),
                     runners,
                     progress=self._progress,
-                    durable_writes=True,
+                    durable_writes=config.run_mode != "overwrite",
                 ),
                 "calculate_critical_values": CriticalValueExperimentStep(
                     CriticalValueCalculationService(calculations, results, progress=self._progress),

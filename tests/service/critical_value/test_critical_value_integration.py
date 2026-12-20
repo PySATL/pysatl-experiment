@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 from pypdf import PdfReader
 
+from pysatl_experiment.factory.batch.batch_runner_factory import BatchRunnerFactory
 from pysatl_experiment.factory.provider import CriticalValueExperimentProvider
 from pysatl_experiment.persistence.models import (
     CriticalValueResultReference,
@@ -210,7 +211,9 @@ def test_report_uses_accepted_library_source_and_survives_catalog_replacement(tm
             references = SQLAlchemyCriticalValueReferenceDAO(sessions)
             reference = references.read("critical", CriticalValueResultReference.key_for(series, Decimal("0.05")))
             assert reference is not None
-            calculations = PysatlCriticalValueService(catalog, criteria, SQLAlchemyGeneratedSampleDAO(sessions))
+            calculations = PysatlCriticalValueService(
+                catalog, criteria, SQLAlchemyGeneratedSampleDAO(sessions), BatchRunnerFactory()
+            )
             original = calculations.read(reference.calculation_id, series, Decimal("0.05"))
             assert original.samples_count == 9
             assert original.lower == pytest.approx(0.1)

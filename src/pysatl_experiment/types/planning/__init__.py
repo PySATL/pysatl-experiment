@@ -9,7 +9,9 @@ from pysatl_experiment.types.planning.efficiency_task import EfficiencyTask
 from pysatl_experiment.types.planning.experiment_plan import ExperimentPlan
 from pysatl_experiment.types.planning.experiment_plan_item import ExperimentPlanItem
 from pysatl_experiment.types.planning.experiment_task import ExperimentTask
+from pysatl_experiment.types.planning.generation_only_deletion_task import GenerationOnlyDeletionTask
 from pysatl_experiment.types.planning.generation_task import GenerationTask
+from pysatl_experiment.types.planning.labelled_generation_task import LabelledGenerationTask
 from pysatl_experiment.types.planning.plan_item_sequence import PlanItemSequence
 from pysatl_experiment.types.planning.power_deletion_task import PowerDeletionTask
 from pysatl_experiment.types.planning.power_report_task import PowerReportTask
@@ -23,6 +25,8 @@ from pysatl_experiment.types.planning.time_complexity_step_ids import TimeComple
 
 
 __all__ = [
+    "LabelledGenerationTask",
+    "GenerationOnlyDeletionTask",
     "EfficiencyDeletionTask",
     "EfficiencyReportTask",
     "EfficiencyTask",

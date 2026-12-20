@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from contextlib import nullcontext
 from typing import TYPE_CHECKING
 
 from typing_extensions import override
@@ -20,7 +21,7 @@ from pysatl_experiment.types.generation.resolved_generator_spec import ResolvedG
 from pysatl_experiment.types.planning.critical_value_deletion_task import CriticalValueDeletionTask
 from pysatl_experiment.types.planning.critical_value_report_task import CriticalValueReportTask
 from pysatl_experiment.types.planning.critical_value_task import CriticalValueTask
-from pysatl_experiment.types.planning.experiment_plan import ExperimentPlan
+from pysatl_experiment.types.planning.experiment_plan import AtomicScope, ExperimentPlan
 from pysatl_experiment.types.planning.experiment_plan_item import ExperimentPlanItem
 from pysatl_experiment.types.planning.generation_task import GenerationTask
 
@@ -39,7 +40,10 @@ class CriticalValueExperimentPlanner(AbstractExperimentPlanner[CriticalValueExpe
         generators: AbstractSampleGeneratorFactory,
         criteria: AbstractCriterionFactory,
         calibrations: AbstractCalibrationIdentityResolver,
+        *,
+        atomic: AtomicScope = nullcontext,
     ) -> None:
+        self._atomic = atomic
         self._ranges = CheckpointRangePlanner(samples)
         self._generators, self._criteria = generators, criteria
         self._calibrations = calibrations
@@ -50,7 +54,7 @@ class CriticalValueExperimentPlanner(AbstractExperimentPlanner[CriticalValueExpe
         generators = {scenario.name: self._generators.resolve(scenario.distribution) for scenario in config.scenarios}
         series = self._series(config, generators)
         empty = config.run_mode == "overwrite"
-        with ExperimentPlanBuilder() as work:
+        with ExperimentPlanBuilder(atomic=self._atomic) as work:
             if empty:
                 work.append(
                     ExperimentPlanItem(
@@ -81,6 +85,8 @@ class CriticalValueExperimentPlanner(AbstractExperimentPlanner[CriticalValueExpe
                         )
 
             work.extend(generation_items())
+            if empty:
+                work.seal_atomic_prefix()
             task = CriticalValueTask(
                 series,
                 tuple(config.execute.significance_levels),

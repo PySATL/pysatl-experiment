@@ -7,6 +7,7 @@ from sqlalchemy import Table
 from pysatl_experiment.factory.provider.critical_value_experiment_provider import CriticalValueExperimentProvider
 from pysatl_experiment.factory.provider.efficiency_experiment_provider import EfficiencyExperimentProvider
 from pysatl_experiment.factory.provider.experiment_provider_registry import ExperimentProviderRegistry
+from pysatl_experiment.factory.provider.generation_only_experiment_provider import GenerationOnlyExperimentProvider
 from pysatl_experiment.factory.provider.power_experiment_provider import PowerExperimentProvider
 from pysatl_experiment.factory.provider.time_complexity_experiment_provider import TimeComplexityExperimentProvider
 from pysatl_experiment.persistence.sqlalchemy.models.execution_step_orm import ExecutionStepORM
@@ -28,6 +29,7 @@ def default_experiment_providers() -> ExperimentProviderRegistry:
         CriticalValueExperimentProvider,
         PowerExperimentProvider,
         EfficiencyExperimentProvider,
+        GenerationOnlyExperimentProvider,
     )
     tables = tuple(dict.fromkeys(table for provider in provider_types for table in provider().owned_tables()))
     identity = cast(Table, ExperimentIdentityORM.__table__)

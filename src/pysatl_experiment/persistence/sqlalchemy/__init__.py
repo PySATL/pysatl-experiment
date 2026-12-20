@@ -19,6 +19,7 @@ from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_generated_sample_dao i
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_inspection_session_factory import (
     SQLAlchemyInspectionSessionFactory,
 )
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_labelled_sample_dao import SQLAlchemyLabelledSampleDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_power_result_dao import SQLAlchemyPowerResultDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_schema_manager import SQLAlchemySchemaManager
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
@@ -28,6 +29,7 @@ from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_time_complexity_result
 
 
 __all__ = [
+    "SQLAlchemyLabelledSampleDAO",
     "SQLAlchemyEfficiencyResultDAO",
     "SQLAlchemyExperimentRegistryDAO",
     "SQLAlchemyExperimentLock",

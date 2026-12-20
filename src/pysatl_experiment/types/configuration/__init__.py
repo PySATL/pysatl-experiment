@@ -12,6 +12,8 @@ from pysatl_experiment.types.configuration.distribution_config import Distributi
 from pysatl_experiment.types.configuration.efficiency_experiment_config import EfficiencyExperimentConfig
 from pysatl_experiment.types.configuration.file_config_source import FileConfigSource
 from pysatl_experiment.types.configuration.generation_config import GenerationConfig
+from pysatl_experiment.types.configuration.generation_only_experiment_config import GenerationOnlyExperimentConfig
+from pysatl_experiment.types.configuration.labelled_distribution_config import LabelledDistributionConfig
 from pysatl_experiment.types.configuration.loaded_config import LoadedConfig
 from pysatl_experiment.types.configuration.measurement_config import MeasurementConfig
 from pysatl_experiment.types.configuration.power_execution_config import PowerExecutionConfig
@@ -23,9 +25,13 @@ from pysatl_experiment.types.configuration.report_config import ReportConfig
 from pysatl_experiment.types.configuration.scenario_config import ScenarioConfig
 from pysatl_experiment.types.configuration.time_complexity_execution_config import TimeComplexityExecutionConfig
 from pysatl_experiment.types.configuration.time_complexity_experiment_config import TimeComplexityExperimentConfig
+from pysatl_experiment.types.configuration.uniform_parameter_config import UniformParameterConfig
 
 
 __all__ = [
+    "UniformParameterConfig",
+    "LabelledDistributionConfig",
+    "GenerationOnlyExperimentConfig",
     "EfficiencyExperimentConfig",
     "ConfigurationDraft",
     "CatalogEntry",

@@ -81,6 +81,11 @@ def test_postgres_run_reuse_overwrite_history_and_owned_deletion(
         assert result.exit_code == 0, result.output
         outcomes.append(json.loads(result.stdout))
     assert outcomes[0]["execution_id"] != outcomes[1]["execution_id"]
+    shown = invoke(tmp_path, "runs", "show", "postgres", outcomes[0]["execution_id"], "--json")
+    assert shown.exit_code == 0, shown.output
+    saved = make_url(json.loads(shown.stdout)["configuration"]["storage_connection"])
+    assert saved.password is None
+    assert saved.query == make_url(postgres_connection).query
     paths = [Path(path) for result in outcomes for path in result["report_paths"]]
     assert len(set(paths)) == len(paths) and all(path.is_file() for path in paths)
     values = json.loads(source.read_text())

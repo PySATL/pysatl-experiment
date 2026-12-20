@@ -3,12 +3,13 @@
 import base64
 import binascii
 import json
+from collections.abc import Sequence
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal, cast
 
-from sqlalchemy import inspect, select, update
+from sqlalchemy import insert, inspect, select, update
 from sqlalchemy.engine import CursorResult
 from typing_extensions import override
 
@@ -156,6 +157,28 @@ class SQLAlchemyExperimentExecutionDAO(AbstractExperimentExecutionDAO):
                 payload = {"experiment_name": experiment_name, "execution_id": rows[limit - 1].execution_id}
                 next_cursor = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode()
             return DataBatch(tuple(self._record(row) for row in rows[:limit]), next_cursor)
+
+    @override
+    def record_pending(self, execution: ExperimentExecution, items: Sequence[tuple[int, str]]) -> None:
+        """Insert new step identities in one transaction for each page."""
+        if not items:
+            return
+        with self._sessions.transaction() as session:
+            session.execute(
+                insert(ExecutionStepORM),
+                [
+                    {
+                        "execution_id": self._key(execution.execution_id),
+                        "experiment_name": execution.experiment_name,
+                        "position": position,
+                        "step_id": step_id,
+                        "status": StepStatus.PENDING.value,
+                        "tasks_total": 0,
+                        "tasks_failed": 0,
+                    }
+                    for position, step_id in items
+                ],
+            )
 
     @override
     def record_step(

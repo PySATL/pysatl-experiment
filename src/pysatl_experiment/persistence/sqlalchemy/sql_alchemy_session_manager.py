@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from contextvars import ContextVar
 
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.engine import URL
@@ -20,6 +21,7 @@ class SQLAlchemySessionManager:
         self._engine = create_engine(url)
         self._sessions = sessionmaker(self._engine, expire_on_commit=False)
         self._closed = False
+        self._group: ContextVar[Session | None] = ContextVar("write_group", default=None)
 
     @property
     def engine(self) -> Engine:
@@ -37,8 +39,24 @@ class SQLAlchemySessionManager:
             yield session
 
     @contextmanager
+    def atomic(self) -> Iterator[None]:
+        """Commit a group of sequential DAO writes together, flushing each batch."""
+        if self._group.get() is not None:
+            raise RuntimeError("Nested transaction groups are not supported")
+        with self.transaction() as session:
+            token = self._group.set(session)
+            try:
+                yield
+            finally:
+                self._group.reset(token)
+
+    @contextmanager
     def transaction(self) -> Iterator[Session]:
         """Commit on success, roll back on failure, and always close the session."""
+        if (group := self._group.get()) is not None:
+            yield group
+            group.flush()
+            return
         with self.session() as session, session.begin():
             # sqlite3 legacy transaction mode does not begin before SAVEPOINT.
             if self._engine.dialect.name == "sqlite":

@@ -4,10 +4,10 @@ from pathlib import Path
 
 import click
 from pydantic import JsonValue
-from sqlalchemy.engine import make_url
 
 from pysatl_experiment.cli.cli_application import CLIApplication
 from pysatl_experiment.cli.output import command_errors, emit_cursor, emit_json, emit_table, record_payload
+from pysatl_experiment.utils.storage_connection import public_connection
 
 
 @click.command("register")
@@ -55,7 +55,7 @@ def show(application: CLIApplication, name: str, as_json: bool) -> None:
     else:
         click.echo(f"Experiment: {name} ({registration.experiment_type})")
         click.echo(f"Configuration: {registration.config_path}")
-        click.echo(f"Database: {make_url(registration.storage_connection).render_as_string(hide_password=True)}")
+        click.echo(f"Database: {public_connection(registration.storage_connection)}")
         click.echo(
             f"Latest execution: {latest.execution_id} ({latest.status})" if latest else "No executions recorded."
         )
@@ -70,7 +70,7 @@ def delete(application: CLIApplication, name: str) -> None:
     registration = application.deletion.find(name)
     click.echo(f"Experiment: {registration.experiment_name} ({registration.experiment_type})")
     click.echo(f"Configuration: {registration.config_path}")
-    click.echo(f"Database: {make_url(registration.storage_connection).render_as_string(hide_password=True)}")
+    click.echo(f"Database: {public_connection(registration.storage_connection)}")
     click.echo("All experiment-owned database data and the configuration file will be deleted.")
     click.echo("Shared calibration catalog entries and generated report files will be preserved.")
     click.confirm("Delete this experiment?", default=False, abort=True)

@@ -27,6 +27,7 @@ from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 if TYPE_CHECKING:
+    from pysatl_experiment.factory.abstract_batch_runner_factory import AbstractBatchRunnerFactory
     from pysatl_experiment.factory.criterion.pysatl_criterion_factory import PysatlCriterionFactory
 
 
@@ -38,9 +39,11 @@ class PysatlCriticalValueService(AbstractCriticalValueService):
         database: AlchemyDatabase,
         criteria: PysatlCriterionFactory,
         samples: AbstractGeneratedSampleDAO,
+        runners: AbstractBatchRunnerFactory,
         *,
         progress: AbstractProgressObserver | None = None,
     ) -> None:
+        self._runners = runners
         self._progress = progress if progress is not None else NullProgressObserver()
         self._database, self._criteria, self._samples = database, criteria, samples
         self._uow = partial(AlchemyUnitOfWork, database.session_factory)
@@ -81,6 +84,7 @@ class PysatlCriticalValueService(AbstractCriticalValueService):
             series.samples,
             read_batch_size,
             maximum,
+            self._runners,
             write_batch_size=write_batch_size,
             parallel_workers=parallel_workers,
             failure_policy=failure_policy,

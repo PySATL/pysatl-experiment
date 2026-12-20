@@ -6,6 +6,7 @@ import click
 
 from pysatl_experiment.cli.cli_application import CLIApplication
 from pysatl_experiment.cli.output import command_errors, emit_cursor, emit_json, emit_table, record_payload
+from pysatl_experiment.utils.storage_connection import public_snapshot
 
 
 @click.group("runs")
@@ -55,7 +56,7 @@ def show_run(application: CLIApplication, name: str, execution_id: int, as_json:
     """Show the configuration snapshot, outcome, artifacts, and traceback of an attempt."""
     execution = application.inspection.execution(name, execution_id)
     payload = record_payload(execution)
-    payload["configuration"] = json.loads(execution.configuration_json)
+    payload["configuration"] = json.loads(public_snapshot(execution.configuration_json))
     payload.pop("configuration_json")
     if as_json:
         emit_json(payload)
@@ -70,4 +71,4 @@ def show_run(application: CLIApplication, name: str, execution_id: int, as_json:
         for path in execution.report_paths:
             click.echo(f"Report: {path}")
         if execution.error:
-            click.echo(execution.error)
+            click.echo(payload["error"])

@@ -9,6 +9,7 @@ from unittest.mock import create_autospec
 import pytest
 
 from pysatl_experiment.exception import GeneratorResolutionError
+from pysatl_experiment.exception.task_failures_exceeded_error import TaskFailuresExceededError
 from pysatl_experiment.factory import BatchRunnerFactory, PysatlSampleGeneratorFactory, TimeComplexityExperimentFactory
 from pysatl_experiment.factory.criterion.pysatl_criterion_factory import PysatlCriterionFactory
 from pysatl_experiment.persistence import AbstractGeneratedSampleDAO
@@ -16,8 +17,10 @@ from pysatl_experiment.persistence.models import GeneratedSample, GeneratedSampl
 from pysatl_experiment.persistence.queries import GeneratedSampleQuery
 from pysatl_experiment.service.batch import DbBatchItemWriter
 from pysatl_experiment.service.generation import GenerationKeyReader, GenerationStep, IndexedSampleGenerator
+from pysatl_experiment.service.generation.sample_generation_processor import SampleGenerationProcessor
 from pysatl_experiment.types.configuration import DistributionConfig, TimeComplexityExperimentConfig
 from pysatl_experiment.types.planning import ExperimentTask, GenerationTask
+from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 
 @pytest.fixture
@@ -170,3 +173,32 @@ def test_generation_reports_durability_only_for_explicit_commit_writers(task: Ge
         scope.persisted.assert_called_once_with(2)
     else:
         scope.persisted.assert_not_called()
+
+
+@pytest.mark.parametrize("workers", [1, 2])
+def test_generation_respects_isolation_threshold(
+    task: GenerationTask, workers: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = SampleGenerationProcessor.process
+
+    def flaky(self: SampleGenerationProcessor, item: GeneratedSampleKey) -> GeneratedSample:
+        if item.sample_index == 4:
+            raise ValueError("bad sample")
+        return original(self, item)
+
+    monkeypatch.setattr(SampleGenerationProcessor, "process", flaky)
+    records: list[GeneratedSample] = []
+    step = GenerationStep(
+        PysatlSampleGeneratorFactory(), DbBatchItemWriter(records.extend), BatchRunnerFactory(backend="thread")
+    )
+    isolated = replace(
+        task,
+        samples=replace(task.samples, sample_index_stop=13),
+        parallel_workers=workers,
+        failure_policy=TaskFailurePolicy.ISOLATE,
+        failure_threshold=0.1,
+    )
+    step.execute(isolated)
+    assert sorted(record.key.sample_index for record in records) == [3, *range(5, 13)]
+    with pytest.raises(TaskFailuresExceededError):
+        step.execute(replace(isolated, failure_threshold=0.09))

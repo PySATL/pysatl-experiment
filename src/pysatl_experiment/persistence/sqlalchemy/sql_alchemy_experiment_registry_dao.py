@@ -22,6 +22,7 @@ from pysatl_experiment.persistence.models.experiment_registration import Experim
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_registration_orm import ExperimentRegistrationORM
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_experiment_lock import SQLAlchemyExperimentLock
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
+from pysatl_experiment.utils.storage_connection import public_connection
 
 
 class SQLAlchemyExperimentRegistryDAO(AbstractExperimentRegistryDAO):
@@ -50,7 +51,11 @@ class SQLAlchemyExperimentRegistryDAO(AbstractExperimentRegistryDAO):
     @staticmethod
     def _record(row: ExperimentRegistrationORM) -> ExperimentRegistration:
         return ExperimentRegistration(
-            row.name, row.kind, Path(row.config_path), row.storage_connection, UUID(row.registration_id)
+            row.name,
+            row.kind,
+            Path(row.config_path),
+            public_connection(row.storage_connection),
+            UUID(row.registration_id),
         )
 
     @override
@@ -60,6 +65,7 @@ class SQLAlchemyExperimentRegistryDAO(AbstractExperimentRegistryDAO):
             return self._register(registration)
 
     def _register(self, registration: ExperimentRegistration) -> ExperimentRegistration:
+        registration = replace(registration, storage_connection=public_connection(registration.storage_connection))
         self._path.parent.mkdir(parents=True, exist_ok=True)
         with self._connection() as session:
             cast(Table, ExperimentRegistrationORM.__table__).create(session.connection(), checkfirst=True)
@@ -70,6 +76,7 @@ class SQLAlchemyExperimentRegistryDAO(AbstractExperimentRegistryDAO):
                     raise ValueError("Experiment name is already bound to another kind, configuration, or database")
                 if row.state == "deleting":
                     raise ValueError("Experiment deletion is in progress; retry delete before registering another run")
+                row.storage_connection = existing.storage_connection
                 return existing
             session.add(
                 ExperimentRegistrationORM(
