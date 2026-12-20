@@ -1100,8 +1100,8 @@ and start time. If history cannot be started, execution does not begin.</p>
 <p>Inside the runtime scope, the runner obtains the planner and step map, prepares
 the plan and executes it. It collects report paths and closes runtime resources
 before recording success. Runtime construction, execution and cleanup failures
-are recorded through the still-open history scope. Each history transition uses
-its own transaction.</p>
+are recorded through the still-open history scope. Run start and completion
+use independent transactions. Pending step rows are inserted in pages of up to 500 positions before work starts.</p>
 <p>Completion records <code>succeeded</code> or <code>failed</code>, finish time, report paths or traceback.
 Errors expose the allocated execution identifier. Abrupt process termination can
 leave the committed record <code>running</code>. Reuse and overwrite preserve attempts;
@@ -1119,13 +1119,25 @@ describe ranges and identities, not observation payloads. The representation
 allows future dependency metadata without imposing a fixed pipeline.</p>
 <p><code>ExperimentPlanBuilder</code> captures repeatable assignment segments;
 <code>PlanItemSequence</code> composes them without copying task objects. Built-in prepared
-plans retain no checkpoint-reader sessions. Memory scales with configuration
-dimensions and missing-range fragmentation, so plans themselves can grow large
-even though sample reading remains bounded.</p>
+plans retain no checkpoint-reader sessions. Streams of up to 1,024 entries
+stay in memory. Larger generation and measurement streams use pages of 1,024
+entries in private temporary files, with a separate offset index for random
+access. Their size on disk grows with checkpoint fragmentation. The builder
+writes only process-local objects and never opens user-provided plan files.
+Extensions using large snapshots must supply serializable metadata. Use
+<code>with planner.plan(config) as plan</code> to release pages after inspection or execution.
+Planning failures close partially built snapshots.</p>
 <p>Planning does not mutate stored state. An overwrite plan includes an explicit
 deletion task and computes later assignments against the expected cleared state.
 <code>SequentialExperimentExecutor</code> checks step registrations before executing tasks
 in plan order. Steps execute their assignments without planning other steps.</p>
+<p>A planner may mark an initial group of assignments with
+<code>ExperimentPlanBuilder.seal_atomic_prefix()</code>. The provider supplies the transaction
+scope. The SQLAlchemy generation planners use this for overwrite cleanup and
+replacement samples. DAO writes flush each batch into the same transaction.
+Step history is published after commit or rollback so a second SQLite writer
+cannot block the group. Rolled-back positions are marked failed. Calculations
+and report publication run after this transaction has committed.</p>
 <p>Inspection uses the same planner assembly in a separate scope. For SQLite,
 <code>SQLAlchemyInspectionSessionFactory</code> reads existing files in read-only mode and
 uses an empty transient connection when the file is absent. Inspection creates
@@ -1147,7 +1159,11 @@ active measurement. Reports execute sequentially.</p>
 external operations. Measurement assignment indexes retain range metadata.
 Reports retain aggregate records and chart curves, rather than raw observations.
 The criterion library requires a whole statistic population for catalog
-operations; <code>catalog_max_statistics</code> explicitly bounds that allocation.</p>
+operations. The provider injects the batch runner factory into the prepared
+statistic resolver. <code>catalog_max_statistics</code> bounds its result list. On 64-bit
+CPython, budget roughly 32 MiB per million floats for a list and its values,
+plus the library's working copies, batch buffers and workers. A smaller read
+batch reduces sample memory but does not shrink the final population.</p>
 <h3 id="scoped-execution-progress">Scoped execution progress<a class="headerlink" href="#scoped-execution-progress" title="Permanent link">&para;</a></h3>
 <p><code>AbstractProgressObserver.open</code> returns an <code>AbstractProgressScope</code> with separate
 notifications for accepted work (<code>advance</code>), confirmed persistence (<code>persisted</code>)

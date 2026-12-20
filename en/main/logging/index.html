@@ -740,7 +740,11 @@ batch runner invocation counts its completed processor calls, including
 failures, across all write buffers. With 100 inputs and a threshold of 0.01,
 one failure is tolerated and two exceed the threshold. The same rule applies
 to sequential processing and worker pools. Already committed writes survive
-a failure. An unfinished write buffer is flushed only on normal completion.</p>
+a failure. An unfinished write buffer is flushed only on normal completion.
+During overwrite, generated batches remain provisional until the whole
+generation group succeeds. They do not increment the per-batch durable
+counter. A failure within the allowed isolation threshold can still commit
+a partial set of samples. Use <code>reuse</code> to fill the remaining gaps.</p>
 <p>Isolation can leave gaps. A downstream step that requires a complete sample
 range or a complete power estimate can still fail. Incomplete power aggregates
 are left unsaved so that reuse can recompute them. Check failure counts before
@@ -751,7 +755,9 @@ the next run, including in existing databases. Earlier runs have no step rows.
 Each plan position starts as <code>pending</code>, becomes <code>running</code> and ends as <code>done</code>
 or <code>failed</code>. Terminal rows store processor counts. Steps without batch
 processing have zero counts. An abrupt exit can leave a running step without
-final counts. Inspect an execution with a bound execution ID using</p>
+final counts. During atomic overwrite, step transitions are deferred until
+the transaction ends. An abrupt exit can leave those positions pending.
+Inspect an execution with a bound execution ID using</p>
 <div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">position</span><span class="p">,</span><span class="w"> </span><span class="n">step_id</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">tasks_total</span><span class="p">,</span><span class="w"> </span><span class="n">tasks_failed</span>
 <span class="k">FROM</span><span class="w"> </span><span class="n">experiment_execution_step</span>
 <span class="k">WHERE</span><span class="w"> </span><span class="n">execution_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">:</span><span class="n">execution_id</span>

@@ -1179,7 +1179,11 @@ is performed. Repeat <code>run CONFIG</code> after a failure to continue missing
 There is no separate <code>resume</code> command.</p>
 <p>With <code>run_mode: overwrite</code>, the experiment's overwrite step removes its owned
 calculation state before recomputation. Registration and execution history are
-retained. Set this mode deliberately in the configuration.</p>
+retained. For built-in sample generation, cleanup and replacement batches
+commit together. A failed generation rolls them back. This transaction may
+hold the SQLite writer lock for the duration of generation. Later failures
+in calculation or reporting do not restore the previous data. Use <code>reuse</code> to
+continue from committed samples.</p>
 <p>Time complexity supports an explicit environment identity on both commands:</p>
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>plan<span class="w"> </span>configs/timing.yaml<span class="w"> </span>--environment-id<span class="w"> </span>laptop-baseline
 poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>run<span class="w"> </span>configs/timing.yaml<span class="w"> </span>--environment-id<span class="w"> </span>laptop-baseline
@@ -1288,9 +1292,17 @@ poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="
 <p>The default log level is WARNING. The CLI sets the root and handler levels.
 Logs go to stderr and optionally to a rotating JSON Lines file. Progress output
 stays separate. See <a href="../logging/">Logging and task failures</a> for event fields
-and failure counts.
-Configuration snapshots and detailed configuration output may contain database
-credentials; handle exported documents and captured output accordingly.</p>
+and failure counts.</p>
+<p>New registry entries and execution snapshots omit passwords embedded in
+<code>storage_connection</code> and the password, passwd, pwd, sslpassword, access_token
+and token query parameters. Configuration display, history display and export
+apply the same rule to older snapshots. Previously saved records and files
+are not rewritten retroactively.</p>
+<p>History lookup and deletion can use credentials from the registered source
+when the name, kind and database address still match. To work without the
+source file or to use an exported configuration, configure authentication
+through the database driver, for example a PostgreSQL password file.
+Keep source files and logs private. Custom fields may carry sensitive data.</p>
 <h2 id="moving-from-the-legacy-cli">Moving from the legacy CLI<a class="headerlink" href="#moving-from-the-legacy-cli" title="Permanent link">&para;</a></h2>
 <p>Only the current configuration schema is supported. The old package and
 <code>experiment-old</code> command are not shipped. The previous implementation and its

@@ -695,6 +695,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#labelled-sample-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Labelled sample generation
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1148,6 +1159,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#labelled-sample-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Labelled sample generation
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1199,7 +1221,7 @@ template, and output paths are based on the configuration directory.</p>
 it, the runtime records a stable description of host, OS, processor, and Python.
 Use a new identity when relevant execution conditions change. Other experiment
 kinds can register their own lifecycle handlers; the new CLI currently registers
-time complexity, power, critical values, and efficiency. Docker uses the same <code>experiment</code> CLI by default.</p>
+time complexity, power, critical values, efficiency, and standalone generation. Docker uses the same <code>experiment</code> CLI by default.</p>
 <h2 id="critical-values-with-the-library-catalog">Critical values with the library catalog<a class="headerlink" href="#critical-values-with-the-library-catalog" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pysatl_experiment<span class="w"> </span>run<span class="w"> </span>experiment_example/configs/critical_values/normal_critical_value.yaml
 </code></pre></div>
@@ -1563,6 +1585,46 @@ can be added, edited, or removed. The final review menu supports preview and
 returning to sections; validation runs before saving, with relative paths resolved
 against the destination file. See the <a href="../cli/#create-and-edit-configurations">CLI guide</a>
 for controls, parameter input, cancellation, and script usage.</p>
+<h2 id="labelled-sample-generation">Labelled sample generation<a class="headerlink" href="#labelled-sample-generation" title="Permanent link">&para;</a></h2>
+<p>Use <code>generation_only</code> to build a dataset from one distribution without running
+criteria or producing reports. The normal distribution example is available in
+<a href="../experiment_example/configs/generation_only/normal_generation_only.yaml">YAML</a> and
+<a href="../experiment_example/configs/generation_only/normal_generation_only.json">JSON</a>.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">experiment_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">generation_only</span>
+<span class="nt">experiment_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">normal_training</span>
+<span class="nt">storage_connection</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sqlite:///training.sqlite</span>
+<span class="nt">run_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reuse</span>
+<span class="nt">generate</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">42</span>
+<span class="w">  </span><span class="nt">sample_sizes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">50</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">100</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">samples_count</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span>
+<span class="w">  </span><span class="nt">write_batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">25</span>
+<span class="w">  </span><span class="nt">parallel_workers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="nt">distribution</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">distribution_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">normal</span>
+<span class="w">  </span><span class="nt">distribution_params</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">mean</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">random_uniform</span><span class="p p-Indicator">,</span><span class="nt"> low</span><span class="p">:</span><span class="w"> </span><span class="nv">-5</span><span class="p p-Indicator">,</span><span class="nt"> high</span><span class="p">:</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">}</span>
+<span class="w">    </span><span class="nt">var</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+</code></pre></div>
+<p>This creates 100 samples of each size, 200 in total. Numeric arguments are
+constant. Each uniform argument is drawn independently for every sample.
+Uniform rules now use the <code>labelled-v2</code> series identifier. Earlier <code>labelled-v1</code>
+rows may contain the lower bound for every draw. Reuse creates a separate
+series and leaves old rows untouched. Select the current series ID when
+reading a mixed database or back up the data and use overwrite to regenerate
+the experiment. Constant-only configurations keep their original identifiers.
+Both bounds must satisfy the generator's parameter constraints. Omitted
+arguments use generator defaults. Planning checks the installed generator
+before any overwrite.</p>
+<p>Each <code>labelled_sample</code> row contains the experiment name, series ID, size,
+zero-based index, distribution type, effective parameters as JSON, observation
+seed and binary observations. Decode the payload with
+<code>SampleBinaryCodec().decode(row.sample_payload, size=row.sample_size)</code> from
+<code>pysatl_experiment.persistence.sqlalchemy</code>.</p>
+<p>With <code>reuse</code>, increasing the count fills missing indices. Changing worker or
+batch settings preserves the series. Changing the seed, parameter rules or
+generator revision creates a new series. Use <code>overwrite</code> to replace all
+series for this name while retaining execution history.</p>
 
 
 

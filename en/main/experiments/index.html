@@ -591,6 +591,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#generate-a-standalone-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generate a standalone dataset
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#inspect-and-repeat" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -686,6 +697,17 @@
     <span class="md-ellipsis">
       
         4. Measure statistic performance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#generate-a-standalone-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generate a standalone dataset
       
     </span>
   </a>
@@ -791,6 +813,12 @@ poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="
 <p>Configure the same criteria and relevant distributions to study calculation
 cost. Timing execution uses independent process sessions. Keep the measurement
 environment stable when comparing results.</p>
+<h2 id="generate-a-standalone-dataset">Generate a standalone dataset<a class="headerlink" href="#generate-a-standalone-dataset" title="Permanent link">&para;</a></h2>
+<p>For <a href="../configuration/#labelled-sample-generation">labelled samples</a>, run a separate experiment.</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>init<span class="w"> </span>configs/training.yaml<span class="w"> </span>--type<span class="w"> </span>generation_only
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>plan<span class="w"> </span>configs/training.yaml
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>run<span class="w"> </span>configs/training.yaml
+</code></pre></div>
 <h2 id="inspect-and-repeat">Inspect and repeat<a class="headerlink" href="#inspect-and-repeat" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>list
 poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>runs<span class="w"> </span>list<span class="w"> </span>critical
