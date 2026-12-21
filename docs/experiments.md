@@ -99,8 +99,7 @@ records a new execution attempt. Reports are separate artifacts for each run.
 
 See the [CLI guide](cli.md) for history inspection and configuration recovery,
 and [Configuration](configuration.md) for detailed settings and the repository's
-larger examples. Legacy configurations are unsupported; create configurations
-with the current CLI rather than using the archived schema.
+larger examples.
 
 ## Numeric batch optimization
 
@@ -110,12 +109,6 @@ current batch and scalar state. Rejection boundaries remain strict, and the
 running mean preserves the original operation order without `fastmath`.
 Power batches of at most 8 values and report windows of at most 16 values use
 Python loops to avoid NumPy conversion and JIT dispatch overhead.
-
-Reproduce the comparison with:
-
-```bash
-poetry run python scripts/benchmark_numba.py
-```
 
 The benchmark compares the original loops with the production dispatch paths,
 including conversion of Python lists into float64 arrays. Each steady timing is
@@ -145,7 +138,7 @@ running mean. Subsequent processes can reuse the disk cache; first-call
 latencies depend on environment, input types, and cache state. Short runs can
 therefore be slower despite faster steady numeric loops.
 
-The script also evaluates an experimental finite-value scan without enabling
+The benchmark also evaluated an experimental finite-value scan without enabling
 it in `Sample`. At 100000 observations, including the existing immutable-buffer
 copy, it took 50.63 µs versus NumPy's 30.13 µs. Sample validation continues to
-use NumPy. Full measurements are in [numba_benchmark.json](numba_benchmark.json).
+use NumPy.

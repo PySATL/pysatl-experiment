@@ -11,9 +11,7 @@ criteria using normal control samples and a uniform alternative. The control
 checks empirical rejection rates when H₀ holds; the alternative measures the
 ability to detect a different distribution family.
 
-Only current configurations are supported. See the [example index](README.md) for
-ready-to-run JSON/YAML files. Files in [legacy/](legacy/README.md) are historical
-references and cannot be run with the current CLI.
+See the [example index](README.md) for ready-to-run JSON and YAML files.
 
 ## Prepare three configuration files
 

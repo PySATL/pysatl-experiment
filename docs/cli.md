@@ -1,8 +1,8 @@
 # Command-line interface
 
 The `experiment` command manages configuration files, named experiments, and
-individual execution attempts. It supports time complexity, critical-value,
-and power experiments through the same interface.
+individual execution attempts. Built-in experiment types are `critical_value`,
+`power`, `efficiency`, `time_complexity`, and `generation_only`.
 
 Run commands with `poetry run experiment` after installing the project. The
 module entry point is equivalent:
@@ -42,7 +42,7 @@ its normal text or JSON result. The overall bar counts completed plan assignment
 and names the current step. Empty plans show `No work`, and failed execution shows
 `Failed` without counting the unsuccessful assignment as complete.
 
-All three built-in kinds display internal work through a shared observer:
+The shared progress observer tracks work within a step.
 
 | Operation | Completed work | Confirmed saved work |
 | --- | --- | --- |
@@ -142,7 +142,6 @@ open an experiment database, or generate reports.
 Interactive initialization requires a terminal, including in Docker (use a TTY).
 For scripts and redirected input, use `init CONFIG --type KIND` without
 `--interactive`. The `--type` option is required in this noninteractive mode.
-The interactive flag now opens the wizard instead of the previous editor flow.
 
 Edit the resulting YAML or JSON for subsequent changes. Experiment-specific
 settings stay in the configuration rather than in a large collection of CLI
@@ -369,23 +368,3 @@ when the name, kind and database address still match. To work without the
 source file or to use an exported configuration, configure authentication
 through the database driver, for example a PostgreSQL password file.
 Keep source files and logs private. Custom fields may carry sensitive data.
-
-## Moving from the legacy CLI
-
-Only the current configuration schema is supported. The old package and
-`experiment-old` command are not shipped. The previous implementation and its
-tests are available in Git history; no legacy reader or automatic configuration
-converter is provided. Create a current configuration with
-`init CONFIG --type TYPE` and configure it for your experiment.
-
-| Legacy command | New workflow |
-| --- | --- |
-| `create NAME` | `init CONFIG --type TYPE` |
-| `configure NAME ...` | Edit CONFIG, then `validate CONFIG` |
-| `show NAME` | `config show CONFIG` for settings; `show NAME` for registration |
-| `available-criteria -d FAMILY` | `catalog criteria --hypothesis FAMILY` |
-| `build-and-run NAME` | `run CONFIG` |
-
-The new CLI also adds explicit planning, registry management, execution history,
-and configuration export. The existing `run CONFIG`, `register CONFIG`, and
-confirmed `delete NAME` interfaces are retained.

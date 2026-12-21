@@ -1,7 +1,6 @@
 # Running experiments in Docker
 
-The image runs the current `experiment` CLI as a non-root user. Only current
-configuration files are supported; the old package and CLI are not included.
+The image runs the `experiment` CLI as a non-root user.
 
 ## Build and inspect
 

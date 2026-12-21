@@ -11,9 +11,8 @@ Start with the [CLI quick start](cli.md#quick-start), then follow the [experimen
 - **critical_value** - Calculate critical values for statistical tests
 - **power** - Evaluate statistical power of tests
 - **time_complexity** - Measure performance and time complexity
-
-Only the current configuration schema is supported. The previous implementation,
-including **generation_only**, is available in Git history.
+- **efficiency** - Estimate Hodges–Lehmann efficiency from saved power results
+- **generation_only** - Generate labelled samples with fixed or random parameters
 
 ## Documentation
 
