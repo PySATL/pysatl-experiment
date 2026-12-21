@@ -825,8 +825,7 @@
 
 
 <h1 id="running-experiments-in-docker">Running experiments in Docker<a class="headerlink" href="#running-experiments-in-docker" title="Permanent link">&para;</a></h1>
-<p>The image runs the current <code>experiment</code> CLI as a non-root user. Only current
-configuration files are supported; the old package and CLI are not included.</p>
+<p>The image runs the <code>experiment</code> CLI as a non-root user.</p>
 <h2 id="build-and-inspect">Build and inspect<a class="headerlink" href="#build-and-inspect" title="Permanent link">&para;</a></h2>
 <p>From the repository root, select a local image tag and build using the committed dependency lock file:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">PYSATL_EXPERIMENT_IMAGE</span><span class="o">=</span>pysatl-experiment:local

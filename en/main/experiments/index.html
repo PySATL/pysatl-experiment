@@ -830,8 +830,7 @@ Repeat <code>run CONFIG</code> in reuse mode to fill missing checkpoints; each i
 records a new execution attempt. Reports are separate artifacts for each run.</p>
 <p>See the <a href="../cli/">CLI guide</a> for history inspection and configuration recovery,
 and <a href="../configuration/">Configuration</a> for detailed settings and the repository's
-larger examples. Legacy configurations are unsupported; create configurations
-with the current CLI rather than using the archived schema.</p>
+larger examples.</p>
 <h2 id="numeric-batch-optimization">Numeric batch optimization<a class="headerlink" href="#numeric-batch-optimization" title="Permanent link">&para;</a></h2>
 <p>Power rejection counting and timing-report running means use private static
 Numba kernels with <code>@jit(nopython=True, cache=True)</code>. Kernels receive only the
@@ -839,9 +838,6 @@ current batch and scalar state. Rejection boundaries remain strict, and the
 running mean preserves the original operation order without <code>fastmath</code>.
 Power batches of at most 8 values and report windows of at most 16 values use
 Python loops to avoid NumPy conversion and JIT dispatch overhead.</p>
-<p>Reproduce the comparison with:</p>
-<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>scripts/benchmark_numba.py
-</code></pre></div>
 <p>The benchmark compares the original loops with the production dispatch paths,
 including conversion of Python lists into float64 arrays. Each steady timing is
 the median of seven repeats after warmup. Inputs are deterministic. It excludes
@@ -912,10 +908,10 @@ power counting (including Numba initialization) and 0.039 seconds for the
 running mean. Subsequent processes can reuse the disk cache; first-call
 latencies depend on environment, input types, and cache state. Short runs can
 therefore be slower despite faster steady numeric loops.</p>
-<p>The script also evaluates an experimental finite-value scan without enabling
+<p>The benchmark also evaluated an experimental finite-value scan without enabling
 it in <code>Sample</code>. At 100000 observations, including the existing immutable-buffer
 copy, it took 50.63 µs versus NumPy's 30.13 µs. Sample validation continues to
-use NumPy. Full measurements are in <a href="numba_benchmark.json">numba_benchmark.json</a>.</p>
+use NumPy.</p>
 
 
 

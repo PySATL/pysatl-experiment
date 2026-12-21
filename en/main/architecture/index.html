@@ -952,8 +952,8 @@
 <p><code>pysatl_experiment</code> separates component assembly, configuration, planning,
 execution and persistence. Experiment kinds share lifecycle mechanisms while
 supplying their own configuration models, planners and steps. The built-in
-providers cover time complexity, critical values, power and efficiency; these
-are registrations, not a closed list of experiment designs.</p>
+providers cover time complexity, critical values, power, efficiency and labelled
+sample generation. Register additional providers to extend the framework.</p>
 <p>This page describes implementation responsibilities and extension contracts.
 Installation and commands are covered in the <a href="../cli/">CLI guide</a> and
 <a href="../cli/#quick-start">Quick Start</a>. Configuration fields
@@ -1236,6 +1236,11 @@ remove stray rows under the same globally unique name.</p>
 <td>Efficiency</td>
 <td>The planner selects a successful power execution and validates source curves. <code>efficiency_result</code> stores estimates and source execution identity. No observation-generation stage is required.</td>
 <td><a href="../diagrams/efficiency_flow.svg">Efficiency</a></td>
+</tr>
+<tr>
+<td>Generation only</td>
+<td><code>labelled_sample</code> stores observations, effective distribution parameters and seeds. The experiment ends after generation.</td>
+<td><a href="../configuration/#labelled-sample-generation">Configuration</a></td>
 </tr>
 </tbody>
 </table>

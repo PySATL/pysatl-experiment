@@ -425,10 +425,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#new-time-complexity-runner" class="md-nav__link">
+  <a href="#time-complexity" class="md-nav__link">
     <span class="md-ellipsis">
       
-        New time complexity runner
+        Time complexity
       
     </span>
   </a>
@@ -889,10 +889,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#new-time-complexity-runner" class="md-nav__link">
+  <a href="#time-complexity" class="md-nav__link">
     <span class="md-ellipsis">
       
-        New time complexity runner
+        Time complexity
       
     </span>
   </a>
@@ -1193,19 +1193,12 @@
 <h1 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h1>
 <p>For configuration creation, validation, plan inspection, and historical snapshot
 export, see the <a href="../cli/">CLI guide</a>.</p>
-<blockquote>
-<p>Only configurations for the current <code>pysatl_experiment</code> architecture are supported.
-Run them with <code>poetry run experiment run CONFIG</code>. The previous implementation
-and its tests are available in Git history; the old package and CLI are not shipped.
-Legacy configuration compatibility and automatic conversion are not provided.
-Default checks target the current package and <code>tests</code>.</p>
-</blockquote>
 <h2 id="processor-failures">Processor failures<a class="headerlink" href="#processor-failures" title="Permanent link">&para;</a></h2>
 <p>Generation and the power and critical-value calculation settings accept
 <code>failure_policy</code> (default <code>fail_fast</code>) and <code>failure_threshold</code> (default <code>0.01</code>).
 See <a href="../logging/">Logging and task failures</a> for an example of <code>isolate</code>,
 threshold semantics and the effects on reuse.</p>
-<h2 id="new-time-complexity-runner">New time complexity runner<a class="headerlink" href="#new-time-complexity-runner" title="Permanent link">&para;</a></h2>
+<h2 id="time-complexity">Time complexity<a class="headerlink" href="#time-complexity" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>install
 poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>run<span class="w"> </span>experiment_example/configs/time_complexity/normal_time_complexity.yaml
 <span class="c1"># Equivalent entry point:</span>
@@ -1219,9 +1212,7 @@ the selected experiment's stored data before recomputation. Relative storage,
 template, and output paths are based on the configuration directory.</p>
 <p><code>--environment-id ID</code> supplies an explicit timing environment identity; without
 it, the runtime records a stable description of host, OS, processor, and Python.
-Use a new identity when relevant execution conditions change. Other experiment
-kinds can register their own lifecycle handlers; the new CLI currently registers
-time complexity, power, critical values, efficiency, and standalone generation. Docker uses the same <code>experiment</code> CLI by default.</p>
+Use a new identity when relevant execution conditions change.</p>
 <h2 id="critical-values-with-the-library-catalog">Critical values with the library catalog<a class="headerlink" href="#critical-values-with-the-library-catalog" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pysatl_experiment<span class="w"> </span>run<span class="w"> </span>experiment_example/configs/critical_values/normal_critical_value.yaml
 </code></pre></div>
@@ -1458,12 +1449,9 @@ poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="
 </code></pre></div>
 <p>See the <a href="../cli/">CLI guide</a> for all commands.</p>
 <h2 id="empirical-critical-value-experiments">Empirical critical-value experiments<a class="headerlink" href="#empirical-critical-value-experiments" title="Permanent link">&para;</a></h2>
-<p>The new <code>critical_value</code> handler uses the same loading, path resolution,
-execution service and CLI as time complexity. New examples are
-<code>configs/critical_values/normal_critical_value.yaml</code> and its JSON counterpart.
-The older plural <code>normal_critical_values.json</code> is archived under
-<code>experiment_example/legacy/critical_values/</code>. It uses an unsupported schema and
-is not a duplicate JSON representation of the current example.</p>
+<p>See the critical-value example in
+<a href="../experiment_example/configs/critical_values/normal_critical_value.yaml">YAML</a> or
+<a href="../experiment_example/configs/critical_values/normal_critical_value.json">JSON</a>.</p>
 <p>Configuration contains <code>generate</code>, associated <code>scenarios</code>, <code>execute</code>, and
 multiple <code>reports</code>. <code>execute.significance_levels</code> is a nonempty unique list of
 exact decimals in (0, 1), with at most ten fractional decimal places, matching
@@ -1508,8 +1496,7 @@ critical-bound curves. Only the final PDF is retained.</p>
 <h2 id="power">Power<a class="headerlink" href="#power" title="Permanent link">&para;</a></h2>
 <p>Power experiments (<code>experiment_type: power</code>) use the standard configuration loader
 and path resolution rules. See <code>experiment_example/configs/power/normal_power.yaml</code>
-or <code>normal_power.json</code> in the same directory. The current CLI does not support
-the older JSON file in <code>experiment_example/legacy/power/</code>.</p>
+or <code>normal_power.json</code> in the same directory.</p>
 <p>Each scenario defines two distributions using <code>distribution_type</code> and
 <code>distribution_params</code>. The <code>hypothesis</code> object specifies the null distribution
 (H₀) used for calibration. The <code>distribution</code> object specifies how to generate
@@ -1534,7 +1521,7 @@ in the rejection rate for a fixed calibration. To estimate the test's size,
 add a control scenario that generates samples under H₀ using a seed different
 from the calibration seed.</p>
 <h2 id="experiment-identity-and-permanent-deletion">Experiment identity and permanent deletion<a class="headerlink" href="#experiment-identity-and-permanent-deletion" title="Permanent link">&para;</a></h2>
-<p>The new CLI registers a validated configuration before execution. An experiment
+<p>The CLI registers a validated configuration before execution. An experiment
 name identifies one kind, configuration file, and database in the user registry;
 changing its kind, configuration location, or database under the same name is
 rejected, including in overwrite mode. Runtime factories also retain the name's
@@ -1576,8 +1563,7 @@ manager to share the CLI's global name ownership and active-run protection.</p>
 <span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/user_data:/app/user_data"</span><span class="w"> </span>IMAGE<span class="w"> </span>delete<span class="w"> </span>experiment-name
 </code></pre></div>
 <p>Use the same mount location when registering, running, and deleting. <code>-it</code> allows
-interactive confirmation. <code>register CONFIG</code> accepts only the current configuration
-schema; legacy registrations and configurations are unsupported.</p>
+interactive confirmation.</p>
 <h2 id="interactive-creation">Interactive creation<a class="headerlink" href="#interactive-creation" title="Permanent link">&para;</a></h2>
 <p>Use <code>experiment init configs/experiment.yaml --interactive</code> to select the kind
 and configure its settings in an arrow-key terminal wizard. Scenarios and reports
