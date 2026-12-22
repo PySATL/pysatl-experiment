@@ -1239,6 +1239,11 @@ sizes with empirical power strictly between zero and one and at least
 <code>min_power</code> (default 0.4). Choose the power experiment's sample sizes and
 Monte Carlo counts to cover that range. The estimate is conditional on the
 source power results and their frozen calibration.</p>
+<p>When both distributions are normal with named <code>mean</code> and positive <code>var</code>,
+the report also shows <code>KL(alternative || hypothesis)</code> as an asymptotic
+reference. The fitted slope can differ at finite sample sizes. Other
+families and previously saved estimates without this field retain the
+numeric fit alone.</p>
 <p>Each estimate records its source execution and the counts used in the fit.
 Reuse retains exact estimates for the selected source and settings. Overwrite
 clears estimates owned by the efficiency experiment before recalculating.

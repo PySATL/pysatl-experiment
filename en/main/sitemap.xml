@@ -2,42 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://pysatl.github.io/pysatl-experiment/en/stable/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://pysatl.github.io/pysatl-experiment/en/stable/architecture/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://pysatl.github.io/pysatl-experiment/en/stable/cli/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://pysatl.github.io/pysatl-experiment/en/stable/configuration/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://pysatl.github.io/pysatl-experiment/en/stable/criterion_caching/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://pysatl.github.io/pysatl-experiment/en/stable/custom_experiment/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://pysatl.github.io/pysatl-experiment/en/stable/docker/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://pysatl.github.io/pysatl-experiment/en/stable/experiments/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://pysatl.github.io/pysatl-experiment/en/stable/logging/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://pysatl.github.io/pysatl-experiment/en/stable/diagrams/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
 </urlset>
