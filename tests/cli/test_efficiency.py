@@ -4,12 +4,14 @@ import json
 import sqlite3
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner, Result
 
 from pysatl_experiment.cli.cli import cli
 
 
-def test_efficiency_reuses_and_overwrites_its_results_without_touching_power(tmp_path: Path) -> None:
+@pytest.mark.parametrize("family", ["uniform", "normal"])
+def test_efficiency_reuses_and_overwrites_its_results_without_touching_power(tmp_path: Path, family: str) -> None:
     def invoke(*arguments: str, input_text: str | None = None) -> Result:
         return CliRunner().invoke(cli, ["--registry", str(tmp_path / "registry.sqlite"), *arguments], input=input_text)
 
@@ -18,7 +20,7 @@ def test_efficiency_reuses_and_overwrites_its_results_without_touching_power(tmp
     initialized = invoke("init", str(efficiency), "--type", "efficiency")
     assert initialized.exit_code == 0, initialized.output
     config = json.loads(efficiency.read_text(encoding="utf-8"))
-    config.update(power_experiment="power", scenario="uniform", min_power=0, storage_connection="sqlite:///data.sqlite")
+    config.update(power_experiment="power", scenario=family, min_power=0, storage_connection="sqlite:///data.sqlite")
     config["reports"].append({**config["reports"][0], "output_format": "pdf", "report_mode": "with-chart"})
     efficiency.write_text(json.dumps(config), encoding="utf-8")
     result = invoke("plan", str(efficiency), "--json")
@@ -26,6 +28,10 @@ def test_efficiency_reuses_and_overwrites_its_results_without_touching_power(tmp
     assert "successful latest execution" in result.output
     assert not (tmp_path / "data.sqlite").exists()
 
+    alternative = {
+        "distribution_type": family,
+        "distribution_params": {"mean": 1, "var": 1} if family == "normal" else {},
+    }
     power.write_text(
         json.dumps(
             {
@@ -36,9 +42,9 @@ def test_efficiency_reuses_and_overwrites_its_results_without_touching_power(tmp
                 "generate": {"seed": 42, "samples_count": 200, "sample_sizes": [8, 12, 16]},
                 "scenarios": [
                     {
-                        "name": "uniform",
-                        "hypothesis": {"distribution_type": "normal"},
-                        "distribution": {"distribution_type": "uniform"},
+                        "name": family,
+                        "hypothesis": {"distribution_type": "normal", "distribution_params": {"mean": 0, "var": 1}},
+                        "distribution": alternative,
                         "criteria": [{"criterion_code": "SW"}],
                     }
                 ],
@@ -54,7 +60,7 @@ def test_efficiency_reuses_and_overwrites_its_results_without_touching_power(tmp
     planned = invoke("plan", str(efficiency), "--json")
     assert planned.exit_code == 0, planned.output
     assert json.loads(planned.stdout)["order"] == ["calculate_efficiency", "report", "report"]
-    for mode in ("reuse", "reuse", "overwrite"):
+    for index, mode in enumerate(("reuse", "reuse", "overwrite")):
         config["run_mode"] = mode
         efficiency.write_text(json.dumps(config), encoding="utf-8")
         run = invoke("run", str(efficiency), "--json")
@@ -65,7 +71,19 @@ def test_efficiency_reuses_and_overwrites_its_results_without_touching_power(tmp
         with sqlite3.connect(tmp_path / "data.sqlite") as database:
             rows = database.execute("SELECT source_execution_id, estimate_json FROM efficiency_result").fetchall()
             assert len(rows) == 1 and rows[0][0] == source_execution_id
-            assert len(json.loads(rows[0][1])["points"]) == 3
+            estimate = json.loads(rows[0][1])
+            assert len(estimate["points"]) == 3
+            report = html.read_text(encoding="utf-8")
+            if family == "normal" and index != 1:
+                assert estimate["analytic"] == 0.5
+                assert "Asymptotic exponent (analytic) ρ = 0.5" in report
+            else:
+                assert estimate.get("analytic") is None
+                assert "Asymptotic exponent" not in report
+            if index == 0:
+                # Simulate a result saved before analytic references were introduced.
+                estimate.pop("analytic")
+                database.execute("UPDATE efficiency_result SET estimate_json = ?", (json.dumps(estimate),))
 
     with sqlite3.connect(tmp_path / "data.sqlite") as database:
         power_rows = database.execute("SELECT * FROM power_result ORDER BY result_id").fetchall()
@@ -81,7 +99,7 @@ def test_efficiency_reuses_and_overwrites_its_results_without_touching_power(tmp
         database.execute("DELETE FROM power_result WHERE result_id = ?", (power_rows[0][1],))
     missing = invoke("plan", str(efficiency), "--json")
     assert missing.exit_code != 0
-    assert "Missing saved power result for uniform/SW, n=" in missing.output
+    assert f"Missing saved power result for {family}/SW, n=" in missing.output
 
     config["measure"] = "unknown"
     efficiency.write_text(json.dumps(config), encoding="utf-8")

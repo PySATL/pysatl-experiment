@@ -45,6 +45,10 @@
        · SE = {{ '%.6g' | format(estimate.standard_error) }}
        · Approximate 95% CI [{{ '%.6g' | format(estimate.confidence_interval[0]) }},
        {{ '%.6g' | format(estimate.confidence_interval[1]) }}]</p>
+    {% if estimate.analytic is not none %}
+    <p>Asymptotic exponent (analytic) ρ = {{ '%.6g' | format(estimate.analytic) }}
+       — the large-sample KL reference; the fitted ρ above is finite-sample.</p>
+    {% endif %}
     {% if chart %}<img src="{{ chart }}" alt="Empirical power by sample size" width="480">{% endif %}
     <table>
       <thead><tr><th>Sample size</th><th>Rejected</th><th>Trials</th><th>Power</th></tr></thead>

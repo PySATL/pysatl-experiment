@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from pysatl_experiment.types.configuration.distribution_config import DistributionConfig
 from pysatl_experiment.types.efficiency.efficiency_curve import EfficiencyCurve
 from pysatl_experiment.types.planning.experiment_task import ExperimentTask
 
@@ -14,6 +15,8 @@ class EfficiencyTask(ExperimentTask):
     curve: EfficiencyCurve
     strategy: tuple[str, str]
     min_power: float
+    hypothesis: DistributionConfig
+    distribution: DistributionConfig
 
     @property
     def result_id(self) -> str:

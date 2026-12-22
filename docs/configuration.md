@@ -66,6 +66,12 @@ sizes with empirical power strictly between zero and one and at least
 Monte Carlo counts to cover that range. The estimate is conditional on the
 source power results and their frozen calibration.
 
+When both distributions are normal with named `mean` and positive `var`,
+the report also shows `KL(alternative || hypothesis)` as an asymptotic
+reference. The fitted slope can differ at finite sample sizes. Other
+families and previously saved estimates without this field retain the
+numeric fit alone.
+
 Each estimate records its source execution and the counts used in the fit.
 Reuse retains exact estimates for the selected source and settings. Overwrite
 clears estimates owned by the efficiency experiment before recalculating.
