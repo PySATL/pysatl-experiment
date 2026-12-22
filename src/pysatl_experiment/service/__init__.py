@@ -1,5 +1,6 @@
 """Public contracts for experiment services."""
 
+from pysatl_experiment.service.abstract_analytic_exponent import AbstractAnalyticExponent
 from pysatl_experiment.service.abstract_batch_observer import AbstractBatchObserver
 from pysatl_experiment.service.abstract_batch_runner import AbstractBatchRunner
 from pysatl_experiment.service.abstract_calibration_identity_resolver import AbstractCalibrationIdentityResolver
@@ -52,6 +53,7 @@ __all__ = [
     "AbstractSampleGenerator",
     "AbstractItemProcessor",
     "AbstractItemReader",
+    "AbstractAnalyticExponent",
     "AbstractBatchObserver",
     "AbstractBatchRunner",
     "AbstractConfigReader",
