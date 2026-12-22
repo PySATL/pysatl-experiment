@@ -14,3 +14,8 @@ class EfficiencyTask(ExperimentTask):
     curve: EfficiencyCurve
     strategy: tuple[str, str]
     min_power: float
+
+    @property
+    def result_id(self) -> str:
+        """Expose the stored result key to the shared report step."""
+        return self.curve.result_id

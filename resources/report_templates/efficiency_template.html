@@ -12,6 +12,29 @@
 </head>
 <body>
   <h1>{{ report_name }} · Efficiency</h1>
+  {% if bahadur is defined and bahadur %}
+  <h2>Bahadur</h2>
+  <p>H<sub>0</sub> = {{ bahadur.hypothesis }} &nbsp; | &nbsp; H<sub>1</sub> = {{ bahadur.alternative }}</p>
+  <p>Null samples per size (M<sub>0</sub>) = {{ bahadur.count }}</p>
+  <table>
+    <thead><tr><th>Test</th><th>Numerical efficiency</th><th>Standard error</th><th>95% CI</th></tr></thead>
+    <tbody>
+    {% for name, result in bahadur.rows %}
+      <tr>
+        <td>{{ name }}</td>
+        <td>{{ '%.8g' | format(result.rho) }}</td>
+        <td>{{ '%.6g' | format(result.standard_error) if result.standard_error is not none else 'N/A' }}</td>
+        <td>{% if result.confidence_interval %}[{{ '%.6g' | format(result.confidence_interval[0]) }},
+          {{ '%.6g' | format(result.confidence_interval[1]) }}]{% else %}N/A{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if bahadur.chart %}
+    {% if bahadur.has_zero %}<p>Gaps indicate zero empirical p-values. The fit includes their counts.</p>{% endif %}
+    <img src="{{ bahadur.chart }}" alt="Bahadur slope by sample size" width="510">
+  {% endif %}
+  {% else %}
   {% for task, estimate, chart in estimates %}
   {% set series = task.curve.series[0] %}
   <section>
@@ -34,5 +57,6 @@
     </table>
   </section>
   {% endfor %}
+  {% endif %}
 </body>
 </html>

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from pysatl_experiment.types.configuration.report_config import ReportConfig
+from pysatl_experiment.types.planning.bahadur_task import BahadurTask
 from pysatl_experiment.types.planning.efficiency_task import EfficiencyTask
 from pysatl_experiment.types.planning.experiment_task import ExperimentTask
 
@@ -13,4 +14,4 @@ class EfficiencyReportTask(ExperimentTask):
 
     experiment_name: str
     report: ReportConfig
-    estimates: tuple[EfficiencyTask, ...]
+    estimates: tuple[EfficiencyTask | BahadurTask, ...]

@@ -1,5 +1,6 @@
 """Public time complexity planning and identity services."""
 
+from pysatl_experiment.service.planning.bahadur_experiment_planner import BahadurExperimentPlanner
 from pysatl_experiment.service.planning.checkpoint_range_planner import CheckpointRangePlanner
 from pysatl_experiment.service.planning.configuration_time_complexity_identity_service import (
     ConfigurationTimeComplexityIdentityService,
@@ -17,6 +18,7 @@ from pysatl_experiment.service.planning.time_complexity_experiment_planner impor
 
 
 __all__ = [
+    "BahadurExperimentPlanner",
     "GenerationOnlyExperimentPlanner",
     "EfficiencyExperimentPlanner",
     "ExperimentPlanBuilder",

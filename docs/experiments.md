@@ -62,6 +62,17 @@ and [power](../experiment_example/configs/power/normal_power.yaml) examples.
 It uses the null-control scenario to demonstrate the workflow without interpreting
 the fitted slope as efficiency against a distinct alternative.
 
+### Estimate Bahadur efficiency directly
+
+Choose the [Bahadur settings](configuration.md#numerical-bahadur-efficiency)
+for a standalone fit. The demo supplies both distributions and fixed null
+parameters for KS and CvM. It runs without a previous power calculation.
+
+```bash
+poetry run experiment plan experiment_example/configs/efficiency/bahadur_demo.json
+poetry run experiment run experiment_example/configs/efficiency/bahadur_demo.json
+```
+
 ## 4. Measure statistic performance
 
 ```bash

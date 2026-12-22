@@ -257,7 +257,7 @@ remove stray rows under the same globally unique name.
 | Time complexity | `generated_sample` retains observations; `time_complexity_result` stores raw timing blocks under exact measurement identities. Reports aggregate saved timings. | [Time complexity](diagrams/time_complexity_flow.svg) |
 | Critical value | `PreparedStatisticDistributionResolver` supplies sample statistics to the library without another Monte Carlo simulation. `critical_value_reference` links work identities to immutable library calculations; sources and bounds belong to the library. | [Critical values](diagrams/critical_value_flow.svg) |
 | Power | `PowerCalibrationService` restores or durably freezes bounds before statistic processing. `power_calibration` retains bounds and provenance; `power_result` stores binomial counts. Intermediate statistics are not persisted. | [Power](diagrams/power_flow.svg) |
-| Efficiency | The planner selects a successful power execution and validates source curves. `efficiency_result` stores estimates and source execution identity. No observation-generation stage is required. | [Efficiency](diagrams/efficiency_flow.svg) |
+| Efficiency | Hodges–Lehmann reads a successful power execution. Bahadur plans quantile thresholds and indexed null trials, storing counts in `efficiency_p_value`. Both store estimates and provenance in `efficiency_result`. | [Efficiency](diagrams/efficiency_flow.svg) |
 | Generation only | `labelled_sample` stores observations, effective distribution parameters and seeds. The experiment ends after generation. | [Configuration](configuration.md#labelled-sample-generation) |
 
 Power calibration resolution reuses a library source or simulates a missing one

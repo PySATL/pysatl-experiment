@@ -7,7 +7,7 @@ from pysatl_experiment.persistence.sqlalchemy.models.orm_base import ORMBase
 
 
 class EfficiencyResultORM(ORMBase):
-    """Checkpoint one estimation with its observed power points."""
+    """Checkpoint a fit with its power or p-value observations."""
 
     __tablename__ = "efficiency_result"
 

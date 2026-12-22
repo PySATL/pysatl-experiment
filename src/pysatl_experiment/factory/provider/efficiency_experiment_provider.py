@@ -12,21 +12,27 @@ from pysatl_experiment.factory.generation.pysatl_sample_generator_factory import
 from pysatl_experiment.factory.provider.experiment_components_factory import ExperimentComponentsFactory
 from pysatl_experiment.factory.provider.sql_alchemy_experiment_provider import SQLAlchemyExperimentProvider
 from pysatl_experiment.persistence.sqlalchemy.models.efficiency_result_orm import EfficiencyResultORM
+from pysatl_experiment.persistence.sqlalchemy.models.p_value_orm import PValueORM
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_efficiency_result_dao import SQLAlchemyEfficiencyResultDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_experiment_execution_dao import (
     SQLAlchemyExperimentExecutionDAO,
 )
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_p_value_dao import SQLAlchemyPValueDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_power_result_dao import SQLAlchemyPowerResultDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
 from pysatl_experiment.service.abstract_efficiency_estimator import AbstractEfficiencyEstimator
 from pysatl_experiment.service.abstract_experiment_step import AbstractExperimentStep
 from pysatl_experiment.service.configuration.efficiency_config_parser import EfficiencyConfigParser
 from pysatl_experiment.service.criterion.pysatl_calibration_identity_resolver import PysatlCalibrationIdentityResolver
+from pysatl_experiment.service.efficiency.bahadur_calculation_step import BahadurCalculationStep
+from pysatl_experiment.service.efficiency.bahadur_estimator import BahadurEstimator
 from pysatl_experiment.service.efficiency.efficiency_calculation_step import EfficiencyCalculationStep
 from pysatl_experiment.service.efficiency.efficiency_deletion_step import EfficiencyDeletionStep
 from pysatl_experiment.service.efficiency.efficiency_report_step import EfficiencyReportStep
 from pysatl_experiment.service.efficiency.hodges_lehmann_estimator import HodgesLehmannEstimator
+from pysatl_experiment.service.efficiency.p_value_calculation_step import PValueCalculationStep
 from pysatl_experiment.service.efficiency.power_curve_reader import PowerCurveReader
+from pysatl_experiment.service.planning.bahadur_experiment_planner import BahadurExperimentPlanner
 from pysatl_experiment.service.planning.efficiency_experiment_planner import EfficiencyExperimentPlanner
 from pysatl_experiment.service.power.power_result_reader import PowerResultReader
 from pysatl_experiment.service.power.power_series_resolver import PowerSeriesResolver
@@ -39,7 +45,7 @@ if TYPE_CHECKING:
 
 
 class EfficiencyExperimentProvider(SQLAlchemyExperimentProvider[EfficiencyExperimentConfig]):
-    """Register configuration, execution, and cleanup of the secondary analysis."""
+    """Register configuration, execution, and cleanup for efficiency measurements."""
 
     @property
     @override
@@ -48,13 +54,13 @@ class EfficiencyExperimentProvider(SQLAlchemyExperimentProvider[EfficiencyExperi
         return "efficiency"
 
     def strategies(self) -> Mapping[tuple[str, str], Callable[[], AbstractEfficiencyEstimator]]:
-        """Supply supported measure and method combinations."""
+        """Supply estimators that consume saved power curves."""
         return {("hl", "numeric"): HodgesLehmannEstimator}
 
     @override
     def create_config_parser(self) -> EfficiencyConfigParser:
         """Validate against the supplied strategies."""
-        return EfficiencyConfigParser(self.strategies().keys())
+        return EfficiencyConfigParser((*self.strategies(), ("bahadur", "numeric")))
 
     @override
     def storage_connection(self, config: EfficiencyExperimentConfig) -> str:
@@ -63,8 +69,8 @@ class EfficiencyExperimentProvider(SQLAlchemyExperimentProvider[EfficiencyExperi
 
     @override
     def owned_tables(self) -> Sequence[Table]:
-        """Declare only the result table owned by efficiency."""
-        return (cast(Table, EfficiencyResultORM.__table__),)
+        """Own estimates and Monte Carlo checkpoints."""
+        return (cast(Table, EfficiencyResultORM.__table__), cast(Table, PValueORM.__table__))
 
     @override
     def assemble(
@@ -76,17 +82,22 @@ class EfficiencyExperimentProvider(SQLAlchemyExperimentProvider[EfficiencyExperi
             PowerResultReader(SQLAlchemyPowerResultDAO(sessions)),
         )
         criteria = PysatlCriterionFactory()
-        series = PowerSeriesResolver(
-            PysatlSampleGeneratorFactory(), criteria, PysatlCalibrationIdentityResolver(criteria)
+        generators = PysatlSampleGeneratorFactory()
+        calibrations = PysatlCalibrationIdentityResolver(criteria)
+        series = PowerSeriesResolver(generators, criteria, calibrations)
+        planner = EfficiencyExperimentPlanner(
+            source, series, BahadurExperimentPlanner(generators, criteria, calibrations)
         )
-        planner = EfficiencyExperimentPlanner(source, series)
 
         def steps(execution_id: int | None) -> Mapping[str, AbstractExperimentStep]:
             results = SQLAlchemyEfficiencyResultDAO(sessions)
+            points = SQLAlchemyPValueDAO(sessions)
             strategies = {key: create() for key, create in self.strategies().items()}
             return {
                 "delete": EfficiencyDeletionStep(results),
                 "calculate_efficiency": EfficiencyCalculationStep(source, results, strategies),
+                "calculate_p_value": PValueCalculationStep(generators, criteria, points),
+                "calculate_bahadur": BahadurCalculationStep(points, results, BahadurEstimator(), execution_id),
                 "report": EfficiencyReportStep(results, Xhtml2PDFConverter(), execution_id),
             }
 
