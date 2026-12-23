@@ -111,6 +111,3 @@ class FtRichHandler(Handler):
             raise
         except Exception:
             self.handleError(record)
-
-
-# TODO: replace hardcoded manual text composition with Rich's built-in logging renderers?
