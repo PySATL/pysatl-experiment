@@ -1584,6 +1584,14 @@ and leaves the entry unchanged.</p>
 <p><code>generate.seed</code> controls the samples for the scenario under test. To set the
 calibration seed, run a <code>critical_value</code> experiment first. The experiment stores
 its own critical values, so catalog updates do not change them in <code>reuse</code> mode.</p>
+<p>Power checkpoints preserve the existing <code>power_result</code> and <code>power_calibration</code>
+keys. Parameter mapping order does not affect identity. Array order matters.
+On SQLite and PostgreSQL, concurrent writes of identical counts or frozen
+calibrations reuse the stored row. A different value for the same key raises
+a conflict and rolls back the entire batch. Previously committed batches remain
+available. The current schema needs no migration. Rows from the retired
+<code>AlchemyPower</code> schema are not imported. Regenerate those results with a current
+power configuration before using them for efficiency calculations.</p>
 <p>The <code>power_template</code> report includes a plot and tables. The example uses
 <code>output_format: pdf</code>. Wilson intervals quantify only the sampling uncertainty
 in the rejection rate for a fixed calibration. To estimate the test's size,
