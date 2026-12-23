@@ -1,4 +1,4 @@
-"""Plan secondary analysis against a successful power execution."""
+"""Plan efficiency estimates from power curves or Monte Carlo counts."""
 
 import hashlib
 import json
@@ -7,10 +7,12 @@ from typing_extensions import override
 
 from pysatl_experiment.service.abstract_experiment_planner import AbstractExperimentPlanner
 from pysatl_experiment.service.efficiency.power_curve_reader import PowerCurveReader
+from pysatl_experiment.service.planning.bahadur_experiment_planner import BahadurExperimentPlanner
 from pysatl_experiment.service.power.power_series_resolver import PowerSeriesResolver
 from pysatl_experiment.types.configuration.efficiency_experiment_config import EfficiencyExperimentConfig
 from pysatl_experiment.types.configuration.power_experiment_config import PowerExperimentConfig
 from pysatl_experiment.types.efficiency.efficiency_curve import EfficiencyCurve
+from pysatl_experiment.types.planning.bahadur_task import BahadurTask
 from pysatl_experiment.types.planning.efficiency_deletion_task import EfficiencyDeletionTask
 from pysatl_experiment.types.planning.efficiency_report_task import EfficiencyReportTask
 from pysatl_experiment.types.planning.efficiency_task import EfficiencyTask
@@ -20,14 +22,39 @@ from pysatl_experiment.types.power.power_series import PowerSeries
 
 
 class EfficiencyExperimentPlanner(AbstractExperimentPlanner[EfficiencyExperimentConfig]):
-    """Resolve one task per actual criterion and selected significance level."""
+    """Resolve the data source and estimation tasks for the requested measure."""
 
-    def __init__(self, source: PowerCurveReader, series: PowerSeriesResolver) -> None:
+    def __init__(
+        self, source: PowerCurveReader, series: PowerSeriesResolver, bahadur: BahadurExperimentPlanner
+    ) -> None:
+        self._bahadur = bahadur
         self._source, self._series = source, series
 
     @override
     def plan(self, config: EfficiencyExperimentConfig) -> ExperimentPlan:
         """Validate source selectors before scheduling any mutation."""
+        estimates: tuple[EfficiencyTask | BahadurTask, ...]
+        items: list[ExperimentPlanItem] = []
+        if config.run_mode == "overwrite":
+            items.append(ExperimentPlanItem("delete", EfficiencyDeletionTask(config.experiment_name)))
+        if config.measure == "bahadur":
+            fits = self._bahadur.tasks(config)
+            for fit in fits:
+                items.extend(ExperimentPlanItem("calculate_p_value", point) for point in fit.points)
+                items.append(ExperimentPlanItem("calculate_bahadur", fit))
+            estimates = fits
+        else:
+            estimates = self._power_tasks(config)
+            items.extend(ExperimentPlanItem("calculate_efficiency", task) for task in estimates)
+        items.extend(
+            ExperimentPlanItem("report", EfficiencyReportTask(config.experiment_name, report, tuple(estimates)))
+            for report in config.reports
+        )
+        return ExperimentPlan(tuple(items))
+
+    def _power_tasks(self, config: EfficiencyExperimentConfig) -> tuple[EfficiencyTask, ...]:
+        if config.power_experiment is None or config.significance_levels is None:
+            raise ValueError("Missing source power experiment or significance levels")
         execution = self._source.source(config.power_experiment)
         power = PowerExperimentConfig.model_validate_json(execution.configuration_json)
         selected = [scenario for scenario in power.scenarios if scenario.name == config.scenario]
@@ -70,12 +97,4 @@ class EfficiencyExperimentPlanner(AbstractExperimentPlanner[EfficiencyExperiment
                     )
                 )
 
-        items = []
-        if config.run_mode == "overwrite":
-            items.append(ExperimentPlanItem("delete", EfficiencyDeletionTask(config.experiment_name)))
-        items.extend(ExperimentPlanItem("calculate_efficiency", task) for task in estimates)
-        items.extend(
-            ExperimentPlanItem("report", EfficiencyReportTask(config.experiment_name, report, tuple(estimates)))
-            for report in config.reports
-        )
-        return ExperimentPlan(tuple(items))
+        return tuple(estimates)

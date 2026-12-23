@@ -77,6 +77,54 @@ Reuse retains exact estimates for the selected source and settings. Overwrite
 clears estimates owned by the efficiency experiment before recalculating.
 Use `efficiency_template` or custom templates for HTML or PDF reports.
 
+## Numerical Bahadur efficiency
+
+Run the [small KS and CvM example](../experiment_example/configs/efficiency/bahadur_demo.json)
+with `poetry run experiment run experiment_example/configs/efficiency/bahadur_demo.json`.
+This is a smoke test with 1,000 null trials per size. The PDF and database are
+written under `user_data/`. Use the printed report path. Running the same
+configuration again reuses completed points, including zero counts.
+The interactive efficiency wizard also offers Bahadur in the source section.
+
+Set `experiment_type` to `efficiency`, `measure` to `bahadur` and `method`
+to `numeric`. Supply a single `scenario` object with a name, a null
+`hypothesis`, an alternative `distribution` and a list of `criteria`.
+No power experiment or significance level is required. The criterion's
+`parameters.parameters` specifies **fixed** null coordinates. These must
+agree with the null generator. Omit coordinates that the selected criterion
+estimates from the sample. Choose a compatible criterion, parameterization
+and alternative. For example, a test of normality that estimates the mean
+cannot detect a pure shift within the normal family.
+
+For each size n the statistic evaluated at the alternative's midpoint
+quantiles (i − 0.5)/n defines a deterministic threshold. This approximates
+a typical alternative sample for distribution-based statistics. Verify
+that this approximation is appropriate for the chosen statistic. The
+backend selects the rejection tail. Right and left tails include ties.
+Two-sided tests use the library's doubled smaller empirical tail. The
+experiment preserves the undoubled count k and the null trial count M.
+Default sizes are 1,000 through 10,000 in steps of 1,000. The default
+`samples_count` is 10,000 per size and the default `seed` is 42.
+Adjust these values to the effect size and runtime budget.
+
+The fit retains empirical p-values at most 0.5. At least five eligible
+sizes and three nonzero counts are required. If too many counts vanish,
+increase the number of trials or use smaller sizes. For probabilities
+above 0.5 try larger sizes. Zero counts enter the binomial likelihood
+directly and appear as gaps on the plot of −2 ln(p) / n. BIC selects
+between a linear negative log tail and one with an additional logarithmic
+term. The reported coefficient is twice the coefficient of n. For a
+two-sided test the smaller tail is modeled, since doubling the probability
+only changes the intercept. The standard error and 95% Wald interval
+condition on the chosen model and retained grid. They do not account for
+model selection or finite-size bias. Unavailable uncertainty is shown as N/A.
+
+The table `efficiency_p_value` stores compact input checkpoints and
+`efficiency_result` stores the fit with the observations used for reporting.
+Point keys include the resolved distributions, criterion, software revisions,
+tail, seed, trial count and size. Changing the grid can reuse overlapping
+sizes. Overwrite clears both sets of records for this experiment.
+
 [![Freqtrade CI](https://github.com/PySATL/pysatl-experiment/workflows/PySATL%20CI/badge.svg)](https://github.com/PySATL/pysatl-experiment/actions)
 [![Coverage Status](https://coveralls.io/repos/github/PySATL/pysatl-experiment/badge.svg?branch=main)](https://coveralls.io/github/PySATL/pysatl-experiment?branch=main)
 [![Documentation](https://readthedocs.org/projects/pysatl-experiment/badge)](https://pysatl-experiment.readthedocs.io)

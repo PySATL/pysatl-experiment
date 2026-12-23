@@ -13,6 +13,7 @@ from pysatl_experiment.service.efficiency.hodges_lehmann_estimator import Hodges
 from pysatl_experiment.service.efficiency.normal_location_scale_exponent import NormalLocationScaleExponent
 from pysatl_experiment.service.efficiency.power_curve_reader import PowerCurveReader
 from pysatl_experiment.types.configuration.distribution_config import DistributionConfig
+from pysatl_experiment.types.efficiency.bahadur_estimate import BahadurEstimate
 from pysatl_experiment.types.efficiency.efficiency_curve import EfficiencyCurve
 from pysatl_experiment.types.efficiency.efficiency_estimate import EfficiencyEstimate
 from pysatl_experiment.types.efficiency.power_point import PowerPoint
@@ -38,9 +39,14 @@ class _RecordingDAO(AbstractEfficiencyResultDAO):
 
     @override
     def write_batch(
-        self, experiment_name: str, source_execution_id: int, estimates: Mapping[str, EfficiencyEstimate]
+        self,
+        experiment_name: str,
+        source_execution_id: int,
+        estimates: Mapping[str, EfficiencyEstimate | BahadurEstimate],
     ) -> None:
-        self.saved.update(estimates)
+        for result_id, estimate in estimates.items():
+            assert isinstance(estimate, EfficiencyEstimate)
+            self.saved[result_id] = estimate
 
     @override
     def delete(self, experiment_name: str) -> None:

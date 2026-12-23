@@ -17,3 +17,8 @@ class EfficiencyTask(ExperimentTask):
     min_power: float
     hypothesis: DistributionConfig
     distribution: DistributionConfig
+
+    @property
+    def result_id(self) -> str:
+        """Expose the stored result key to the shared report step."""
+        return self.curve.result_id

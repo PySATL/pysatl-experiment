@@ -1,4 +1,4 @@
-"""Publish efficiency estimates and observed power counts."""
+"""Publish efficiency estimates with the observations for each measure."""
 
 import base64
 from collections.abc import Iterator
@@ -10,9 +10,11 @@ from typing_extensions import override
 from pysatl_experiment.persistence.abstract_efficiency_result_dao import AbstractEfficiencyResultDAO
 from pysatl_experiment.service.abstract_html_to_pdf_converter import AbstractHTMLToPDFConverter
 from pysatl_experiment.service.abstract_report_step import AbstractReportStep
+from pysatl_experiment.service.efficiency.bahadur_report import bahadur_report
 from pysatl_experiment.service.reporting.jinja_report_publisher import JinjaReportPublisher
 from pysatl_experiment.service.reporting.report_artifact_path_resolver import ReportArtifactPathResolver
 from pysatl_experiment.types.efficiency.efficiency_estimate import EfficiencyEstimate
+from pysatl_experiment.types.planning.bahadur_task import BahadurTask
 from pysatl_experiment.types.planning.efficiency_report_task import EfficiencyReportTask
 from pysatl_experiment.types.planning.efficiency_task import EfficiencyTask
 from pysatl_experiment.types.planning.experiment_task import ExperimentTask
@@ -42,15 +44,18 @@ class EfficiencyReportStep(AbstractReportStep):
             raise TypeError("Efficiency reporting requires EfficiencyReportTask")
         template = self._publisher.template(task.report)
         output = self._artifacts.resolve(task.experiment_name, task.report)
-        stream = template.generate(report_name=task.experiment_name, estimates=self._estimates(task))
+        bahadur = None
+        if task.estimates and isinstance(task.estimates[0], BahadurTask):
+            bahadur = bahadur_report(task, self._results)
+        stream = template.generate(report_name=task.experiment_name, estimates=self._estimates(task), bahadur=bahadur)
         self._publisher.publish(task.report, stream, output)
         self._paths.append(output)
 
     def _estimates(self, task: EfficiencyReportTask) -> Iterator[tuple[EfficiencyTask, EfficiencyEstimate, str | None]]:
         for item in task.estimates:
-            estimate = self._results.read(task.experiment_name, item.curve.result_id)
-            if estimate is None:
-                raise ValueError(f"Missing saved efficiency estimate {item.curve.result_id}")
+            estimate = self._results.read(task.experiment_name, item.result_id)
+            if not isinstance(item, EfficiencyTask) or not isinstance(estimate, EfficiencyEstimate):
+                raise ValueError(f"Missing saved efficiency estimate {item.result_id}")
             chart = self._chart(estimate) if task.report.report_mode == "with-chart" else None
             yield item, estimate, chart
 

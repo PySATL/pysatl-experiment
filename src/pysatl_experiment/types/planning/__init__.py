@@ -1,5 +1,6 @@
 """Public experiment planning data types."""
 
+from pysatl_experiment.types.planning.bahadur_task import BahadurTask
 from pysatl_experiment.types.planning.critical_value_deletion_task import CriticalValueDeletionTask
 from pysatl_experiment.types.planning.critical_value_report_task import CriticalValueReportTask
 from pysatl_experiment.types.planning.critical_value_task import CriticalValueTask
@@ -12,6 +13,7 @@ from pysatl_experiment.types.planning.experiment_task import ExperimentTask
 from pysatl_experiment.types.planning.generation_only_deletion_task import GenerationOnlyDeletionTask
 from pysatl_experiment.types.planning.generation_task import GenerationTask
 from pysatl_experiment.types.planning.labelled_generation_task import LabelledGenerationTask
+from pysatl_experiment.types.planning.p_value_task import PValueTask
 from pysatl_experiment.types.planning.plan_item_sequence import PlanItemSequence
 from pysatl_experiment.types.planning.power_deletion_task import PowerDeletionTask
 from pysatl_experiment.types.planning.power_report_task import PowerReportTask
@@ -25,6 +27,8 @@ from pysatl_experiment.types.planning.time_complexity_step_ids import TimeComple
 
 
 __all__ = [
+    "PValueTask",
+    "BahadurTask",
     "LabelledGenerationTask",
     "GenerationOnlyDeletionTask",
     "EfficiencyDeletionTask",

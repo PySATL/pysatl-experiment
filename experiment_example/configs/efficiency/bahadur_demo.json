@@ -1,0 +1,65 @@
+{
+  "experiment_type": "efficiency",
+  "experiment_name": "bahadur_demo",
+  "storage_connection": "sqlite:///../../../user_data/bahadur_demo.sqlite",
+  "measure": "bahadur",
+  "method": "numeric",
+  "run_mode": "reuse",
+  "seed": 42,
+ "sample_sizes": [
+  1000,
+  2000,
+  3000,
+  4000,
+  5000,
+  6000,
+  7000,
+  8000
+],
+  "samples_count": 30000,
+  "scenario": {
+    "name": "normal_shift",
+    "hypothesis": {
+      "distribution_type": "normal",
+      "distribution_params": {
+        "mean": 0,
+        "var": 1
+      }
+    },
+    "distribution": {
+      "distribution_type": "normal",
+      "distribution_params": {
+        "mean": 0.04,
+        "var": 1
+      }
+    },
+    "criteria": [
+      {
+        "criterion_code": "KS",
+        "parameters": {
+          "parameters": {
+            "mean": 0,
+            "var": 1
+          }
+        }
+      },
+      {
+        "criterion_code": "CVM",
+        "parameters": {
+          "parameters": {
+            "mean": 0,
+            "var": 1
+          }
+        }
+      }
+    ]
+  },
+  "reports": [
+    {
+      "template": "efficiency_template",
+      "results_path": "../../../user_data/reports/bahadur",
+      "report_mode": "with-chart",
+      "output_format": "pdf"
+    }
+  ]
+}

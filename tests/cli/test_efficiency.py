@@ -101,8 +101,8 @@ def test_efficiency_reuses_and_overwrites_its_results_without_touching_power(tmp
     assert missing.exit_code != 0
     assert f"Missing saved power result for {family}/SW, n=" in missing.output
 
-    config["measure"] = "bahadur"
+    config["measure"] = "unknown"
     efficiency.write_text(json.dumps(config), encoding="utf-8")
     unsupported = invoke("validate", str(efficiency))
     assert unsupported.exit_code != 0
-    assert "Unsupported bahadur/numeric" in unsupported.output
+    assert "Unsupported unknown/numeric" in unsupported.output

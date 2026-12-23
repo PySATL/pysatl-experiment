@@ -390,3 +390,32 @@ def test_provider_without_dialog_gets_actionable_error(tmp_path: Path, catalog: 
     with pytest.raises(ValueError, match="use init --type custom"):
         app.wizard.create(tmp_path / "example.yaml", "custom")
     assert not tuple(tmp_path.iterdir())
+
+
+def test_efficiency_wizard_switches_sources(catalog: AbstractComponentCatalog) -> None:
+    from pysatl_experiment.cli.interactive.flows.efficiency_configuration_flow import EfficiencyConfigurationFlow
+    from pysatl_experiment.types.configuration.efficiency_experiment_config import EfficiencyExperimentConfig
+
+    draft = ConfigurationDraft(
+        RawConfig(
+            {
+                "experiment_name": "demo",
+                "experiment_type": "efficiency",
+                "scenario": "old",
+                "power_experiment": "source",
+                "measure": "hl",
+                "storage_connection": "sqlite:///demo.sqlite",
+                "significance_levels": ["0.05"],
+            }
+        )
+    )
+    flow = EfficiencyConfigurationFlow()
+    ui = ScriptedUI({"Measure": ["bahadur", "hl"], "Alternative distribution": ["uniform"]})
+    flow.edit("source", draft, ui, catalog)
+    config = EfficiencyExperimentConfig.model_validate(draft.values)
+    assert not isinstance(config.scenario, str)
+    assert config.scenario.distribution.distribution_type == "uniform"
+    assert config.sample_sizes == list(range(1000, 10001, 1000))
+    assert "power_experiment" not in draft.values
+    flow.edit("source", draft, ui, catalog)
+    assert EfficiencyExperimentConfig.model_validate(draft.values).measure == "hl"
