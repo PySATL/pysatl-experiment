@@ -678,6 +678,12 @@ step transitions, run</p>
 <p>The default level is WARNING. The CLI writes human-readable logs to stderr.
 The optional UTF-8 log file contains one JSON object per line. It rotates at
 10 MiB and keeps five backups. Progress output stays separate.</p>
+<p>Set <code>PYSATL_EXPERIMENT_CONSOLE_WIDTH=120</code> to wrap console logs at 120 columns.
+This setting leaves JSON logs and progress output unchanged. An unset, invalid
+or nonpositive value keeps automatic terminal sizing, with a 200-column fallback
+under pytest, in notebooks or when the terminal size is unavailable.
+Python callers can override the setting with <code>get_rich_console(width=80)</code>
+or request Rich automatic sizing with <code>width=None</code>.</p>
 <p>Records contain a UTC timestamp, level, logger and message. Run events carry
 <code>experiment_name</code>, <code>experiment_type</code> and <code>execution_id</code>. Step transitions
 include <code>step</code>, zero-based <code>position</code>, <code>status</code>, <code>tasks_total</code> and <code>tasks_failed</code>.
