@@ -1,3 +1,4 @@
+ARG WHEEL_STAGE=local-wheel
 ARG PYTHON_IMAGE=python:3.12-slim-trixie
 
 FROM ${PYTHON_IMAGE} AS base
@@ -35,12 +36,6 @@ ENV POETRY_VERSION=2.1.1 \
   POETRY_NO_INTERACTION=1 \
   PATH=/opt/poetry/bin:$PATH
 
-# Poetry needs the explicit TestPyPI source for pysatl-criterion (declared in
-# pyproject.toml). PIP_EXTRA_INDEX_URL is the pip-side equivalent for any
-# pip fallback; POETRY_HTTP_BASIC_* are only needed for *private* indexes.
-ARG PIP_EXTRA_INDEX_URL=https://test.pypi.org/simple/
-ENV PIP_EXTRA_INDEX_URL=${PIP_EXTRA_INDEX_URL}
-
 RUN apt-get update \
   && apt-get -y install --no-install-recommends build-essential libssl-dev git libffi-dev libgfortran5 pkg-config cmake gcc libpq-dev libcairo2-dev curl \
   && apt-get clean \
@@ -60,13 +55,23 @@ COPY pyproject.toml poetry.lock README.md /app/
 # fast since dependencies are already satisfied).
 RUN poetry install --no-root --only main --extras postgres
 
+FROM python-deps AS local-wheel
 # Project source is small and changes often — copy it last for cache efficiency.
 COPY src/pysatl_experiment /app/src/pysatl_experiment
 COPY resources /app/resources
 
-# Install the distribution, including bundled templates, without editable paths.
-RUN poetry build --format wheel \
-  && python -m pip install --no-deps --no-cache-dir dist/*.whl
+# Local Docker contexts exclude .git. Only this stage uses the fallback version.
+RUN POETRY_DYNAMIC_VERSIONING_BYPASS="$(poetry version -s)" poetry build --format wheel
+
+# Release builds consume the same tested wheel as PyPI.
+FROM scratch AS release-wheel
+COPY release-dist/*.whl /app/dist/
+
+FROM ${WHEEL_STAGE} AS selected-wheel
+
+FROM python-deps AS installed
+COPY --from=selected-wheel /app/dist/ /app/dist/
+RUN python -m pip install --no-deps --no-cache-dir dist/*.whl
 
 # Prune only reviewed test suites before COPY creates the runtime layer.
 # Keep numba tests (runtime helpers) and scipy.special.tests (precompute imports).
@@ -83,8 +88,8 @@ RUN find \
 # Runtime image: project source + already-resolved environment
 FROM base AS runtime-image
 
-COPY --from=python-deps /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
-COPY --from=python-deps /usr/local/bin /usr/local/bin
+COPY --from=installed /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=installed /usr/local/bin /usr/local/bin
 
 # Library caches must also work when --user overrides appuser's UID.
 ENV NUMBA_CACHE_DIR=/tmp/pysatl-numba-cache

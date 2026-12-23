@@ -16,7 +16,47 @@ builds HTML or PDF reports.
 | `time_complexity` | The time needed to evaluate a test statistic across sample sizes. |
 | `generation_only` | Labelled samples with fixed or randomly drawn distribution parameters. |
 
-## Download and install
+## Install from PyPI
+
+Use Python 3.10, 3.11, or 3.12 in an activated virtual environment.
+The default installation includes SQLite support.
+
+```bash
+python -m pip install pysatl-experiment
+experiment --version
+```
+
+For PostgreSQL, install the optional driver with the package. Building the
+driver from source requires a C compiler, Python headers, and PostgreSQL
+development files including `pg_config`.
+
+```bash
+python -m pip install "pysatl-experiment[postgres]"
+```
+
+## Run your first experiment
+
+In a new working directory, create a configuration for a critical-value
+experiment, run it, and inspect its history.
+
+```bash
+experiment init user_data/critical.yaml --type critical_value
+experiment run user_data/critical.yaml --json
+experiment runs list critical
+```
+
+The file name sets the experiment name to `critical`. The run returns an
+execution ID, status, and report path. Open the HTML file in
+`user_data/reports/` to see the critical values. The SQLite database is
+`user_data/data/experiments.sqlite`. Relative paths resolve from the
+configuration file's directory.
+
+You can also run `python -m pysatl_experiment run user_data/critical.yaml`.
+The starter uses `run_mode: reuse`, so a second run reuses completed calculations.
+Use `experiment validate CONFIG` to check settings and `experiment plan CONFIG`
+to inspect the work before running.
+
+## Install from source
 
 Clone the repository with Git, or download the
 [source ZIP archive](https://github.com/PySATL/pysatl-experiment/archive/refs/heads/main.zip).
@@ -27,7 +67,7 @@ cd pysatl-experiment
 ```
 
 To download a specific version, add `--branch <tag-or-branch>` to `git clone`.
-Use Python 3.10–3.12 and [Poetry](https://python-poetry.org/docs/#installation).
+Install [Poetry](https://python-poetry.org/docs/#installation) and run the following commands.
 
 ```bash
 poetry install --only main
@@ -35,28 +75,10 @@ poetry run experiment --help
 ```
 
 For PostgreSQL support, install with `poetry install --only main --extras postgres`.
-The [Docker guide](docs/docker.md#postgresql) describes PostgreSQL connections
+The [Docker guide](https://github.com/PySATL/pysatl-experiment/blob/main/docs/docker.md#postgresql) describes PostgreSQL connections
 and the container's bundled driver.
 
-## Run your first experiment
-
-Create a starter configuration and run it from the repository root.
-
-```bash
-poetry run experiment init user_data/critical.yaml --type critical_value
-poetry run experiment run user_data/critical.yaml --json
-poetry run experiment runs list critical
-```
-
-The command returns an execution ID, a status, and the report path. The starter
-writes the SQLite database to `user_data/data/experiments.sqlite` and an HTML report
-under `user_data/reports/`. Relative paths in the configuration resolve from the
-directory containing that file.
-
-Use `experiment validate CONFIG` to check configuration values and
-`experiment plan CONFIG` to inspect planned work before running. Each successful
-run keeps its own report paths in the execution history. Set `run_mode: reuse`
-to reuse completed work or `run_mode: overwrite` to recalculate the experiment.
+When working from a checkout, prefix the CLI commands above with `poetry run`.
 
 ## Run with Docker Compose
 
@@ -65,7 +87,7 @@ below, then run the experiment from the directory containing the Compose file.
 
 ### Build the checked-out version
 
-From the repository root, use the included [docker-compose.yml](docker-compose.yml).
+From the repository root, use the included [docker-compose.yml](https://github.com/PySATL/pysatl-experiment/blob/main/docker-compose.yml).
 Build this way to try changes from a branch before they are released.
 
 ```bash
@@ -104,12 +126,12 @@ docker compose run --rm pysatl-experiment runs list critical
 
 The host's `user_data/` directory keeps the configuration, registry, database,
 and reports between runs. It must be writable by the container user.
-See the [Docker guide](docs/docker.md#paths-and-persistence) for mount paths,
+See the [Docker guide](https://github.com/PySATL/pysatl-experiment/blob/main/docs/docker.md#paths-and-persistence) for mount paths,
 permissions, and persistent locks.
 
 ## Run the configuration examples
 
-See the [example index](experiment_example/README.md) for supported configurations.
+See the [example index](https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/README.md) for supported configurations.
 
 The critical-value and power examples share a database. Run them in this order
 to prepare the calibration, evaluate power, and estimate efficiency.
@@ -122,16 +144,17 @@ poetry run experiment run experiment_example/configs/efficiency/normal_control_e
 
 The efficiency example uses the normal control scenario to demonstrate the
 workflow. For timing experiments, see the
-[time complexity example](experiment_example/configs/time_complexity/normal_time_complexity.yaml).
+[time complexity example](https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/time_complexity/normal_time_complexity.yaml).
 
 ## Documentation
 
-- [CLI commands and execution history](docs/cli.md)
-- [Configuration reference](docs/configuration.md)
-- [Experiment workflow](docs/experiments.md)
-- [Docker and PostgreSQL](docs/docker.md)
-- [Architecture](docs/architecture.md)
-- [Adding your own experiment type](docs/custom_experiment.md)
+- [Release notes](https://github.com/PySATL/pysatl-experiment/blob/main/CHANGELOG.md)
+- [CLI commands and execution history](https://github.com/PySATL/pysatl-experiment/blob/main/docs/cli.md)
+- [Configuration reference](https://github.com/PySATL/pysatl-experiment/blob/main/docs/configuration.md)
+- [Experiment workflow](https://github.com/PySATL/pysatl-experiment/blob/main/docs/experiments.md)
+- [Docker and PostgreSQL](https://github.com/PySATL/pysatl-experiment/blob/main/docs/docker.md)
+- [Architecture](https://github.com/PySATL/pysatl-experiment/blob/main/docs/architecture.md)
+- [Adding your own experiment type](https://github.com/PySATL/pysatl-experiment/blob/main/docs/custom_experiment.md)
 
 ## Development
 
@@ -141,4 +164,10 @@ poetry run pytest
 poetry run ruff check src/pysatl_experiment tests
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
+See [CONTRIBUTING.md](https://github.com/PySATL/pysatl-experiment/blob/main/CONTRIBUTING.md).
+
+## License
+
+Copyright (c) 2023 PySATL Team
+
+Licensed under the [Apache License, Version 2.0](https://github.com/PySATL/pysatl-experiment/blob/main/LICENSE).

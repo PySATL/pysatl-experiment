@@ -215,8 +215,8 @@ See the [CLI guide](cli.md) for all commands.
 ## Empirical critical-value experiments
 
 See the critical-value example in
-[YAML](../experiment_example/configs/critical_values/normal_critical_value.yaml) or
-[JSON](../experiment_example/configs/critical_values/normal_critical_value.json).
+[YAML](https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/critical_values/normal_critical_value.yaml) or
+[JSON](https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/critical_values/normal_critical_value.json).
 
 Configuration contains `generate`, associated `scenarios`, `execute`, and
 multiple `reports`. `execute.significance_levels` is a nonempty unique list of
@@ -371,8 +371,8 @@ for controls, parameter input, cancellation, and script usage.
 
 Use `generation_only` to build a dataset from one distribution without running
 criteria or producing reports. The normal distribution example is available in
-[YAML](../experiment_example/configs/generation_only/normal_generation_only.yaml) and
-[JSON](../experiment_example/configs/generation_only/normal_generation_only.json).
+[YAML](https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/generation_only/normal_generation_only.yaml) and
+[JSON](https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/generation_only/normal_generation_only.json).
 
 ```yaml
 experiment_type: generation_only

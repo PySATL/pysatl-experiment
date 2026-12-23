@@ -1,7 +1,7 @@
 # Persistent criterion calculations
 
-Requires `pysatl-criterion >=1.1.0.dev58,<1.2` from TestPyPI. Calculation and
-persistence belong to the library; experiment adapters compose its public APIs.
+The project uses `pysatl-criterion 2.0.0` from PyPI. The library handles calculation and
+persistence through public APIs composed by the experiment adapters.
 
 ## Native components
 
