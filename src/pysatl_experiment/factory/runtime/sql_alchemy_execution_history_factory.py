@@ -9,6 +9,7 @@ from sqlalchemy import Table
 from sqlalchemy.engine import make_url
 
 from pysatl_experiment.persistence.abstract_experiment_execution_dao import AbstractExperimentExecutionDAO
+from pysatl_experiment.persistence.sqlalchemy.models.execution_scope_orm import ExecutionScopeORM
 from pysatl_experiment.persistence.sqlalchemy.models.execution_step_orm import ExecutionStepORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_execution_orm import ExperimentExecutionORM
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_experiment_execution_dao import (
@@ -30,7 +31,11 @@ class SQLAlchemyExecutionHistoryFactory:
         try:
             ExperimentExecutionORM.metadata.create_all(
                 sessions.engine,
-                tables=[cast(Table, ExecutionStepORM.__table__), cast(Table, ExperimentExecutionORM.__table__)],
+                tables=[
+                    cast(Table, ExecutionScopeORM.__table__),
+                    cast(Table, ExecutionStepORM.__table__),
+                    cast(Table, ExperimentExecutionORM.__table__),
+                ],
             )
             yield SQLAlchemyExperimentExecutionDAO(sessions)
         finally:

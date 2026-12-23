@@ -7,6 +7,7 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import TYPE_CHECKING, Generic, TypeVar
+from uuid import UUID
 
 from typing_extensions import override
 
@@ -42,7 +43,7 @@ class ConfiguredExperimentCommandHandler(AbstractExperimentCommandHandler, Gener
         planning: Callable[[ConfigT], AbstractContextManager[AbstractExperimentPlanner[ConfigT]]],
         storage: Callable[[ConfigT], str],
         draft: Callable[[str], RawConfig],
-        registration_scope: Callable[[ConfigT, Path], AbstractContextManager[None]],
+        registration_scope: Callable[[ConfigT, Path], AbstractContextManager[UUID | None]],
         *,
         configuration: ExperimentConfigService[ConfigT] | None = None,
         executor: AbstractExperimentExecutor | None = None,

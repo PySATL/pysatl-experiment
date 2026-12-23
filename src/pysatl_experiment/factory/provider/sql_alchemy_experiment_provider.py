@@ -6,6 +6,7 @@ from contextlib import AbstractContextManager, contextmanager
 from copy import copy
 from pathlib import Path
 from typing import Generic, TypeVar, cast
+from uuid import UUID
 
 from sqlalchemy import Table
 from sqlalchemy.engine import make_url
@@ -19,6 +20,7 @@ from pysatl_experiment.persistence.abstract_experiment_deletion_dao import Abstr
 from pysatl_experiment.persistence.abstract_experiment_execution_dao import AbstractExperimentExecutionDAO
 from pysatl_experiment.persistence.abstract_experiment_registry_dao import AbstractExperimentRegistryDAO
 from pysatl_experiment.persistence.models.experiment_registration import ExperimentRegistration
+from pysatl_experiment.persistence.sqlalchemy.models.execution_scope_orm import ExecutionScopeORM
 from pysatl_experiment.persistence.sqlalchemy.models.execution_step_orm import ExecutionStepORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_execution_orm import ExperimentExecutionORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_identity_orm import ExperimentIdentityORM
@@ -98,6 +100,7 @@ class SQLAlchemyExperimentProvider(
 
     def _tables(self) -> tuple[Table, ...]:
         return (
+            cast(Table, ExecutionScopeORM.__table__),
             cast(Table, ExecutionStepORM.__table__),
             cast(Table, ExperimentExecutionORM.__table__),
             *self.owned_tables(),
@@ -160,7 +163,7 @@ class SQLAlchemyExperimentProvider(
             provider._progress = progress
         parser = provider.create_config_parser()
 
-        def registration_scope(config: ConfigT, source: Path) -> AbstractContextManager[None]:
+        def registration_scope(config: ConfigT, source: Path) -> AbstractContextManager[UUID | None]:
             return registry.execution(
                 ExperimentRegistration(
                     config.experiment_name, config.experiment_type, source, provider.storage_connection(config)

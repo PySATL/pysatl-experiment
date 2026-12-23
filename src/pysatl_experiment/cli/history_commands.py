@@ -1,4 +1,4 @@
-"""Read-only commands for individual execution attempts."""
+"""Inspection and recovery commands for individual execution attempts."""
 
 import json
 
@@ -11,7 +11,7 @@ from pysatl_experiment.utils.storage_connection import public_snapshot
 
 @click.group("runs")
 def runs() -> None:
-    """Inspect execution history using an experiment NAME and execution ID."""
+    """Inspect execution history or recover interrupted attempts."""
 
 
 @runs.command("list")
@@ -72,3 +72,20 @@ def show_run(application: CLIApplication, name: str, execution_id: int, as_json:
             click.echo(f"Report: {path}")
         if execution.error:
             click.echo(payload["error"])
+
+
+@runs.command("recover")
+@click.argument("name")
+@click.option("--json", "as_json", is_flag=True)
+@click.pass_obj
+@command_errors
+def recover_runs(application: CLIApplication, name: str, as_json: bool) -> None:
+    """Mark interrupted attempts under the original registration and lock as failed."""
+    result = application.recovery.recover(name)
+    if as_json:
+        emit_json({"recovered": result.recovered, "skipped": result.skipped})
+    else:
+        click.echo(
+            f"Recovered {result.recovered} interrupted runs. "
+            f"Skipped {result.skipped} running attempts without verified ownership."
+        )

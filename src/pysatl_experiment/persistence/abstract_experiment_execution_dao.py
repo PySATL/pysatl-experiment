@@ -2,6 +2,7 @@
 
 from abc import abstractmethod
 from collections.abc import Sequence
+from uuid import UUID
 
 from pysatl_experiment.persistence.abstract_experiment_execution_reader import AbstractExperimentExecutionReader
 from pysatl_experiment.persistence.models.experiment_execution import ExperimentExecution
@@ -12,7 +13,7 @@ class AbstractExperimentExecutionDAO(AbstractExperimentExecutionReader):
     """Commit history separately from the transactions of individual steps."""
 
     @abstractmethod
-    def start(self, execution: ExperimentExecution) -> None:
+    def start(self, execution: ExperimentExecution, *, scope_id: UUID | None = None) -> None:
         """Durably insert a running attempt before acquiring experiment components."""
 
     @abstractmethod

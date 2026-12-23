@@ -95,5 +95,12 @@ WHERE execution_id = :execution_id
 ORDER BY position;
 ```
 
+[Explicit recovery](cli.md) marks verified interrupted attempts and their
+`running` steps as `failed` in one transaction. The run error explains the
+recovery. The finish timestamp records when recovery was requested, bounded
+below by the start time to account for clock skew. The reported duration
+can include downtime. The actual crash time is unknown. Pending and terminal
+steps, recorded counters, results and reports remain unchanged.
+
 Reuse and overwrite preserve this history. Planners use saved experiment data
 to determine the next plan. Confirmed deletion removes the experiment's history.

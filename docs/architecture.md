@@ -234,7 +234,17 @@ permanent deletion completes.
 SQLite exclusive transaction through SQLAlchemy. Its lease connection is
 separate from short registry transactions, so unrelated names are not blocked
 for the duration of a run. Process termination releases the lease. Active
-execution excludes a competing run or deletion of the same name.
+execution excludes a competing run, recovery or deletion of the same name.
+
+The lock database persists a random UUID before granting its first lease.
+The registry combines it with the registration UUID to identify the recovery
+scope. The history DAO saves that scope in `experiment_execution_scope` in
+the transaction that starts a registered attempt. The separate table lets
+older databases keep their existing history without inferring ownership.
+`ExecutionRecoveryService` holds the same name lock through the history
+transaction. A conditional update checks each selected attempt is still
+running before updating its steps. A conflict aborts the transaction.
+There is no background writer or timeout for long steps.
 
 Overwrite is a planner-selected step with an explicit cleanup scope. For time
 complexity, `TimeComplexityDeletionStep` delegates to

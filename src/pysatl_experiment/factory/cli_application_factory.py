@@ -10,6 +10,7 @@ from pysatl_experiment.factory.provider.experiment_provider_registry import Expe
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_execution_history_reader_factory import (
     SQLAlchemyExecutionHistoryReaderFactory,
 )
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_execution_recovery_dao import SQLAlchemyExecutionRecoveryDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_experiment_lock import SQLAlchemyExperimentLock
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_experiment_registry_dao import SQLAlchemyExperimentRegistryDAO
 from pysatl_experiment.service.abstract_component_catalog import AbstractComponentCatalog
@@ -19,6 +20,7 @@ from pysatl_experiment.service.configuration.configuration_document_service impo
 from pysatl_experiment.service.configuration.experiment_command_registry import ExperimentCommandRegistry
 from pysatl_experiment.service.configuration.pysatl_component_catalog import PysatlComponentCatalog
 from pysatl_experiment.service.deletion.experiment_deletion_facade import ExperimentDeletionFacade
+from pysatl_experiment.service.execution.execution_recovery_service import ExecutionRecoveryService
 from pysatl_experiment.service.execution.experiment_inspection_service import ExperimentInspectionService
 from pysatl_experiment.service.execution.experiment_registration_service import ExperimentRegistrationService
 from pysatl_experiment.service.progress.abstract_progress_observer import AbstractProgressObserver
@@ -76,6 +78,7 @@ class CLIApplicationFactory:
             configuration=documents,
             registration=ExperimentRegistrationService(registry, commands, loader=self._loader),
             commands=commands,
+            recovery=ExecutionRecoveryService(registry, SQLAlchemyExecutionRecoveryDAO(), self._loader),
             inspection=ExperimentInspectionService(
                 registry, SQLAlchemyExecutionHistoryReaderFactory(), loader=self._loader
             ),

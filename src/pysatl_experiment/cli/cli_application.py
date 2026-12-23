@@ -8,6 +8,7 @@ from pysatl_experiment.service.abstract_component_catalog import AbstractCompone
 from pysatl_experiment.service.configuration.configuration_document_service import ConfigurationDocumentService
 from pysatl_experiment.service.configuration.experiment_command_registry import ExperimentCommandRegistry
 from pysatl_experiment.service.deletion.experiment_deletion_facade import ExperimentDeletionFacade
+from pysatl_experiment.service.execution.execution_recovery_service import ExecutionRecoveryService
 from pysatl_experiment.service.execution.experiment_inspection_service import ExperimentInspectionService
 from pysatl_experiment.service.execution.experiment_registration_service import ExperimentRegistrationService
 
@@ -24,6 +25,7 @@ class CLIApplication:
     registration: ExperimentRegistrationService
     commands: ExperimentCommandRegistry
     inspection: ExperimentInspectionService
+    recovery: ExecutionRecoveryService
     deletion: ExperimentDeletionFacade
     catalog: AbstractComponentCatalog
     commands_for_environment: Callable[[str | None], ExperimentCommandRegistry]

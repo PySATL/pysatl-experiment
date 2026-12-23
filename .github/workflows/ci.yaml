@@ -113,7 +113,7 @@ jobs:
           pip install poetry==2.1.1
           poetry install --with dev --extras postgres
       - name: Verify transactions and all experiment lifecycles
-        run: poetry run pytest tests/integration/test_postgresql_lifecycle.py tests/integration/test_power_writes.py -q
+        run: poetry run pytest tests/integration/test_postgresql_lifecycle.py tests/integration/test_power_writes.py tests/integration/test_execution_recovery.py -q
 
   build:
     name: "Build"

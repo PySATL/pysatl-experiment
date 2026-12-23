@@ -6,7 +6,7 @@ from contextlib import AbstractContextManager, contextmanager
 from dataclasses import replace
 from pathlib import Path
 from typing import cast
-from uuid import UUID
+from uuid import UUID, uuid5
 
 import psutil
 from sqlalchemy import Table, delete, select, update
@@ -33,7 +33,7 @@ class SQLAlchemyExperimentRegistryDAO(AbstractExperimentRegistryDAO):
         self._lock = (
             lock if lock is not None else SQLAlchemyExperimentLock(self._path.parent / f".{self._path.name}.locks")
         )
-        self._deletion_locks: dict[UUID, AbstractContextManager[None]] = {}
+        self._deletion_locks: dict[UUID, AbstractContextManager[UUID | None]] = {}
 
     @contextmanager
     def _connection(self, *, read_only: bool = False) -> Iterator[Session]:
@@ -120,11 +120,16 @@ class SQLAlchemyExperimentRegistryDAO(AbstractExperimentRegistryDAO):
             records = tuple(self._record(row) for row in rows[:limit])
             return DataBatch(records, records[-1].experiment_name if len(rows) > limit else None)
 
+    @staticmethod
+    def _scope(registration: ExperimentRegistration, lock_id: UUID) -> UUID:
+        """Require both the same registration and the same physical lock domain."""
+        return uuid5(registration.registration_id, str(lock_id))
+
     @override
     @contextmanager
-    def execution(self, registration: ExperimentRegistration) -> Iterator[None]:
+    def execution(self, registration: ExperimentRegistration) -> Iterator[UUID | None]:
         """Hold an exclusive lease across execution, recovering after process death."""
-        with self._lock.acquire(f"experiment:{registration.experiment_name}"):
+        with self._lock.acquire(f"experiment:{registration.experiment_name}") as lock_id:
             registration = self._register(registration)
             pid = os.getpid()
             started = psutil.Process(pid).create_time()
@@ -134,7 +139,7 @@ class SQLAlchemyExperimentRegistryDAO(AbstractExperimentRegistryDAO):
                     raise ValueError("Experiment registration changed before execution")
                 row.state, row.owner_pid, row.owner_started = "running", pid, started
             try:
-                yield
+                yield self._scope(registration, lock_id) if lock_id is not None else None
             finally:
                 with self._connection() as session:
                     session.execute(
@@ -147,6 +152,24 @@ class SQLAlchemyExperimentRegistryDAO(AbstractExperimentRegistryDAO):
                         )
                         .values(state="registered", owner_pid=None, owner_started=None)
                     )
+
+    @override
+    @contextmanager
+    def recovery(self, name: str) -> Iterator[tuple[ExperimentRegistration, UUID]]:
+        """Check ownership under the run/delete lock without registering a new run."""
+        with self._lock.acquire(f"experiment:{name}") as lock_id:
+            if lock_id is None:
+                raise ValueError("The lock has no persistent recovery identity")
+            if not self._path.is_file():
+                raise ValueError(f"Unknown experiment: {name!r}")
+            with self._connection(read_only=True) as session:
+                row = session.get(ExperimentRegistrationORM, name)
+                if row is None:
+                    raise ValueError(f"Unknown experiment: {name!r}")
+                if row.state == "deleting":
+                    raise ValueError("Experiment deletion is in progress")
+                registration = self._record(row)
+            yield registration, self._scope(registration, lock_id)
 
     @override
     def begin_deletion(self, registration: ExperimentRegistration) -> None:

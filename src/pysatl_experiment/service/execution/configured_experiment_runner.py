@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from traceback import format_exc
 from typing import TYPE_CHECKING, Generic, TypeVar
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from typing_extensions import override
 
@@ -45,7 +45,7 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
         runtime: AbstractExperimentRuntimeFactory[ConfigT],
         executor: AbstractExperimentExecutor,
         *,
-        registration_scope: Callable[[ConfigT, Path], AbstractContextManager[None]] | None = None,
+        registration_scope: Callable[[ConfigT, Path], AbstractContextManager[UUID | None]] | None = None,
         configuration: ExperimentConfigService[ConfigT] | None = None,
     ) -> None:
         self._configuration = configuration if configuration is not None else ExperimentConfigService(parser)
@@ -62,7 +62,7 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
             if self._registration_scope is not None
             else nullcontext()
         )
-        with registration, self._runtime.open_history(config) as history:
+        with registration as scope_id, self._runtime.open_history(config) as history:
             snapshot = config.model_dump_json()
             execution = ExperimentExecution(
                 execution_id=uuid4().int,
@@ -72,7 +72,10 @@ class ConfiguredExperimentRunner(AbstractExperimentRunHandler, Generic[ConfigT])
                 configuration_json=public_snapshot(snapshot),
                 started_at=datetime.now(timezone.utc),
             )
-            history.start(execution)
+            if scope_id is None:
+                history.start(execution)
+            else:
+                history.start(execution, scope_id=scope_id)
             log = ExperimentContextAdapter(
                 logging.getLogger(__name__),
                 {

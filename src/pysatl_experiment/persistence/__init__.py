@@ -5,6 +5,7 @@ from pysatl_experiment.persistence.abstract_efficiency_result_dao import Abstrac
 from pysatl_experiment.persistence.abstract_execution_history_reader_factory import (
     AbstractExecutionHistoryReaderFactory,
 )
+from pysatl_experiment.persistence.abstract_execution_recovery_dao import AbstractExecutionRecoveryDAO
 from pysatl_experiment.persistence.abstract_experiment_deletion_dao import AbstractExperimentDeletionDAO
 from pysatl_experiment.persistence.abstract_experiment_execution_dao import AbstractExperimentExecutionDAO
 from pysatl_experiment.persistence.abstract_experiment_execution_reader import AbstractExperimentExecutionReader
@@ -19,6 +20,7 @@ from pysatl_experiment.persistence.abstract_time_complexity_result_dao import Ab
 
 
 __all__ = [
+    "AbstractExecutionRecoveryDAO",
     "AbstractPValueDAO",
     "AbstractLabelledSampleDAO",
     "AbstractEfficiencyResultDAO",

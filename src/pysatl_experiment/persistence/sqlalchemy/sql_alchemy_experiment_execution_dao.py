@@ -8,6 +8,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal, cast
+from uuid import UUID
 
 from sqlalchemy import insert, inspect, select, update
 from sqlalchemy.engine import CursorResult
@@ -16,6 +17,7 @@ from typing_extensions import override
 from pysatl_experiment.persistence.abstract_experiment_execution_dao import AbstractExperimentExecutionDAO
 from pysatl_experiment.persistence.models.data_batch import DataBatch
 from pysatl_experiment.persistence.models.experiment_execution import ExperimentExecution
+from pysatl_experiment.persistence.sqlalchemy.models.execution_scope_orm import ExecutionScopeORM
 from pysatl_experiment.persistence.sqlalchemy.models.execution_step_orm import ExecutionStepORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_execution_orm import ExperimentExecutionORM
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
@@ -55,11 +57,19 @@ class SQLAlchemyExperimentExecutionDAO(AbstractExperimentExecutionDAO):
         )
 
     @override
-    def start(self, execution: ExperimentExecution) -> None:
+    def start(self, execution: ExperimentExecution, *, scope_id: UUID | None = None) -> None:
         """Commit the running record before any planner or step is invoked."""
         if execution.status != "running" or execution.finished_at is not None or execution.error is not None:
             raise ValueError("New execution must be running without a finish time or error")
         with self._sessions.transaction() as session:
+            if scope_id is not None:
+                session.add(
+                    ExecutionScopeORM(
+                        execution_id=self._key(execution.execution_id),
+                        experiment_name=execution.experiment_name,
+                        scope_id=str(scope_id),
+                    )
+                )
             session.add(
                 ExperimentExecutionORM(
                     execution_id=self._key(execution.execution_id),

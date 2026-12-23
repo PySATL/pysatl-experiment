@@ -8,6 +8,7 @@ from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_efficiency_result_dao 
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_execution_history_reader_factory import (
     SQLAlchemyExecutionHistoryReaderFactory,
 )
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_execution_recovery_dao import SQLAlchemyExecutionRecoveryDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_experiment_deletion_dao import SQLAlchemyExperimentDeletionDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_experiment_execution_dao import (
     SQLAlchemyExperimentExecutionDAO,
@@ -30,6 +31,7 @@ from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_time_complexity_result
 
 
 __all__ = [
+    "SQLAlchemyExecutionRecoveryDAO",
     "SQLAlchemyPValueDAO",
     "SQLAlchemyLabelledSampleDAO",
     "SQLAlchemyEfficiencyResultDAO",
