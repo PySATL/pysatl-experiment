@@ -577,6 +577,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="3. Estimate efficiency from saved power">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#estimate-bahadur-efficiency-directly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estimate Bahadur efficiency directly
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -689,6 +706,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="3. Estimate efficiency from saved power">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#estimate-bahadur-efficiency-directly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estimate Bahadur efficiency directly
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -805,6 +839,13 @@ for the YAML <a href="https://github.com/PySATL/pysatl-experiment/blob/main/expe
 and <a href="https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/power/normal_power.yaml">power</a> examples.
 It uses the null-control scenario to demonstrate the workflow without interpreting
 the fitted slope as efficiency against a distinct alternative.</p>
+<h3 id="estimate-bahadur-efficiency-directly">Estimate Bahadur efficiency directly<a class="headerlink" href="#estimate-bahadur-efficiency-directly" title="Permanent link">&para;</a></h3>
+<p>Choose the <a href="../configuration/#numerical-bahadur-efficiency">Bahadur settings</a>
+for a standalone fit. The demo supplies both distributions and fixed null
+parameters for KS and CvM. It runs without a previous power calculation.</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>plan<span class="w"> </span>experiment_example/configs/efficiency/bahadur_demo.json
+poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>run<span class="w"> </span>experiment_example/configs/efficiency/bahadur_demo.json
+</code></pre></div>
 <h2 id="4-measure-statistic-performance">4. Measure statistic performance<a class="headerlink" href="#4-measure-statistic-performance" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>init<span class="w"> </span>configs/timing.yaml<span class="w"> </span>--type<span class="w"> </span>time_complexity
 poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>plan<span class="w"> </span>configs/timing.yaml

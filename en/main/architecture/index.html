@@ -1234,7 +1234,7 @@ remove stray rows under the same globally unique name.</p>
 </tr>
 <tr>
 <td>Efficiency</td>
-<td>The planner selects a successful power execution and validates source curves. <code>efficiency_result</code> stores estimates and source execution identity. No observation-generation stage is required.</td>
+<td>Hodges–Lehmann reads a successful power execution. Bahadur plans quantile thresholds and indexed null trials, storing counts in <code>efficiency_p_value</code>. Both store estimates and provenance in <code>efficiency_result</code>.</td>
 <td><a href="../diagrams/efficiency_flow.svg">Efficiency</a></td>
 </tr>
 <tr>

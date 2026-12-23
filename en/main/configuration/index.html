@@ -458,6 +458,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#numerical-bahadur-efficiency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Numerical Bahadur efficiency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#architecture" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -922,6 +933,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#numerical-bahadur-efficiency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Numerical Bahadur efficiency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#architecture" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1248,6 +1270,48 @@ numeric fit alone.</p>
 Reuse retains exact estimates for the selected source and settings. Overwrite
 clears estimates owned by the efficiency experiment before recalculating.
 Use <code>efficiency_template</code> or custom templates for HTML or PDF reports.</p>
+<h2 id="numerical-bahadur-efficiency">Numerical Bahadur efficiency<a class="headerlink" href="#numerical-bahadur-efficiency" title="Permanent link">&para;</a></h2>
+<p>Run the <a href="../experiment_example/configs/efficiency/bahadur_demo.json">small KS and CvM example</a>
+with <code>poetry run experiment run experiment_example/configs/efficiency/bahadur_demo.json</code>.
+This is a smoke test with 1,000 null trials per size. The PDF and database are
+written under <code>user_data/</code>. Use the printed report path. Running the same
+configuration again reuses completed points, including zero counts.
+The interactive efficiency wizard also offers Bahadur in the source section.</p>
+<p>Set <code>experiment_type</code> to <code>efficiency</code>, <code>measure</code> to <code>bahadur</code> and <code>method</code>
+to <code>numeric</code>. Supply a single <code>scenario</code> object with a name, a null
+<code>hypothesis</code>, an alternative <code>distribution</code> and a list of <code>criteria</code>.
+No power experiment or significance level is required. The criterion's
+<code>parameters.parameters</code> specifies <strong>fixed</strong> null coordinates. These must
+agree with the null generator. Omit coordinates that the selected criterion
+estimates from the sample. Choose a compatible criterion, parameterization
+and alternative. For example, a test of normality that estimates the mean
+cannot detect a pure shift within the normal family.</p>
+<p>For each size n the statistic evaluated at the alternative's midpoint
+quantiles (i − 0.5)/n defines a deterministic threshold. This approximates
+a typical alternative sample for distribution-based statistics. Verify
+that this approximation is appropriate for the chosen statistic. The
+backend selects the rejection tail. Right and left tails include ties.
+Two-sided tests use the library's doubled smaller empirical tail. The
+experiment preserves the undoubled count k and the null trial count M.
+Default sizes are 1,000 through 10,000 in steps of 1,000. The default
+<code>samples_count</code> is 10,000 per size and the default <code>seed</code> is 42.
+Adjust these values to the effect size and runtime budget.</p>
+<p>The fit retains empirical p-values at most 0.5. At least five eligible
+sizes and three nonzero counts are required. If too many counts vanish,
+increase the number of trials or use smaller sizes. For probabilities
+above 0.5 try larger sizes. Zero counts enter the binomial likelihood
+directly and appear as gaps on the plot of −2 ln(p) / n. BIC selects
+between a linear negative log tail and one with an additional logarithmic
+term. The reported coefficient is twice the coefficient of n. For a
+two-sided test the smaller tail is modeled, since doubling the probability
+only changes the intercept. The standard error and 95% Wald interval
+condition on the chosen model and retained grid. They do not account for
+model selection or finite-size bias. Unavailable uncertainty is shown as N/A.</p>
+<p>The table <code>efficiency_p_value</code> stores compact input checkpoints and
+<code>efficiency_result</code> stores the fit with the observations used for reporting.
+Point keys include the resolved distributions, criterion, software revisions,
+tail, seed, trial count and size. Changing the grid can reuse overlapping
+sizes. Overwrite clears both sets of records for this experiment.</p>
 <p><a href="https://github.com/PySATL/pysatl-experiment/actions"><img alt="Freqtrade CI" src="https://github.com/PySATL/pysatl-experiment/workflows/PySATL%20CI/badge.svg" /></a>
 <a href="https://coveralls.io/github/PySATL/pysatl-experiment?branch=main"><img alt="Coverage Status" src="https://coveralls.io/repos/github/PySATL/pysatl-experiment/badge.svg?branch=main" /></a>
 <a href="https://pysatl-experiment.readthedocs.io"><img alt="Documentation" src="https://readthedocs.org/projects/pysatl-experiment/badge" /></a></p>
