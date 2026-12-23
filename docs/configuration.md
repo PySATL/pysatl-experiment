@@ -79,7 +79,7 @@ Use `efficiency_template` or custom templates for HTML or PDF reports.
 
 ## Numerical Bahadur efficiency
 
-Run the [small KS and CvM example](../experiment_example/configs/efficiency/bahadur_demo.json)
+Run the [small KS and CvM example](https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/efficiency/bahadur_demo.json)
 with `poetry run experiment run experiment_example/configs/efficiency/bahadur_demo.json`.
 This is a smoke test with 1,000 null trials per size. The PDF and database are
 written under `user_data/`. Use the printed report path. Running the same
