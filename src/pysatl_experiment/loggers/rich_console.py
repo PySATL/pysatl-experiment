@@ -13,6 +13,7 @@ Console width detection is environment-aware and falls back to a
 safe default when terminal size cannot be determined.
 """
 
+import os
 import sys
 from collections.abc import Callable
 from datetime import datetime
@@ -39,32 +40,26 @@ _TERMINAL_SIZE_FALLBACK = (1, 24)
 
 
 def console_width() -> int | None:
+    """Use a positive configured log width or fall back to terminal detection.
+
+    Return None to let Rich size a real terminal automatically. Use a fixed
+    fallback in notebooks, under pytest and when terminal size is unavailable.
     """
-    Determine appropriate console width for Rich output.
+    configured = os.getenv("PYSATL_EXPERIMENT_CONSOLE_WIDTH")
+    if configured is not None:
+        try:
+            width = int(configured)
+        except ValueError:
+            pass  # Invalid settings must not prevent logging during startup.
+        else:
+            if width > 0:
+                return width
 
-    The function attempts to detect the current terminal width and
-    applies environment-specific overrides for testing and notebook
-    environments.
-
-    Returns
-    -------
-    int or None
-        Console width in characters, or ``None`` if Rich should use
-        automatic width detection.
-
-    Notes
-    -----
-    The function is designed to prevent line wrapping issues in CI
-    environments and notebooks.
-    """
-    if any(module in ["pytest", "ipykernel"] for module in sys.modules):
+    if "pytest" in sys.modules or "ipykernel" in sys.modules:
         return _DEFAULT_CONSOLE_WIDTH
 
-    width, _ = get_terminal_size(_TERMINAL_SIZE_FALLBACK)
-    # Fall back to the fixed width if the terminal size is unavailable.
-    # This is determined by assuming an insane width of 1 char, which is unlikely.
-    w = None if width > 1 else _DEFAULT_CONSOLE_WIDTH
-    return w
+    columns, _ = get_terminal_size(_TERMINAL_SIZE_FALLBACK)
+    return None if columns > 1 else _DEFAULT_CONSOLE_WIDTH
 
 
 def console_has_output(console: Console) -> bool:
@@ -145,8 +140,6 @@ def get_rich_console(**kwargs: Unpack[_ConsoleOptions]) -> Console:
     If no width is provided explicitly, the function uses the value
     returned by ``console_width()``.
     """
-    kwargs["width"] = kwargs.get("width", console_width())
+    if "width" not in kwargs:
+        kwargs["width"] = console_width()
     return Console(**kwargs)
-
-
-# TODO: make default width configurable via application settings

@@ -16,7 +16,40 @@ def make_module_mapping(*names: str) -> MagicMock:
     return MagicMock(modules=dict.fromkeys(names))
 
 
-# Checks that pytest runs always receive the fixed wide console width.
+@pytest.fixture(autouse=True)
+def clear_log_width(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep local console preferences out of width detection tests."""
+    monkeypatch.delenv("PYSATL_EXPERIMENT_CONSOLE_WIDTH", raising=False)
+
+
+def test_configured_width_precedes_detection(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Apply the environment setting each time a console is created."""
+    monkeypatch.setenv("PYSATL_EXPERIMENT_CONSOLE_WIDTH", "96")
+    assert get_rich_console().width == 96
+    monkeypatch.setenv("PYSATL_EXPERIMENT_CONSOLE_WIDTH", "120")
+    with patch.object(rich_console, "sys", make_module_mapping()):
+        assert get_rich_console().width == 120
+
+
+@pytest.mark.parametrize("value", ["", "wide", "1.5", "0", "-1"])
+def test_invalid_width_preserves_detection(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
+    """Keep both terminal detection and the nonterminal fallback available."""
+    monkeypatch.setenv("PYSATL_EXPERIMENT_CONSOLE_WIDTH", value)
+    assert console_width() == 200
+    with (
+        patch.object(rich_console, "sys", make_module_mapping()),
+        patch.object(rich_console, "get_terminal_size", return_value=(80, 24)),
+    ):
+        assert console_width() is None
+
+
+def test_explicit_width_bypasses_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Respect explicit widths including Rich automatic sizing."""
+    monkeypatch.setenv("PYSATL_EXPERIMENT_CONSOLE_WIDTH", "96")
+    assert get_rich_console(width=42).width == 42
+    assert get_rich_console(width=None)._width is None
+
+
 def test_console_width_returns_200_under_pytest() -> None:
     with patch.object(rich_console, "get_terminal_size") as get_terminal_size:
         width = console_width()
