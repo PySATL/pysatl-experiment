@@ -343,6 +343,15 @@ and leaves the entry unchanged.
 calibration seed, run a `critical_value` experiment first. The experiment stores
 its own critical values, so catalog updates do not change them in `reuse` mode.
 
+Power checkpoints preserve the existing `power_result` and `power_calibration`
+keys. Parameter mapping order does not affect identity. Array order matters.
+On SQLite and PostgreSQL, concurrent writes of identical counts or frozen
+calibrations reuse the stored row. A different value for the same key raises
+a conflict and rolls back the entire batch. Previously committed batches remain
+available. The current schema needs no migration. Rows from the retired
+`AlchemyPower` schema are not imported. Regenerate those results with a current
+power configuration before using them for efficiency calculations.
+
 The `power_template` report includes a plot and tables. The example uses
 `output_format: pdf`. Wilson intervals quantify only the sampling uncertainty
 in the rejection rate for a fixed calibration. To estimate the test's size,

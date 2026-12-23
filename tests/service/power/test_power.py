@@ -8,6 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from pysatl_experiment.persistence.models import PowerCalibration, PowerResult
+from pysatl_experiment.persistence.queries import GeneratedSampleQuery
 from pysatl_experiment.persistence.sqlalchemy import (
     SQLAlchemyPowerResultDAO,
     SQLAlchemySchemaManager,
@@ -15,7 +16,10 @@ from pysatl_experiment.persistence.sqlalchemy import (
 )
 from pysatl_experiment.service.power import PowerCalculationStep
 from pysatl_experiment.types.configuration import PowerExecutionConfig
+from pysatl_experiment.types.criterion.resolved_criterion_spec import ResolvedCriterionSpec
 from pysatl_experiment.types.critical_value import AlternativeDirection, CalibrationIdentity
+from pysatl_experiment.types.generation.resolved_generator_spec import ResolvedGeneratorSpec
+from pysatl_experiment.types.power.power_series import PowerSeries
 
 
 def calibration(tail: AlternativeDirection = "left") -> PowerCalibration:
@@ -130,3 +134,22 @@ def test_new_example_configs_match_and_validate_without_library_resolution() -> 
     raw["execute"]["calibration_min_samples"] = raw["execute"]["catalog_max_statistics"] + 1
     with pytest.raises(ValidationError, match="exceeds"):
         PowerExperimentConfig.model_validate(raw)
+
+
+def test_power_identity_ignores_mapping_order_but_preserves_sequences() -> None:
+    """Equivalent inputs share a checkpoint while ordered arguments remain significant."""
+    bounds = calibration()
+    generator = ResolvedGeneratorSpec("test", "normal", "normal", "1", (("var", 1), ("mean", 0)))
+    criterion = ResolvedCriterionSpec("test", "normal", "test", "test", "1", '{"b":[1,2],"a":0}')
+    series = PowerSeries(
+        "scenario", GeneratedSampleQuery(experiment_name="power"), criterion, bounds.identity, generator, generator
+    )
+    reordered = replace(
+        series,
+        criterion_spec=replace(criterion, parameters_json='{"a":0,"b":[1,2]}'),
+        alternative_generator=replace(generator, parameters=tuple(reversed(generator.parameters))),
+    )
+    changed = replace(series, criterion_spec=replace(criterion, parameters_json='{"a":0,"b":[2,1]}'))
+    key = PowerResult.key_for(series, bounds)
+    assert PowerResult.key_for(reordered, bounds) == key
+    assert PowerResult.key_for(changed, bounds) != key
