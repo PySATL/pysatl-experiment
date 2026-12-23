@@ -11,16 +11,11 @@ requires-python = ">=3.10,<3.13"
 postgres = ["psycopg2>=2.9.12,<3"]
 
 [tool.poetry]
-version = "0.3.0"
 packages = [
   {include = "pysatl_experiment", from = "src"},
   {include = "resources", to = "pysatl_experiment"},
 ]
-
-[[tool.poetry.source]]
-name = "testpypi"
-url = "https://test.pypi.org/simple/"
-priority = "explicit"
+version = "0.3.0"
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.13"
@@ -37,7 +32,7 @@ questionary = ">=2.1,<3"
 pydantic = "^2.11.9"
 typing-extensions = ">=4.4"
 psycopg2 = { version = ">=2.9.12,<3", optional = true }
-pysatl-criterion = { version = ">=1.1.0.dev58,<1.2", source = "testpypi", allow-prereleases = true }
+pysatl-criterion = "2.0.0"
 psutil = "^7.1.1"
 pyyaml = ">=6.0.3,<7"
 
@@ -80,8 +75,8 @@ mkdocstrings-python = "^2.0.3"
 experiment = "pysatl_experiment.cli.cli:cli"
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["poetry-core>=2.0", "poetry-dynamic-versioning>=1.10.2,<2"]
+build-backend = "poetry_dynamic_versioning.backend"
 
 [tool.isort]
 line_length = 120
@@ -141,11 +136,12 @@ warn_required_dynamic_aliases = true
 enable = true
 vcs = "git"
 style = "pep440"
+pattern = "default-unprefixed"
 
-# Format for NON tagged commits
+# Keep prerelease markers on tags and advance the minor version between tags.
 format-jinja = """
 {%- if distance == 0 -%}
-    {{ base }}
+    {{ serialize_pep440(base, stage, revision) }}
 {%- else -%}
     {{ bump_version(base, -2) }}.dev{{ distance }}
 {%- endif -%}

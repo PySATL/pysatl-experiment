@@ -188,3 +188,47 @@ overwrite, history, owned-data deletion, and conflicting-batch rollback.
 Docker smoke additionally checks exclusion across two containers and lock
 recovery after killing the owner. Its temporary native lock volume is removed
 when the script exits.
+
+## Build and verify a release
+
+Use a full Git checkout with tags. CI installs the
+[Poetry dynamic versioning plugin](https://github.com/mtkennerly/poetry-dynamic-versioning)
+alongside Poetry. To make `poetry version` display the Git version locally,
+install the plugin into Poetry once.
+
+```bash
+poetry self add 'poetry-dynamic-versioning[plugin]>=1.10.2,<2'
+poetry version -s
+poetry build
+```
+
+The PEP 517 backend also computes the version when building from Git without
+the CLI plugin. In that case the Poetry console may display the fallback
+version. Check the wheel and source archive names in `dist/`.
+
+| Git state | Package version |
+| --- | --- |
+| Tag `v1.2.3` or `1.2.3` | `1.2.3` |
+| Two commits after `v1.2.3` | `1.3.0.dev2` |
+| Tag `v1.3.0-rc.1` | `1.3.0rc1` |
+
+Before the first version tag, the development version is `0.1.0.devN`,
+where `N` is the commit count. Choose the stable version with a Git tag.
+Leave the fallback version in `pyproject.toml` unchanged. Local Docker
+builds use that fallback because the build context excludes Git history.
+Release images install the verified wheel. Published source distributions
+retain the computed version even when unpacked outside Git.
+
+### First publication
+
+Before publishing the first stable GitHub release, configure a
+[PyPI pending trusted publisher](https://pypi.org/manage/account/publishing/)
+for project `pysatl-experiment`, owner `PySATL`, repository `pysatl-experiment`,
+workflow filename `ci.yaml` and environment `pypi`. The GitHub environment
+permits deployment from tags matching `*.*.*`. CI additionally requires a
+stable version tag. The PyPI job uses GitHub OIDC.
+
+Create the public Docker Hub repository `pysatl/pysatl-experiment` and grant
+the publishing account write access. See the [Docker release checks](docs/docker.md#published-image-tags).
+Run **PySATL CI** manually on `main` before tagging. Confirm the publisher
+settings in PyPI separately. The manual run does not request a PyPI token.

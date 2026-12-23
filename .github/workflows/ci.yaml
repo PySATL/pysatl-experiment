@@ -1,6 +1,7 @@
 name: PySATL CI
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -40,6 +41,10 @@ jobs:
 
       - name: Install dependencies with Poetry
         run: poetry install --with dev
+
+      - name: Check documentation and internal links
+        if: matrix.python-version == '3.12'
+        run: poetry run mkdocs build --strict
 
       - name: Run Ruff lint
         run: poetry run ruff check src/pysatl_experiment tests --output-format=github
@@ -112,7 +117,7 @@ jobs:
 
   build:
     name: "Build"
-    needs: [ build-linux, pre-commit ]
+    needs: [ build-linux, pre-commit, postgres-integration ]
     runs-on: ubuntu-22.04
 
     steps:
@@ -127,17 +132,32 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build distribution
-        run: pip install poetry==2.1.1
+      - name: Install build tools and PDF dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2-dev pkg-config
+          pip install poetry==2.1.1 'poetry-dynamic-versioning[plugin]>=1.10.2,<2'
 
-      - name: Install dynamic versioning plugin
-        run: poetry self add poetry-dynamic-versioning[plugin]
+      - name: Validate stable release tag
+        if: github.event_name == 'release' && !github.event.release.prerelease
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Stable release tags must use X.Y.Z or vX.Y.Z."
+            exit 1
+          fi
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
 
-      - name: Build distribution
-        run: poetry build
+      - name: Build distribution from Git history
+        run: |
+          version=$(poetry version -s)
+          poetry build
+          test -f "dist/pysatl_experiment-$version.tar.gz"
+          test -f "dist/pysatl_experiment-$version-py3-none-any.whl"
 
-      - name: Show version
-        run: poetry version
+      - name: Verify installation from PyPI and generate a PDF
+        run: bash scripts/smoke_wheel.sh dist/*.whl "${RELEASE_TAG:-}"
 
       - name: Upload artifacts 📦
         uses: actions/upload-artifact@v7
@@ -162,33 +182,56 @@ jobs:
         env:
           # The build matrix runs mypy with the installed project dependencies.
           SKIP: mypy
+
+  docker-release-check:
+    name: Build and test the release image
+    needs: build
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    uses: ./.github/workflows/docker.yaml
+
+  docker-hub-check:
+    name: Check Docker Hub login and public repository
+    if: >-
+      (github.event_name == 'release' && !github.event.release.prerelease) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME || 'pysatl' }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Verify the public Docker Hub repository exists
+        run: |
+          status=$(curl --silent --show-error --retry 3 --max-time 30 \
+            --output /dev/null --write-out '%{http_code}' \
+            https://hub.docker.com/v2/namespaces/pysatl/repositories/pysatl-experiment)
+          if [[ "$status" == 404 ]]; then
+            echo "::error::Docker Hub repository pysatl/pysatl-experiment is missing or private. Check its name and public visibility before releasing."
+            exit 1
+          elif [[ "$status" != 200 ]]; then
+            echo "::error::Cannot verify the Docker Hub repository (HTTP $status)."
+            exit 1
+          fi
+
   deploy-pypi:
-    name: "Publish Python 🐍 distribution 📦 to PyPI"
-    needs: [ build ]
+    name: Publish to PyPI
+    needs: [ build, docker-release-check, docker-hub-check ]
+    if: github.event_name == 'release' && !github.event.release.prerelease
     runs-on: ubuntu-22.04
-    if: ${{ github.event_name == 'release' && !github.event.release.prerelease }}
     environment:
       name: pypi
-      url: https://pypi.org/p/pysatl-experiment
+      url: https://pypi.org/project/pysatl-experiment/
     permissions:
       id-token: write
-
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
-          persist-credentials: false
-          fetch-depth: 0
-          fetch-tags: true
-
-      - name: Download artifact  📦
-        uses: actions/download-artifact@v8
-        with:
-          pattern: pysatl*-build
+          name: pysatl-experiment-build
           path: dist
-          merge-multiple: true
-
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@v1.14.3
+
   deploy-testpypi:
     name: "Publish Python 🐍 distribution 📦 to Test PyPI"
     needs: [ build ]
@@ -224,8 +267,30 @@ jobs:
           skip-existing: true
 
   docker-push-release:
-    name: "Publish Docker release"
-    needs: [ build-linux, pre-commit, postgres-integration ]
-    if: ${{ github.event_name == 'release' && !github.event.release.prerelease }}
-    uses: ./.github/workflows/docker.yaml
-    secrets: inherit
+    name: Publish the tested image to Docker Hub
+    needs: deploy-pypi
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      DOCKER_IMAGE: pysatl/pysatl-experiment
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: docker-release-image
+      - name: Restore and verify the tested image
+        run: |
+          docker load --input image.tar
+          version=$(docker run --rm "$DOCKER_IMAGE:smoke" --version)
+          test "$version" = "experiment, version ${TAG#v}"
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME || 'pysatl' }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Publish version before latest
+        run: |
+          docker tag "$DOCKER_IMAGE:smoke" "$DOCKER_IMAGE:v${TAG#v}"
+          docker push "$DOCKER_IMAGE:v${TAG#v}"
+          docker tag "$DOCKER_IMAGE:smoke" "$DOCKER_IMAGE:latest"
+          docker push "$DOCKER_IMAGE:latest"

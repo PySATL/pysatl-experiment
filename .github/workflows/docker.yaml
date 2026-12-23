@@ -22,40 +22,47 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Validate release tag
+      - name: Download the verified PyPI wheel
         if: github.event_name == 'release' && !github.event.release.prerelease
-        env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: |
-          if [[ ! "$RELEASE_TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Stable release tags must use X.Y.Z or vX.Y.Z."
-            exit 1
-          fi
-          echo "DOCKER_RELEASE_TAG=v${RELEASE_TAG#v}" >> "$GITHUB_ENV"
+        uses: actions/download-artifact@v8
+        with:
+          name: pysatl-experiment-build
+          path: release-dist
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
       - name: Build and load image from committed lock file
         uses: docker/build-push-action@v7
         with:
           context: .
+          build-args: |
+            WHEEL_STAGE=${{ github.event_name == 'release' && !github.event.release.prerelease && 'release-wheel' || 'local-wheel' }}
           platforms: linux/amd64
           load: true
           push: false
           tags: ${{ env.DOCKER_IMAGE }}:smoke
           cache-from: type=gha,scope=pysatl-experiment-amd64
           cache-to: type=gha,scope=pysatl-experiment-amd64,mode=max
+      - name: Check the installed version against the release tag
+        if: github.event_name == 'release' && !github.event.release.prerelease
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(docker run --rm "$DOCKER_IMAGE:smoke" --version)
+          if [[ "$version" != "experiment, version ${TAG#v}" ]]; then
+            echo "::error::Image version $version does not match $TAG"
+            exit 1
+          fi
       - name: Verify CLI, packaged resources, and persistent data
         run: bash scripts/smoke_docker.sh "$DOCKER_IMAGE:smoke"
-      - name: Log in to Docker Hub
+      - name: Save the tested release image
         if: github.event_name == 'release' && !github.event.release.prerelease
-        uses: docker/login-action@v4
+        run: docker save --output image.tar "$DOCKER_IMAGE:smoke"
+      - name: Upload the tested release image
+        if: github.event_name == 'release' && !github.event.release.prerelease
+        uses: actions/upload-artifact@v7
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME || 'pysatl' }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Publish the tested image
-        if: github.event_name == 'release' && !github.event.release.prerelease
-        run: |
-          docker tag "$DOCKER_IMAGE:smoke" "$DOCKER_IMAGE:$DOCKER_RELEASE_TAG"
-          docker tag "$DOCKER_IMAGE:smoke" "$DOCKER_IMAGE:latest"
-          docker push "$DOCKER_IMAGE:$DOCKER_RELEASE_TAG"
-          docker push "$DOCKER_IMAGE:latest"
+          name: docker-release-image
+          path: image.tar
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 10
