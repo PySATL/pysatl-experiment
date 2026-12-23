@@ -1,17 +1,12 @@
 """Real PostgreSQL transactions and complete CLI lifecycles in isolated test schemas."""
 
 import json
-import os
-from collections.abc import Iterator
 from pathlib import Path
-from uuid import uuid4
 
 import numpy as np
 import pytest
 from click.testing import CliRunner, Result
-from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
-from sqlalchemy.schema import CreateSchema, DropSchema
 
 from pysatl_experiment.cli import cli
 from pysatl_experiment.persistence.models import GeneratedSample, GeneratedSampleKey
@@ -22,26 +17,6 @@ from pysatl_experiment.persistence.sqlalchemy import (
     SQLAlchemySessionManager,
 )
 from pysatl_experiment.types import Sample
-
-
-@pytest.fixture
-def postgres_connection() -> Iterator[str]:
-    configured = os.environ.get("PYSATL_TEST_POSTGRES_URL")
-    if configured is None:
-        pytest.skip("Set PYSATL_TEST_POSTGRES_URL to run real PostgreSQL checks")
-    engine = create_engine(configured)
-    schema = f"experiment_test_{uuid4().hex}"
-    with engine.begin() as connection:
-        connection.execute(CreateSchema(schema))
-    try:
-        url = make_url(configured).update_query_dict({"options": f"-csearch_path={schema}"})
-        yield url.render_as_string(hide_password=False)
-    finally:
-        try:
-            with engine.begin() as connection:
-                connection.execute(DropSchema(schema, cascade=True))
-        finally:
-            engine.dispose()
 
 
 def invoke(tmp_path: Path, *arguments: str, input_text: str | None = None) -> Result:
