@@ -1455,8 +1455,8 @@ poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="
 <p>See the <a href="../cli/">CLI guide</a> for all commands.</p>
 <h2 id="empirical-critical-value-experiments">Empirical critical-value experiments<a class="headerlink" href="#empirical-critical-value-experiments" title="Permanent link">&para;</a></h2>
 <p>See the critical-value example in
-<a href="../experiment_example/configs/critical_values/normal_critical_value.yaml">YAML</a> or
-<a href="../experiment_example/configs/critical_values/normal_critical_value.json">JSON</a>.</p>
+<a href="https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/critical_values/normal_critical_value.yaml">YAML</a> or
+<a href="https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/critical_values/normal_critical_value.json">JSON</a>.</p>
 <p>Configuration contains <code>generate</code>, associated <code>scenarios</code>, <code>execute</code>, and
 multiple <code>reports</code>. <code>execute.significance_levels</code> is a nonempty unique list of
 exact decimals in (0, 1), with at most ten fractional decimal places, matching
@@ -1579,8 +1579,8 @@ for controls, parameter input, cancellation, and script usage.</p>
 <h2 id="labelled-sample-generation">Labelled sample generation<a class="headerlink" href="#labelled-sample-generation" title="Permanent link">&para;</a></h2>
 <p>Use <code>generation_only</code> to build a dataset from one distribution without running
 criteria or producing reports. The normal distribution example is available in
-<a href="../experiment_example/configs/generation_only/normal_generation_only.yaml">YAML</a> and
-<a href="../experiment_example/configs/generation_only/normal_generation_only.json">JSON</a>.</p>
+<a href="https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/generation_only/normal_generation_only.yaml">YAML</a> and
+<a href="https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/generation_only/normal_generation_only.json">JSON</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">experiment_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">generation_only</span>
 <span class="nt">experiment_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">normal_training</span>
 <span class="nt">storage_connection</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sqlite:///training.sqlite</span>

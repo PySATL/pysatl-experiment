@@ -1009,11 +1009,18 @@ Set <code>PYSATL_EXPERIMENT_IMAGE</code> to select a different tag.</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>pull<span class="w"> </span>pysatl/pysatl-experiment:latest
 docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl/pysatl-experiment:latest<span class="w"> </span>--help
 </code></pre></div>
-<p>Stable GitHub releases with tags <code>X.Y.Z</code> or <code>vX.Y.Z</code> publish both <code>vX.Y.Z</code> and
-<code>latest</code> after the Python checks, PostgreSQL integration checks, and Docker smoke
-check pass. Prereleases and pushes to <code>main</code> do not publish Docker images.
-The image is built once for <code>linux/amd64</code>, tested, and pushed without rebuilding.
-BuildKit layers are cached between runs.</p>
+<p>For stable GitHub releases tagged <code>X.Y.Z</code> or <code>vX.Y.Z</code>, CI builds the
+<code>linux/amd64</code> image from the verified wheel. It checks the CLI version, runs
+the Docker smoke tests and saves the tested image as a workflow artifact.
+PyPI publication waits for these checks, Docker Hub login and the public
+repository check. After PyPI succeeds, CI restores the image, verifies the
+version again and pushes <code>vX.Y.Z</code> before <code>latest</code>. Prereleases and pushes
+to <code>main</code> do not publish Docker images.</p>
+<p>To check login and repository visibility before release, run <strong>PySATL CI</strong>
+manually on <code>main</code>. This run does not publish anything. Login alone cannot
+confirm write permission. If the Docker push fails after PyPI succeeds,
+fix the Docker Hub settings and rerun only the failed job while the image
+artifact is available (up to 10 days).</p>
 <p>Docker smoke checks run automatically for stable releases. Use <strong>Run workflow</strong>
 in <strong>Docker image</strong> to build and test an image for a PR or any selected branch
 without publishing it.</p>
