@@ -15,6 +15,7 @@ from pysatl_experiment.factory import (
     ExperimentProviderRegistry,
     SQLAlchemyExperimentProvider,
 )
+from pysatl_experiment.persistence.sqlalchemy.models import ExecutionScopeORM
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
 from pysatl_experiment.service.abstract_config_parser import AbstractConfigParser
 from pysatl_experiment.service.abstract_experiment_planner import AbstractExperimentPlanner
@@ -112,6 +113,7 @@ def test_single_registration_covers_plan_run_schema_history_and_delete(tmp_path:
             "experiment_identity",
             "experiment_execution",
             "experiment_execution_step",
+            "experiment_execution_scope",
         }
         with engine.begin() as session:
             session.execute(
@@ -122,6 +124,7 @@ def test_single_registration_covers_plan_run_schema_history_and_delete(tmp_path:
         assert not source.exists()
         assert database.exists()
         with engine.connect() as session:
+            assert session.scalar(select(ExecutionScopeORM.execution_id)) is None
             assert list(session.scalars(select(table.c.experiment_name))) == ["other"]
         with pytest.raises(ValueError, match="Unknown experiment"):
             application.deletion.find("owned")

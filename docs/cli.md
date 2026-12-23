@@ -79,6 +79,7 @@ use the same presentation settings.
 | `delete NAME` | Delete owned database records, configuration, and registration after confirmation |
 | `config show CONFIG` | Show validated settings, defaults, and resolved paths |
 | `config export NAME --execution ID --output CONFIG` | Recover a configuration snapshot from history |
+| `runs recover NAME` | Mark verified interrupted attempts as failed |
 | `runs list NAME` | List execution attempts for an experiment |
 | `runs show NAME ID` | Show an attempt's snapshot, outcome, reports, and error |
 | `catalog types` | List registered experiment kinds |
@@ -299,6 +300,26 @@ Details include the validated configuration snapshot, timestamps, report paths,
 and a traceback for a failed attempt. A forcibly terminated process can leave
 its attempt recorded as `running`; inspection does not alter that record.
 
+After a process crash, use the original registry and shared lock directory.
+Inspect the history first, then request recovery explicitly.
+
+```bash
+experiment runs list timing
+experiment runs recover timing --json
+```
+
+The result reports `recovered` and `skipped` counts. Recovery covers all
+interrupted attempts for this registration and lock, even after a successful
+rerun. An active run or deletion prevents recovery. Repeating the command
+leaves completed attempts unchanged. No computation is restarted.
+
+Older attempts, direct Python calls without a registry lease and attempts
+from a different lock or registration remain `running` and count as skipped.
+Keep the original lock files shared across containers. Never copy them into
+independent live lock directories, since copies duplicate the identity
+without sharing exclusion. See [execution history](logging.md#execution-history)
+for the meaning of recovered timestamps.
+
 Export revalidates the historical snapshot against the current registered
 parser and current template availability. It refuses to replace an existing file.
 The snapshot retains its original absolute database, template, and output paths.
@@ -329,7 +350,7 @@ configuration. Custom templates use `template_path` instead.
 
 ## Automation, pagination, and logging
 
-`validate`, `plan`, `run`, `list`, `show`, `config show`, `runs list/show`, and
+`validate`, `plan`, `run`, `list`, `show`, `config show`, `runs list/show/recover`, and
 catalog commands accept `--json`. `config show` always prints JSON, including in
 its default interactive presentation. JSON stdout contains one document;
 progress and diagnostics use stderr. Errors return a nonzero exit code and a

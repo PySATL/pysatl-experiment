@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 from contextlib import AbstractContextManager
+from uuid import UUID
 
 from pysatl_experiment.persistence.models.data_batch import DataBatch
 from pysatl_experiment.persistence.models.experiment_registration import ExperimentRegistration
@@ -23,8 +24,12 @@ class AbstractExperimentRegistryDAO(ABC):
         """Read registrations in stable name order without creating storage."""
 
     @abstractmethod
-    def execution(self, registration: ExperimentRegistration) -> AbstractContextManager[None]:
-        """Reserve a registered name for a run and release it on success or failure."""
+    def execution(self, registration: ExperimentRegistration) -> AbstractContextManager[UUID | None]:
+        """Reserve a name and yield the verified recovery scope when supported."""
+
+    def recovery(self, name: str) -> AbstractContextManager[tuple[ExperimentRegistration, UUID]]:
+        """Hold the matching registration and lock for the entire repair transaction."""
+        raise ValueError("This registry does not support execution recovery")
 
     @abstractmethod
     def begin_deletion(self, registration: ExperimentRegistration) -> None:
