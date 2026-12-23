@@ -1017,6 +1017,10 @@ use the same presentation settings.</p>
 <td>Recover a configuration snapshot from history</td>
 </tr>
 <tr>
+<td><code>runs recover NAME</code></td>
+<td>Mark verified interrupted attempts as failed</td>
+</tr>
+<tr>
 <td><code>runs list NAME</code></td>
 <td>List execution attempts for an experiment</td>
 </tr>
@@ -1228,6 +1232,21 @@ paged in execution identifier order, which is not chronological UUID order.
 Details include the validated configuration snapshot, timestamps, report paths,
 and a traceback for a failed attempt. A forcibly terminated process can leave
 its attempt recorded as <code>running</code>; inspection does not alter that record.</p>
+<p>After a process crash, use the original registry and shared lock directory.
+Inspect the history first, then request recovery explicitly.</p>
+<div class="highlight"><pre><span></span><code>experiment<span class="w"> </span>runs<span class="w"> </span>list<span class="w"> </span>timing
+experiment<span class="w"> </span>runs<span class="w"> </span>recover<span class="w"> </span>timing<span class="w"> </span>--json
+</code></pre></div>
+<p>The result reports <code>recovered</code> and <code>skipped</code> counts. Recovery covers all
+interrupted attempts for this registration and lock, even after a successful
+rerun. An active run or deletion prevents recovery. Repeating the command
+leaves completed attempts unchanged. No computation is restarted.</p>
+<p>Older attempts, direct Python calls without a registry lease and attempts
+from a different lock or registration remain <code>running</code> and count as skipped.
+Keep the original lock files shared across containers. Never copy them into
+independent live lock directories, since copies duplicate the identity
+without sharing exclusion. See <a href="../logging/#execution-history">execution history</a>
+for the meaning of recovered timestamps.</p>
 <p>Export revalidates the historical snapshot against the current registered
 parser and current template availability. It refuses to replace an existing file.
 The snapshot retains its original absolute database, template, and output paths.
@@ -1250,7 +1269,7 @@ Compatibility is checked when planning the selected experiment.</p>
 <p>Template names from the catalog can be used as <code>template: NAME</code> in report
 configuration. Custom templates use <code>template_path</code> instead.</p>
 <h2 id="automation-pagination-and-logging">Automation, pagination, and logging<a class="headerlink" href="#automation-pagination-and-logging" title="Permanent link">&para;</a></h2>
-<p><code>validate</code>, <code>plan</code>, <code>run</code>, <code>list</code>, <code>show</code>, <code>config show</code>, <code>runs list/show</code>, and
+<p><code>validate</code>, <code>plan</code>, <code>run</code>, <code>list</code>, <code>show</code>, <code>config show</code>, <code>runs list/show/recover</code>, and
 catalog commands accept <code>--json</code>. <code>config show</code> always prints JSON, including in
 its default interactive presentation. JSON stdout contains one document;
 progress and diagnostics use stderr. Errors return a nonzero exit code and a

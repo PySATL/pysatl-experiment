@@ -769,6 +769,12 @@ Inspect an execution with a bound execution ID using</p>
 <span class="k">WHERE</span><span class="w"> </span><span class="n">execution_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">:</span><span class="n">execution_id</span>
 <span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">position</span><span class="p">;</span>
 </code></pre></div>
+<p><a href="../cli/">Explicit recovery</a> marks verified interrupted attempts and their
+<code>running</code> steps as <code>failed</code> in one transaction. The run error explains the
+recovery. The finish timestamp records when recovery was requested, bounded
+below by the start time to account for clock skew. The reported duration
+can include downtime. The actual crash time is unknown. Pending and terminal
+steps, recorded counters, results and reports remain unchanged.</p>
 <p>Reuse and overwrite preserve this history. Planners use saved experiment data
 to determine the next plan. Confirmed deletion removes the experiment's history.</p>
 
