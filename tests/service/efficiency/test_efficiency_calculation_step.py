@@ -83,7 +83,7 @@ def test_step_attaches_analytic_exponent_for_supported_pair() -> None:
     step.execute(task)
 
     estimate = results.saved["rid"]
-    assert estimate.analytic == pytest.approx(0.5 * (4.0 - 1.0 - math.log(4.0)))
+    assert estimate.analytic == pytest.approx(0.5 * (math.log(4.0) - 0.75))
 
 
 def test_step_leaves_analytic_none_for_unsupported_pair() -> None:
@@ -99,3 +99,15 @@ def test_step_leaves_analytic_none_for_unsupported_pair() -> None:
     step.execute(_task(unsupported, unsupported))
 
     assert results.saved["rid"].analytic is None
+
+
+def test_overflow_preserves_numeric_fit_and_logs_reason(caplog: pytest.LogCaptureFixture) -> None:
+    results = _RecordingDAO()
+    estimator = HodgesLehmannEstimator()
+    step = EfficiencyCalculationStep(
+        _FakeCurveReader(_points()), results, {("hl", "numeric"): estimator}, (NormalLocationScaleExponent(),)
+    )
+    task = _task(_normal(0.0, 1e308), _normal(0.0, 0.1))
+    step.execute(task)
+    assert results.saved["rid"] == estimator.estimate(_points(), task.min_power)
+    assert "KL divergence" in caplog.text

@@ -1,10 +1,12 @@
 """Complete-series validation and atomic templated report artifacts."""
 
+from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
-from unittest.mock import create_autospec
+from unittest.mock import create_autospec, patch
 
 import pytest
+from typing_extensions import override
 
 from pysatl_experiment.factory import PysatlCriterionFactory
 from pysatl_experiment.persistence import AbstractTimeComplexityResultDAO
@@ -78,6 +80,43 @@ def test_report_aggregates_per_call_durations_without_materializing_full_data(ta
     assert step.report_paths == (renderer.render.return_value,)
 
 
+@pytest.mark.parametrize("size", [16, 256])
+@pytest.mark.parametrize("multiple", [False, True])
+def test_report_labels_use_linear_series_reads(task: TimeComplexityReportTask, size: int, multiple: bool) -> None:
+    reads = 0
+
+    class CountingSeries(tuple[TimeComplexityReportSeries, ...]):
+        @override
+        def __iter__(self) -> Iterator[TimeComplexityReportSeries]:
+            nonlocal reads
+            for item in super().__iter__():
+                reads += 1
+                yield item
+
+    base = task.series[0]
+    query = base.results
+    series = CountingSeries(
+        replace(
+            base,
+            scenario_name="shift" if multiple and i % 2 else "normal",
+            results=replace(query, samples=replace(query.samples, sample_size=8 + i)),
+        )
+        for i in range(size)
+    )
+    renderer = create_autospec(AbstractTimeComplexityReportRenderer, instance=True)
+    renderer.render.return_value = task.report.results_path / "report.html"
+    step = TimeComplexityReportStep(create_autospec(AbstractTimeComplexityResultDAO, instance=True), renderer)
+    with patch.object(step, "_mean", return_value=0.002):
+        step.execute(replace(task, series=series))
+
+    # The first mismatch ends the scan before the main pass.
+    assert reads <= size + (2 if multiple else size)
+    curves = renderer.render.call_args.args[1]
+    expected = {"normal": "normal / SW", "shift": "shift / SW"} if multiple else {"normal": "SW"}
+    assert {curve.identity[0]: curve.short_label for curve in curves} == expected
+    assert sum(len(points) for points in curves.values()) == size
+
+
 def test_incomplete_results_do_not_render_an_artifact(task: TimeComplexityReportTask) -> None:
     dao = create_autospec(AbstractTimeComplexityResultDAO, instance=True)
     dao.read_batch.return_value = DataBatch(())
@@ -132,8 +171,6 @@ def test_pdf_is_converted_from_temporary_html_and_keeps_only_pdf(task: TimeCompl
 
 
 def test_pdf_conversion_failure_preserves_previous_document(tmp_path: Path) -> None:
-    from unittest.mock import patch
-
     from pysatl_experiment.exception import ReportRenderError
     from pysatl_experiment.service.reporting import Xhtml2PDFConverter
 
@@ -222,3 +259,38 @@ def test_renderer_keeps_previous_execution_report(task: TimeComplexityReportTask
     assert first != second
     assert first.read_bytes() == original
     assert second.read_text(encoding="utf-8") == "New report experiment"
+
+
+@pytest.mark.parametrize("multiple", [False, True])
+def test_parameter_variants_in_html_and_legend(task: TimeComplexityReportTask, multiple: bool) -> None:
+    from matplotlib.figure import Figure
+
+    factory = PysatlCriterionFactory()
+    base = task.series[0]
+    series = []
+    for weighted in (False, True):
+        criterion = CriterionConfig(criterion_code="RJ", parameters={"weighted": True} if weighted else {})
+        spec = factory.resolve("normal", criterion)
+        for size in (8, 16):
+            query = replace(
+                base.results, criterion_id=spec.criterion_id, samples=replace(base.results.samples, sample_size=size)
+            )
+            series.append(replace(base, criterion=criterion, criterion_spec=spec, results=query))
+
+    prefix = "normal / " if multiple else ""
+    expected = [f"{prefix}RJ (weighted=false)", f"{prefix}RJ (weighted=true)"]
+    if multiple:
+        series.append(replace(series[0], scenario_name="other"))
+        expected.append("other / RJ")
+
+    template = Path(__file__).resolve().parents[3] / "resources/report_templates/tc_template.html"
+    report = task.report.model_copy(update={"template_path": template, "report_mode": "with-chart"})
+    step = TimeComplexityReportStep(
+        create_autospec(AbstractTimeComplexityResultDAO, instance=True), JinjaTimeComplexityReportRenderer()
+    )
+    with patch.object(step, "_mean", return_value=0.002), patch.object(Figure, "legend", autospec=True) as legend:
+        step.execute(replace(task, series=tuple(series), report=report))
+    assert legend.call_args.args[2] == expected
+    html = step.report_paths[0].read_text(encoding="utf-8")
+    for label in expected:
+        assert html.count(f'<td class="name">{label}</td>') == 1

@@ -74,12 +74,13 @@ def test_efficiency_reuses_and_overwrites_its_results_without_touching_power(tmp
             estimate = json.loads(rows[0][1])
             assert len(estimate["points"]) == 3
             report = html.read_text(encoding="utf-8")
+            assert "delta method estimates Monte Carlo uncertainty with fixed calibration" in report
             if family == "normal" and index != 1:
                 assert estimate["analytic"] == 0.5
-                assert "Asymptotic exponent (analytic) ρ = 0.5" in report
+                assert "KL(H₀ || H₁) = 0.5" in report
             else:
                 assert estimate.get("analytic") is None
-                assert "Asymptotic exponent" not in report
+                assert "KL(H₀ || H₁)" not in report
             if index == 0:
                 # Simulate a result saved before analytic references were introduced.
                 estimate.pop("analytic")

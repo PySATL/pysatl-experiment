@@ -1,6 +1,7 @@
 """Estimate the type-II error exponent using weighted least squares."""
 
 from collections.abc import Sequence
+from statistics import NormalDist
 
 import numpy as np
 from typing_extensions import override
@@ -30,8 +31,9 @@ class HodgesLehmannEstimator(AbstractEfficiencyEstimator):
         if not np.isfinite(spread) or spread <= 0:
             raise ValueError("Hodges-Lehmann fit has a degenerate sample-size range")
         slope = float(np.dot(weights * centered, error_centered) / spread)
-        residuals = error_centered - slope * centered
-        variance = float(np.dot(weights, residuals**2)) / (len(selected) - 2)
-        rho, standard_error = -slope, float(np.sqrt(variance / spread))
-        margin = 1.96 * standard_error
+        # Delta-method weights already include the binomial variance scale.
+        # With an intercept, the slope variance is the reciprocal weighted spread.
+        rho = -slope
+        standard_error = float(1.0 / np.sqrt(spread))
+        margin = NormalDist().inv_cdf(0.975) * standard_error
         return EfficiencyEstimate(rho, standard_error, (rho - margin, rho + margin), selected)

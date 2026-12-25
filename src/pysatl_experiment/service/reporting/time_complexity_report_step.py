@@ -15,6 +15,7 @@ from pysatl_experiment.service.abstract_report_step import AbstractReportStep
 from pysatl_experiment.service.abstract_time_complexity_report_renderer import AbstractTimeComplexityReportRenderer
 from pysatl_experiment.service.progress.abstract_progress_observer import AbstractProgressObserver
 from pysatl_experiment.service.progress.null_progress_observer import NullProgressObserver
+from pysatl_experiment.service.reporting.criterion_label_resolver import CriterionLabelResolver
 from pysatl_experiment.types.planning.experiment_task import ExperimentTask
 from pysatl_experiment.types.planning.time_complexity_report_task import TimeComplexityReportTask
 from pysatl_experiment.types.reporting.time_complexity_report_curve import TimeComplexityReportCurve
@@ -28,12 +29,14 @@ class TimeComplexityReportStep(AbstractReportStep):
         results: AbstractTimeComplexityResultDAO,
         renderer: AbstractTimeComplexityReportRenderer,
         *,
+        label_resolver: CriterionLabelResolver | None = None,
         execution_id: int | None = None,
         progress: AbstractProgressObserver | None = None,
     ) -> None:
         self._progress = progress if progress is not None else NullProgressObserver()
         self._results = results
         self._renderer = renderer
+        self._labels = label_resolver if label_resolver is not None else CriterionLabelResolver()
         self._execution_id = execution_id
         self._paths: list[Path] = []
 
@@ -53,6 +56,12 @@ class TimeComplexityReportStep(AbstractReportStep):
         with self._progress.open("Report") as scope:
             scope.phase("Reading saved results")
             points: dict[TimeComplexityReportCurve, dict[int, float]] = {}
+            variants: dict[str, dict[str, str]] = {}
+            series_iter = iter(task.series)
+            first = next(series_iter, None)
+            single_scenario = first is not None and all(
+                item.scenario_name == first.scenario_name for item in series_iter
+            )
             for series in task.series:
                 query = series.results
                 samples = query.samples
@@ -66,14 +75,19 @@ class TimeComplexityReportStep(AbstractReportStep):
                     (series.scenario_name, samples.series_id, query.criterion_id, query.measurement_id),
                     f"{series.scenario_name}: {series.criterion.criterion_code} "
                     f"{series.criterion_spec.parameters_json} ({series.hypothesis})",
-                    f"{series.criterion.criterion_code}"
-                    if len({s.scenario_name for s in task.series}) == 1
+                    series.criterion.criterion_code
+                    if single_scenario
                     else f"{series.scenario_name} / {series.criterion.criterion_code}",
                 )
+                variants.setdefault(curve.short_label, {})[query.criterion_id] = series.criterion_spec.parameters_json
                 sizes = points.setdefault(curve, {})
                 if samples.sample_size not in sizes:
                     sizes[samples.sample_size] = self._mean(task, query)
-            curves = {curve: tuple(sorted(values.items())) for curve, values in points.items()}
+            labels = {name: self._labels.resolve(name, group) for name, group in variants.items()}
+            curves = {
+                replace(curve, short_label=labels[curve.short_label][curve.identity[2]]): tuple(sorted(values.items()))
+                for curve, values in points.items()
+            }
             scope.phase("Rendering report")
             path = self._renderer.render(task, curves, execution_id=self._execution_id)
             if path not in self._paths:

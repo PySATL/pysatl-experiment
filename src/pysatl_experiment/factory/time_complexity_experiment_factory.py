@@ -27,6 +27,7 @@ from pysatl_experiment.service.measurement.process_measurement_session import Pr
 from pysatl_experiment.service.measurement.time_complexity_measurement_step import TimeComplexityMeasurementStep
 from pysatl_experiment.service.planning.time_complexity_experiment_planner import TimeComplexityExperimentPlanner
 from pysatl_experiment.service.progress.abstract_progress_observer import AbstractProgressObserver
+from pysatl_experiment.service.reporting.criterion_label_resolver import CriterionLabelResolver
 from pysatl_experiment.service.reporting.jinja_time_complexity_report_renderer import JinjaTimeComplexityReportRenderer
 from pysatl_experiment.service.reporting.time_complexity_report_step import TimeComplexityReportStep
 from pysatl_experiment.service.reporting.xhtml2_pdf_converter import Xhtml2PDFConverter
@@ -135,6 +136,10 @@ class TimeComplexityExperimentFactory(AbstractExperimentFactory[TimeComplexityEx
                 else JinjaTimeComplexityReportRenderer(pdf_converter=Xhtml2PDFConverter(), progress=self._progress)
             )
             steps[ids.report] = TimeComplexityReportStep(
-                self._result_dao, renderer, execution_id=execution_id, progress=self._progress
+                self._result_dao,
+                renderer,
+                label_resolver=CriterionLabelResolver(),
+                execution_id=execution_id,
+                progress=self._progress,
             )
         return steps

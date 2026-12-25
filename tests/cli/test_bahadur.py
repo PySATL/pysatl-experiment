@@ -135,3 +135,36 @@ def test_shared_efficiency_config_round_trip() -> None:
     ):
         with pytest.raises(ValidationError):
             EfficiencyExperimentConfig.model_validate(invalid)
+
+
+def test_zero_slope_is_stored_and_reported_on_reuse(tmp_path: Path) -> None:
+    from pypdf import PdfReader
+
+    example = Path(__file__).parents[2] / "experiment_example/configs/efficiency/bahadur_demo.json"
+    config = json.loads(example.read_text(encoding="utf-8"))
+    config.update(storage_connection="sqlite:///zero.sqlite", samples_count=12800, sample_sizes=list(range(10, 61, 10)))
+    config["scenario"]["criteria"] = config["scenario"]["criteria"][:1]
+    report = dict(config["reports"][0], results_path="reports", report_mode="without-chart")
+    config["reports"] = [report, dict(report, output_format="html")]
+    path = tmp_path / "zero.json"
+    path.write_text(json.dumps(config), encoding="utf-8")
+    args = ["--registry", str(tmp_path / "registry.sqlite"), "run", str(path), "--json"]
+    with patch("pysatl_experiment.service.efficiency.p_value_calculation_step.tail_count", return_value=32) as count:
+        first = CliRunner().invoke(cli, args)
+        assert first.exit_code == 0, (first.exception, first.output)
+        assert count.call_count == 6
+    with sqlite3.connect(tmp_path / "zero.sqlite") as db:
+        (payload,) = db.execute("SELECT estimate_json FROM efficiency_result").fetchone()
+        estimate = json.loads(payload)
+        assert estimate["rho"] == 0.0
+        assert estimate["standard_error"] is None
+        assert estimate["confidence_interval"] is None
+    with patch("pysatl_experiment.service.efficiency.p_value_calculation_step.tail_count", side_effect=AssertionError):
+        reused = CliRunner().invoke(cli, args)
+        assert reused.exit_code == 0, (reused.exception, reused.output)
+    pdf, html = map(Path, json.loads(reused.stdout)["report_paths"])
+    text = html.read_text(encoding="utf-8")
+    assert "<td>0</td>" in text
+    assert text.count("<td>N/A</td>") == 2
+    assert "A zero slope" in text
+    assert "A zero slope" in PdfReader(pdf).pages[0].extract_text()

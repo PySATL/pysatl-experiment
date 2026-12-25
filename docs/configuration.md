@@ -3,6 +3,20 @@
 For configuration creation, validation, plan inspection, and historical snapshot
 export, see the [CLI guide](cli.md).
 
+## Criterion variants within a scenario
+
+Each criterion in a scenario must have a distinct resolved identity. During
+planning, the framework applies the installed criterion defaults before
+checking for duplicates. For example, RJ with no options and RJ with
+`weighted: false` resolve to the same criterion. Keep one entry or select a distinct
+variant supported by the experiment and its calibration backend. The same criterion may appear in
+different scenarios.
+
+This check runs in `plan` and `run` before any overwrite step. The error
+identifies the scenario and both zero-based positions in `criteria`.
+It applies to critical values, power, timing and Bahadur efficiency.
+Hodges–Lehmann also checks the selected scenario of its source power run.
+
 ## Processor failures
 
 Generation and the power and critical-value calculation settings accept
@@ -63,14 +77,42 @@ The `hl` measure with the `numeric` method fits the decay of
 `log(1 - power)` against sample size. It requires at least three distinct
 sizes with empirical power strictly between zero and one and at least
 `min_power` (default 0.4). Choose the power experiment's sample sizes and
-Monte Carlo counts to cover that range. The estimate is conditional on the
-source power results and their frozen calibration.
+Monte Carlo counts to cover that range. The fitted exponent is the
+negative slope of the weighted regression with an intercept.
+
+The approximate 95% interval measures Monte Carlo uncertainty with the
+calibration held fixed. For empirical power p from M independent trials,
+the delta method approximates the variance of `ln(1 − p)` by `p / (M(1 − p))`.
+The regression uses inverse variance weights `w = M(1 − p)/p`. With weighted
+mean sample size n̄, the slope standard error is `1 / sqrt(Σ w(n − n̄)²)`.
+The interval is the fitted exponent ± 1.96 standard errors.
+
+This approximation assumes independent counts across sizes and a linear
+log-error curve. It treats the selected sizes as fixed and excludes uncertainty
+in the critical values and bias from fitting a finite range. Coverage can
+deteriorate near the selection threshold or with few rejections or non-rejections.
 
 When both distributions are normal with named `mean` and positive `var`,
-the report also shows `KL(alternative || hypothesis)` as an asymptotic
-reference. The fitted slope can differ at finite sample sizes. Other
-families and previously saved estimates without this field retain the
-numeric fit alone.
+the report also shows `KL(hypothesis || alternative)`. For simple hypotheses
+at fixed significance, this is the optimal asymptotic rate of decay of the
+type-II error probability. A particular test can have a lower rate, and
+finite-sample estimates can fall on either side of this reference.
+
+For null and alternative means m₀, m₁ and variances v₀, v₁, the reference is
+`0.5 × (ln(v₁/v₀) + v₀/v₁ − 1 + (m₀ − m₁)²/v₁)`.
+For nearly equal variances the calculation uses a Taylor expansion of
+`x − ln(1 + x)`, where `x = (v₀ − v₁)/v₁`. For extreme inputs it rescales
+the variance ratio and mean difference to avoid intermediate overflow.
+Near the upper float64 limit it checks the dominant terms with exact
+rational arithmetic before converting the result to a float.
+If the reference exceeds the finite float64 range, the calculation logs
+a warning and stores the numeric fit and its interval with `analytic: null`.
+The report then omits the reference. Other families retain the numeric fit
+alone. Positive values below the float64 resolution can round to zero.
+
+The `efficiency-v4` cache key recomputes Hodges–Lehmann estimates with the
+updated KL calculation on the next run, including in `reuse` mode. Existing
+power results can be reused.
 
 Each estimate records its source execution and the counts used in the fit.
 Reuse retains exact estimates for the selected source and settings. Overwrite
@@ -103,6 +145,8 @@ that this approximation is appropriate for the chosen statistic. The
 backend selects the rejection tail. Right and left tails include ties.
 Two-sided tests use the library's doubled smaller empirical tail. The
 experiment preserves the undoubled count k and the null trial count M.
+Null statistics are counted in bounded batches. For two-sided tests the
+smaller tail is selected after all batches have been counted.
 Default sizes are 1,000 through 10,000 in steps of 1,000. The default
 `samples_count` is 10,000 per size and the default `seed` is 42.
 Adjust these values to the effect size and runtime budget.
@@ -118,6 +162,25 @@ two-sided test the smaller tail is modeled, since doubling the probability
 only changes the intercept. The standard error and 95% Wald interval
 condition on the chosen model and retained grid. They do not account for
 model selection or finite-size bias. Unavailable uncertainty is shown as N/A.
+
+A zero fitted exponential rate is a valid boundary estimate. After filtering,
+the linear model checks the sign of the centered cross-product of sample
+sizes and counts using integer arithmetic. A nonnegative sign places the
+optimum at zero. For the logarithmic model, the fit first optimizes the
+intercept and nonnegative log coefficient at zero exponential rate. The
+Karush–Kuhn–Tucker (KKT) condition requires a nonnegative derivative of the
+negative log likelihood in the exponential direction, up to numerical
+roundoff. Otherwise the full model is fitted. BIC still counts two and
+three parameters respectively, including at the boundary.
+
+For a selected zero rate, the report shows 0 for the estimate and N/A for
+the standard error and Wald interval. A polynomial decline can produce
+this result. The finite grid alone cannot establish a zero asymptotic
+rate. All-zero counts still fail the minimum information check.
+
+In `reuse` mode the `bahadur-bic-v2` result key triggers a fresh fit while
+preserving compatible `quantile-v3` points. No new simulation is needed
+when all those points are present.
 
 The table `efficiency_p_value` stores compact input checkpoints and
 `efficiency_result` stores the fit with the observations used for reporting.

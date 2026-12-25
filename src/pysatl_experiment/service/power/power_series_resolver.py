@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from pysatl_experiment.persistence.queries.generated_sample_query import GeneratedSampleQuery
 from pysatl_experiment.service.abstract_calibration_identity_resolver import AbstractCalibrationIdentityResolver
+from pysatl_experiment.service.criterion.criterion_set_resolver import CriterionSetResolver
 from pysatl_experiment.service.generation.indexed_sample_generator import IndexedSampleGenerator
 from pysatl_experiment.types.configuration.power_experiment_config import PowerExperimentConfig
 from pysatl_experiment.types.generation.resolved_generator_spec import ResolvedGeneratorSpec
@@ -26,7 +27,9 @@ class PowerSeriesResolver:
         criteria: AbstractCriterionFactory,
         calibrations: AbstractCalibrationIdentityResolver,
     ) -> None:
-        self._generators, self._criteria, self._calibrations = generators, criteria, calibrations
+        self._generators = generators
+        self._criteria = CriterionSetResolver(criteria)
+        self._calibrations = calibrations
 
     def generators(self, config: PowerExperimentConfig) -> dict[str, ResolvedGeneratorSpec]:
         """Resolve alternative generators by scenario name."""
@@ -41,8 +44,10 @@ class PowerSeriesResolver:
             null = self._generators.resolve(scenario.hypothesis)
             generator = generators[scenario.name]
             series_id = IndexedSampleGenerator.series_id_for(generator, config.generate.seed)
-            for criterion in scenario.criteria:
-                spec = self._criteria.resolve(scenario.hypothesis.distribution_type, criterion)
+            resolved = self._criteria.resolve(
+                scenario.hypothesis.distribution_type, scenario.criteria, scenario_name=scenario.name
+            )
+            for spec in resolved:
                 for size in config.generate.sample_sizes:
                     samples = GeneratedSampleQuery(
                         experiment_name=config.experiment_name,

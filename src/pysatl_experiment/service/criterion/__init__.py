@@ -1,5 +1,6 @@
 """Public criterion calculation adapters."""
 
+from pysatl_experiment.service.criterion.criterion_set_resolver import CriterionSetResolver
 from pysatl_experiment.service.criterion.native_statistic_processor import NativeStatisticProcessor
 from pysatl_experiment.service.criterion.prepared_statistic_distribution_resolver import (
     PreparedStatisticDistributionResolver,
@@ -14,6 +15,7 @@ from pysatl_experiment.service.criterion.unavailable_limit_distribution_resolver
 
 
 __all__ = [
+    "CriterionSetResolver",
     "PysatlCriticalValueService",
     "NativeStatisticProcessor",
     "PreparedStatisticDistributionResolver",

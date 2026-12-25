@@ -1,5 +1,6 @@
 """Execute one registered estimation strategy and checkpoint its result."""
 
+import logging
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 
@@ -12,6 +13,9 @@ from pysatl_experiment.service.abstract_experiment_step import AbstractExperimen
 from pysatl_experiment.service.efficiency.power_curve_reader import PowerCurveReader
 from pysatl_experiment.types.planning.efficiency_task import EfficiencyTask
 from pysatl_experiment.types.planning.experiment_task import ExperimentTask
+
+
+logger = logging.getLogger(__name__)
 
 
 class EfficiencyCalculationStep(AbstractExperimentStep):
@@ -52,5 +56,11 @@ class EfficiencyCalculationStep(AbstractExperimentStep):
         """Return the first provider's exponent that supports the configured pair."""
         for provider in self._analytic:
             if provider.supports(task.hypothesis, task.distribution):
-                return provider.exponent(task.hypothesis, task.distribution)
+                try:
+                    return provider.exponent(task.hypothesis, task.distribution)
+                except OverflowError as error:
+                    logger.warning(
+                        "Omitting analytic reference for %s (%s): %s", task.experiment_name, task.curve.result_id, error
+                    )
+                    return None
         return None

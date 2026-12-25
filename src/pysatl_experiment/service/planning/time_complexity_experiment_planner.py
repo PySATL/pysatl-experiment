@@ -20,6 +20,7 @@ from pysatl_experiment.persistence.queries.time_complexity_result_delete_scope i
 from pysatl_experiment.persistence.queries.time_complexity_result_query import TimeComplexityResultQuery
 from pysatl_experiment.service.abstract_experiment_planner import AbstractExperimentPlanner
 from pysatl_experiment.service.abstract_time_complexity_identity_service import AbstractTimeComplexityIdentityService
+from pysatl_experiment.service.criterion.criterion_set_resolver import CriterionSetResolver
 from pysatl_experiment.service.generation.indexed_sample_generator import IndexedSampleGenerator
 from pysatl_experiment.service.planning.experiment_plan_builder import ExperimentPlanBuilder
 from pysatl_experiment.service.planning.missing_range_planner import MissingRangePlanner
@@ -63,7 +64,7 @@ class TimeComplexityExperimentPlanner(AbstractExperimentPlanner[TimeComplexityEx
     ) -> None:
         self._atomic = atomic
         self._generators = generator_factory
-        self._criteria = criterion_factory
+        self._criteria = CriterionSetResolver(criterion_factory)
         self._samples = sample_dao
         self._results = result_dao
         self._identities = identity_service
@@ -121,8 +122,8 @@ class TimeComplexityExperimentPlanner(AbstractExperimentPlanner[TimeComplexityEx
             hypothesis = (
                 scenario.hypothesis if scenario.hypothesis is not None else scenario.distribution.distribution_type
             )
-            for criterion in scenario.criteria:
-                spec = self._criteria.resolve(hypothesis, criterion)
+            resolved = self._criteria.resolve(hypothesis, scenario.criteria, scenario_name=scenario.name)
+            for criterion, spec in zip(scenario.criteria, resolved, strict=True):
                 criterion_id = self._identities.create_criterion_id(hypothesis, criterion)
                 if criterion_id != spec.criterion_id:
                     raise ValueError("Criterion identity does not match the resolved specification")

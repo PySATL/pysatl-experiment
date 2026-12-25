@@ -6,11 +6,10 @@ from pysatl_experiment.types.configuration.distribution_config import Distributi
 
 
 class AbstractAnalyticExponent(ABC):
-    """Provide the asymptotic error exponent of a consistent test analytically.
+    """Provide an analytic reference for the asymptotic error exponent.
 
-    The numeric efficiency estimator is finite-sample; the analytic exponent
-    is its large-sample limit. Exposing both lets reports judge how close the
-    fitted slope is to the theoretical value.
+    A provider may give the optimal exponent for a pair of distributions.
+    The criterion used to estimate power may have a lower limiting rate.
 
     Implementations declare which distribution families they support, so the
     calculation step can chain several providers and use the first one that
@@ -29,4 +28,6 @@ class AbstractAnalyticExponent(ABC):
         ------
         ValueError
             If the parameters are outside the supported family.
+        OverflowError
+            If the analytic reference exceeds the finite float range.
         """

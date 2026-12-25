@@ -8,6 +8,7 @@ from dataclasses import asdict
 from typing import TYPE_CHECKING
 
 from pysatl_experiment.service.abstract_calibration_identity_resolver import AbstractCalibrationIdentityResolver
+from pysatl_experiment.service.criterion.criterion_set_resolver import CriterionSetResolver
 from pysatl_experiment.service.generation.indexed_sample_generator import IndexedSampleGenerator
 from pysatl_experiment.types.configuration.efficiency_experiment_config import EfficiencyExperimentConfig
 from pysatl_experiment.types.planning.bahadur_task import BahadurTask
@@ -33,7 +34,9 @@ class BahadurExperimentPlanner:
         criteria: AbstractCriterionFactory,
         calibrations: AbstractCalibrationIdentityResolver,
     ) -> None:
-        self._generators, self._criteria, self._calibrations = generators, criteria, calibrations
+        self._generators = generators
+        self._criteria = CriterionSetResolver(criteria)
+        self._calibrations = calibrations
 
     def tasks(self, config: EfficiencyExperimentConfig) -> tuple[BahadurTask, ...]:
         """Include inputs and backend revisions in keys, excluding presentation settings."""
@@ -44,8 +47,8 @@ class BahadurExperimentPlanner:
         alternative = self._generators.resolve(scenario.distribution)
         series = IndexedSampleGenerator.series_id_for(null, config.seed)
         results = []
-        for criterion in scenario.criteria:
-            spec = self._criteria.resolve(null.distribution_type, criterion)
+        resolved = self._criteria.resolve(null.distribution_type, scenario.criteria, scenario_name=scenario.name)
+        for spec in resolved:
             points = []
             for n in config.sample_sizes:
                 tail = self._calibrations.resolve(spec, null, n).alternative
@@ -57,6 +60,6 @@ class BahadurExperimentPlanner:
                         config.experiment_name, key, spec, null, alternative, n, config.samples_count, config.seed, tail
                     )
                 )
-            result = _identity("bahadur-bic-v1", config.method, [p.point_id for p in points])
+            result = _identity("bahadur-bic-v2", config.method, [p.point_id for p in points])
             results.append(BahadurTask(config.experiment_name, result, scenario.name, tuple(points)))
         return tuple(results)

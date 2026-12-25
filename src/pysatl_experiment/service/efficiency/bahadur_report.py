@@ -5,6 +5,7 @@ import math
 from io import BytesIO
 
 from pysatl_experiment.persistence.abstract_efficiency_result_dao import AbstractEfficiencyResultDAO
+from pysatl_experiment.service.reporting.criterion_label_resolver import CriterionLabelResolver
 from pysatl_experiment.types.efficiency.bahadur_estimate import BahadurEstimate
 from pysatl_experiment.types.generation.resolved_generator_spec import ResolvedGeneratorSpec
 from pysatl_experiment.types.planning.bahadur_task import BahadurTask
@@ -36,27 +37,31 @@ def _chart(rows: list[tuple[str, BahadurEstimate]]) -> str:
         return "data:image/png;base64," + base64.b64encode(output.getvalue()).decode("ascii")
 
 
-def bahadur_report(task: EfficiencyReportTask, results: AbstractEfficiencyResultDAO) -> dict[str, object]:
+def bahadur_report(
+    task: EfficiencyReportTask,
+    results: AbstractEfficiencyResultDAO,
+    label_resolver: CriterionLabelResolver | None = None,
+) -> dict[str, object]:
     """Collect compact series only, never raw samples or null statistics."""
     rows: list[tuple[str, BahadurEstimate]] = []
     first = task.estimates[0]
     if not isinstance(first, BahadurTask):
         raise TypeError("Expected a Bahadur task")
     selector = first.points[0]
-    codes = [item.points[0].criterion.criterion_code for item in task.estimates if isinstance(item, BahadurTask)]
+    resolver = label_resolver if label_resolver is not None else CriterionLabelResolver()
+    labels = resolver.resolve_many(item.points[0].criterion for item in task.estimates if isinstance(item, BahadurTask))
     for item in task.estimates:
         estimate = results.read(task.experiment_name, item.result_id)
         if not isinstance(item, BahadurTask) or not isinstance(estimate, BahadurEstimate):
             raise ValueError(f"Missing Bahadur result {item.result_id}")
         spec = item.points[0].criterion
-        code = spec.criterion_code
-        label = f"{code} ({spec.criterion_id[-8:]})" if codes.count(code) > 1 else code
-        rows.append((label, estimate))
+        rows.append((labels[spec.criterion_id], estimate))
     return {
         "hypothesis": _describe(selector.hypothesis),
         "alternative": _describe(selector.distribution),
         "count": selector.samples_count,
         "rows": rows,
         "chart": _chart(rows) if task.report.report_mode == "with-chart" else None,
+        "has_zero_slope": any(estimate.rho == 0 for _, estimate in rows),
         "has_zero": any(p.p_value == 0 for _, estimate in rows for p in estimate.points),
     }

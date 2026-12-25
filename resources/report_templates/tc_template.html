@@ -59,10 +59,20 @@
   <table class="data" repeat="1" cellspacing="0">
     <tr><th class="name">Criterion</th>{% for size in sizes %}<th>n = {{ size }}</th>{% endfor %}</tr>
     {% for series, points in report_data.items() %}
+    {% set values = dict(points) %}
     <tr{% if loop.index is even %} class="stripe"{% endif %}>
       <td class="name">{{ series.short_label or series.label }}</td>
       {% for size in sizes %}
-      <td>{% set found = namespace(value=false) %}{% for n, seconds in points %}{% if n == size %}{% set found.value = true %}{% if seconds < 0.001 %}{{ '%.2f' | format(seconds * 1000000) }} µs{% else %}{{ '%.3f' | format(seconds * 1000) }} ms{% endif %}{% endif %}{% endfor %}{% if not found.value %}—{% endif %}</td>
+      {% set seconds = values.get(size) %}
+      <td>
+        {%- if seconds is none -%}
+          —
+        {%- elif seconds < 0.001 -%}
+          {{ '%.2f' | format(seconds * 1000000) }} µs
+        {%- else -%}
+          {{ '%.3f' | format(seconds * 1000) }} ms
+        {%- endif -%}
+      </td>
       {% endfor %}
     </tr>
     {% endfor %}

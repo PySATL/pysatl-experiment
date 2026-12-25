@@ -22,6 +22,7 @@ from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_power_result_dao impor
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
 from pysatl_experiment.service.abstract_efficiency_estimator import AbstractEfficiencyEstimator
 from pysatl_experiment.service.abstract_experiment_step import AbstractExperimentStep
+from pysatl_experiment.service.batch.batch_runner import BatchRunner
 from pysatl_experiment.service.configuration.efficiency_config_parser import EfficiencyConfigParser
 from pysatl_experiment.service.criterion.pysatl_calibration_identity_resolver import PysatlCalibrationIdentityResolver
 from pysatl_experiment.service.efficiency.bahadur_calculation_step import BahadurCalculationStep
@@ -37,6 +38,7 @@ from pysatl_experiment.service.planning.bahadur_experiment_planner import Bahadu
 from pysatl_experiment.service.planning.efficiency_experiment_planner import EfficiencyExperimentPlanner
 from pysatl_experiment.service.power.power_result_reader import PowerResultReader
 from pysatl_experiment.service.power.power_series_resolver import PowerSeriesResolver
+from pysatl_experiment.service.reporting.criterion_label_resolver import CriterionLabelResolver
 from pysatl_experiment.service.reporting.xhtml2_pdf_converter import Xhtml2PDFConverter
 from pysatl_experiment.types.configuration.efficiency_experiment_config import EfficiencyExperimentConfig
 
@@ -99,9 +101,11 @@ class EfficiencyExperimentProvider(SQLAlchemyExperimentProvider[EfficiencyExperi
                 "calculate_efficiency": EfficiencyCalculationStep(
                     source, results, strategies, (NormalLocationScaleExponent(),)
                 ),
-                "calculate_p_value": PValueCalculationStep(generators, criteria, points),
+                "calculate_p_value": PValueCalculationStep(generators, criteria, points, BatchRunner()),
                 "calculate_bahadur": BahadurCalculationStep(points, results, BahadurEstimator(), execution_id),
-                "report": EfficiencyReportStep(results, Xhtml2PDFConverter(), execution_id),
+                "report": EfficiencyReportStep(
+                    results, Xhtml2PDFConverter(), execution_id, label_resolver=CriterionLabelResolver()
+                ),
             }
 
         return ExperimentComponentsFactory(self.create_config_parser(), planner, steps)

@@ -12,6 +12,7 @@ from pysatl_experiment.persistence.abstract_generated_sample_dao import Abstract
 from pysatl_experiment.persistence.queries.generated_sample_query import GeneratedSampleQuery
 from pysatl_experiment.service.abstract_calibration_identity_resolver import AbstractCalibrationIdentityResolver
 from pysatl_experiment.service.abstract_experiment_planner import AbstractExperimentPlanner
+from pysatl_experiment.service.criterion.criterion_set_resolver import CriterionSetResolver
 from pysatl_experiment.service.generation.indexed_sample_generator import IndexedSampleGenerator
 from pysatl_experiment.service.planning.checkpoint_range_planner import CheckpointRangePlanner
 from pysatl_experiment.service.planning.experiment_plan_builder import ExperimentPlanBuilder
@@ -45,7 +46,8 @@ class CriticalValueExperimentPlanner(AbstractExperimentPlanner[CriticalValueExpe
     ) -> None:
         self._atomic = atomic
         self._ranges = CheckpointRangePlanner(samples)
-        self._generators, self._criteria = generators, criteria
+        self._generators = generators
+        self._criteria = CriterionSetResolver(criteria)
         self._calibrations = calibrations
 
     @override
@@ -115,8 +117,8 @@ class CriticalValueExperimentPlanner(AbstractExperimentPlanner[CriticalValueExpe
             generator = generators[scenario.name]
             series_id = IndexedSampleGenerator.series_id_for(generator, config.generate.seed)
             hypothesis = scenario.hypothesis or scenario.distribution.distribution_type
-            for criterion in scenario.criteria:
-                spec = self._criteria.resolve(hypothesis, criterion)
+            resolved = self._criteria.resolve(hypothesis, scenario.criteria, scenario_name=scenario.name)
+            for spec in resolved:
                 for size in config.generate.sample_sizes:
                     calibration = self._calibrations.resolve(spec, generator, size)
                     samples = GeneratedSampleQuery(

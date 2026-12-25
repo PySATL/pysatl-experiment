@@ -11,6 +11,7 @@ from pysatl_experiment.persistence.abstract_efficiency_result_dao import Abstrac
 from pysatl_experiment.service.abstract_html_to_pdf_converter import AbstractHTMLToPDFConverter
 from pysatl_experiment.service.abstract_report_step import AbstractReportStep
 from pysatl_experiment.service.efficiency.bahadur_report import bahadur_report
+from pysatl_experiment.service.reporting.criterion_label_resolver import CriterionLabelResolver
 from pysatl_experiment.service.reporting.jinja_report_publisher import JinjaReportPublisher
 from pysatl_experiment.service.reporting.report_artifact_path_resolver import ReportArtifactPathResolver
 from pysatl_experiment.types.efficiency.efficiency_estimate import EfficiencyEstimate
@@ -24,8 +25,14 @@ class EfficiencyReportStep(AbstractReportStep):
     """Stream estimates from storage into the selected report template."""
 
     def __init__(
-        self, results: AbstractEfficiencyResultDAO, converter: AbstractHTMLToPDFConverter, execution_id: int | None
+        self,
+        results: AbstractEfficiencyResultDAO,
+        converter: AbstractHTMLToPDFConverter,
+        execution_id: int | None,
+        *,
+        label_resolver: CriterionLabelResolver | None = None,
     ) -> None:
+        self._label_resolver = label_resolver
         self._results = results
         self._publisher = JinjaReportPublisher(converter)
         self._artifacts = ReportArtifactPathResolver(execution_id)
@@ -46,7 +53,7 @@ class EfficiencyReportStep(AbstractReportStep):
         output = self._artifacts.resolve(task.experiment_name, task.report)
         bahadur = None
         if task.estimates and isinstance(task.estimates[0], BahadurTask):
-            bahadur = bahadur_report(task, self._results)
+            bahadur = bahadur_report(task, self._results, self._label_resolver)
         stream = template.generate(report_name=task.experiment_name, estimates=self._estimates(task), bahadur=bahadur)
         self._publisher.publish(task.report, stream, output)
         self._paths.append(output)

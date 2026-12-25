@@ -73,7 +73,7 @@ class EfficiencyExperimentPlanner(AbstractExperimentPlanner[EfficiencyExperiment
             ordered_series = tuple(group[size] for size in sorted(group))
             for alpha in config.significance_levels:
                 selector = (
-                    "efficiency-v1",
+                    "efficiency-v4",
                     execution.execution_id,
                     config.scenario,
                     criterion_id,
