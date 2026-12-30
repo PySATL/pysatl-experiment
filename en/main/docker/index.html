@@ -522,10 +522,38 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#build-and-inspect" class="md-nav__link">
+  <a href="#quick-start" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build and inspect
+        Quick start
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Quick start">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#optional-second-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional second experiment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Image contents
       
     </span>
   </a>
@@ -533,10 +561,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-an-experiment" class="md-nav__link">
+  <a href="#inspect-the-configuration-and-plan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Run an experiment
+        Inspect the configuration and plan
       
     </span>
   </a>
@@ -695,10 +723,38 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#build-and-inspect" class="md-nav__link">
+  <a href="#quick-start" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build and inspect
+        Quick start
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Quick start">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#optional-second-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional second experiment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Image contents
       
     </span>
   </a>
@@ -706,10 +762,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-an-experiment" class="md-nav__link">
+  <a href="#inspect-the-configuration-and-plan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Run an experiment
+        Inspect the configuration and plan
       
     </span>
   </a>
@@ -826,12 +882,39 @@
 
 <h1 id="running-experiments-in-docker">Running experiments in Docker<a class="headerlink" href="#running-experiments-in-docker" title="Permanent link">&para;</a></h1>
 <p>The image runs the <code>experiment</code> CLI as a non-root user.</p>
-<h2 id="build-and-inspect">Build and inspect<a class="headerlink" href="#build-and-inspect" title="Permanent link">&para;</a></h2>
-<p>From the repository root, select a local image tag and build using the committed dependency lock file:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">PYSATL_EXPERIMENT_IMAGE</span><span class="o">=</span>pysatl-experiment:local
+<h2 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
+<p>Use Docker Desktop or Docker Engine with the Compose plugin. Start in a fresh
+checkout, next to <code>docker-compose.yml</code>. These commands use a local image and
+leave the results in <code>user_data/</code> on the host. No host Python installation is needed.</p>
+<p><strong>1. Build the image</strong> in the repository root. Keep the same shell for all steps.</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>user_data
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYSATL_EXPERIMENT_IMAGE</span><span class="o">=</span>pysatl-experiment:local
 docker<span class="w"> </span>compose<span class="w"> </span>build
-docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>--help
 </code></pre></div>
+<p><strong>2. Create and run the first experiment.</strong> The starter estimates critical
+values for the Shapiro–Wilk test at a significance level of 0.05 using
+1,000 normal samples at each size (16, 32 and 64).</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>init<span class="w"> </span>user_data/critical.yaml<span class="w"> </span>--type<span class="w"> </span>critical_value
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>run<span class="w"> </span>user_data/critical.yaml<span class="w"> </span>--json
+</code></pre></div>
+<p><strong>3. Check the result</strong> in a new container.</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>runs<span class="w"> </span>list<span class="w"> </span>critical
+</code></pre></div>
+<p>Look for <code>succeeded</code> and open the HTML report in <code>user_data/reports/</code> on the
+host. The JSON output uses container paths. Replace the prefix
+<code>/app/user_data/</code> with <code>user_data/</code> to locate the same file on the host.
+To repeat a run, use the <code>run</code> command again and skip <code>init</code>.</p>
+<h3 id="optional-second-experiment">Optional second experiment<a class="headerlink" href="#optional-second-experiment" title="Permanent link">&para;</a></h3>
+<p>Use the same directory and database to estimate power against a uniform
+alternative with the same criterion, sample sizes and significance level.</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>init<span class="w"> </span>user_data/power.yaml<span class="w"> </span>--type<span class="w"> </span>power
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>run<span class="w"> </span>user_data/power.yaml<span class="w"> </span>--json
+</code></pre></div>
+<p>For reproducible comparisons, record the image tag and digest alongside
+the configuration. The generator series includes the versions of NumPy,
+SciPy and pysatl-criterion. Changing a version can change the samples and
+the resulting estimates even with the same seed.</p>
+<h2 id="image-contents">Image contents<a class="headerlink" href="#image-contents" title="Permanent link">&para;</a></h2>
 <p>The image installs a wheel with bundled configuration and report templates.
 It does not require a source checkout inside the running container.</p>
 <p>Before copying installed packages into the runtime image, the build removes
@@ -840,20 +923,14 @@ Numba tests and <code>scipy.special.tests</code> remain because library modules 
 helpers from them. Public <code>testing</code> helpers, native modules, and package data
 are preserved. This cleanup affects only the Docker image, not published wheels
 or local development environments.</p>
-<h2 id="run-an-experiment">Run an experiment<a class="headerlink" href="#run-an-experiment" title="Permanent link">&para;</a></h2>
+<h2 id="inspect-the-configuration-and-plan">Inspect the configuration and plan<a class="headerlink" href="#inspect-the-configuration-and-plan" title="Permanent link">&para;</a></h2>
 <p>Compose mounts <code>./user_data</code> at <code>/app/user_data</code> and persists the registry there.
-Create the host directory before starting:</p>
-<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>user_data
-docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>init<span class="w"> </span>user_data/critical.yaml<span class="w"> </span>--type<span class="w"> </span>critical_value
-<span class="c1"># Review and edit user_data/critical.yaml on the host.</span>
-docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>validate<span class="w"> </span>user_data/critical.yaml
+After creating a configuration, you can inspect it before running it.</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>validate<span class="w"> </span>user_data/critical.yaml
 docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>plan<span class="w"> </span>user_data/critical.yaml
-docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>run<span class="w"> </span>user_data/critical.yaml
-docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>list
-docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>runs<span class="w"> </span>list<span class="w"> </span>critical
 </code></pre></div>
-<p><code>init</code> supports <code>critical_value</code>, <code>power</code>, and <code>time_complexity</code>. To configure
-PDF reports, set <code>output_format: pdf</code> in the report definition. To keep logs:</p>
+<p><code>init</code> supports <code>critical_value</code>, <code>power</code>, <code>efficiency</code>, <code>time_complexity</code> and
+<code>generation_only</code>. To configure PDF reports, set <code>output_format: pdf</code> in the report definition. To keep logs:</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>--log-level<span class="w"> </span>INFO<span class="w"> </span>--log-file<span class="w"> </span>user_data/critical.log<span class="w"> </span>run<span class="w"> </span>user_data/critical.yaml
 </code></pre></div>
 <p>Reuse mode fills missing checkpoints. Each run creates its own history entry
@@ -1009,7 +1086,7 @@ Set <code>PYSATL_EXPERIMENT_IMAGE</code> to select a different tag.</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>pull<span class="w"> </span>pysatl/pysatl-experiment:latest
 docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl/pysatl-experiment:latest<span class="w"> </span>--help
 </code></pre></div>
-<p>For stable GitHub releases tagged <code>X.Y.Z</code> or <code>vX.Y.Z</code>, CI builds the
+<p>For stable GitHub releases tagged <code>vX.Y.Z</code>, CI builds the
 <code>linux/amd64</code> image from the verified wheel. It checks the CLI version, runs
 the Docker smoke tests and saves the tested image as a workflow artifact.
 PyPI publication waits for these checks, Docker Hub login and the public

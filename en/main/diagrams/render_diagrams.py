@@ -267,7 +267,7 @@ def lifecycle() -> None:
 def database() -> None:
     """Read actual SQLAlchemy column names and distinguish external references."""
     d = Diagram(
-        "Storage schema", "Columns from ORM metadata · PK = primary key · ? = nullable · UQ = unique column", 17, 15
+        "Storage schema", "Columns from ORM metadata · PK = primary key · ? = nullable · UQ = unique column", 17, 17.2
     )
     positions = {
         "experiments": (0.4, 1.65, 5.1, 3.3),
@@ -277,6 +277,7 @@ def database() -> None:
         "time_complexity_result": (0.4, 9.35, 5.1, 3.9),
         "power_calibration": (6.0, 6.3, 5.1, 3.1),
         "power_result": (6.0, 9.95, 5.1, 2.1),
+        "power_execution_result": (6.0, 12.6, 5.1, 3.2),
         "critical_value_reference": (11.6, 6.3, 5.0, 1.8),
         "efficiency_result": (11.6, 10.4, 5.0, 2.1),
     }
@@ -300,6 +301,7 @@ def database() -> None:
         "pysatl-criterion catalog / archive",
         "Owns immutable calculations and distributions.\nLibrary schema is outside this ORM metadata.",
     )
+    d.arrow("power_result", "power_execution_result", "result_id", dashed=True)
     d.arrow("critical_value_reference", "catalog", "calculation_id", dashed=True)
     d.arrow("experiment_identity", "experiment_execution", "name", horizontal=True, dashed=True)
     d.arrow("generated_sample", "time_complexity_result", "sample key", dashed=True)
@@ -313,16 +315,17 @@ def database() -> None:
         "dashed arrows show selected logical references.",
     )
     d.note(
-        6.0,
-        12.7,
+        11.6,
+        13.0,
         "Result provenance\n"
         "Power result_id encodes sample range and calibration.\n"
-        "Efficiency source_execution_id identifies a power run.\n"
+        "Power runs link to new and reused aggregates.\n"
+        "Hodges–Lehmann uses the latest successful run.\n"
         "These are not SQL foreign-key relationships.",
     )
     d.note(
         0.4,
-        14.05,
+        16.1,
         "Full delete removes experiment-owned rows, configuration and registration; reports, "
         "the database file and shared library catalog remain.\n"
         "Overwrite retains registration, database identity and execution history. Lock "
@@ -331,10 +334,23 @@ def database() -> None:
     d.save("database_schema")
 
 
-def experiment_flow(name: str, title: str, calculation: str, detail: str, storage: str, reuse: str) -> None:
+def experiment_flow(
+    name: str,
+    title: str,
+    calculation: str,
+    detail: str,
+    storage: str,
+    reuse: str,
+    *,
+    binding: tuple[str, str] | None = None,
+) -> None:
     """Render one kind's planned step order with separate data responsibilities."""
+    extra = 1.45 if binding else 0.0
     d = Diagram(
-        title, "Concrete planner output · deletion is conditional · one report task per configured report", 12, 9.7
+        title,
+        "Concrete planner output · deletion is conditional · one report task per configured report",
+        12,
+        9.7 + extra,
     )
     boxes = [
         ("planner", "Plan from config + checkpoints", "Resolve identities; read saved keys without mutating data."),
@@ -347,9 +363,11 @@ def experiment_flow(name: str, title: str, calculation: str, detail: str, storag
         ("calculate", calculation, detail),
         ("reports", "Build reports sequentially", "Read saved results; render every selected template to HTML / PDF."),
     ]
+    if binding:
+        boxes.insert(-1, ("bind", *binding))
     for index, (key, heading, body) in enumerate(boxes):
         height = 1.65 if key == "calculate" else 1.05
-        y = 8.0 if key == "reports" else 1.4 + index * 1.45
+        y = {"reports": 8.0 + extra, "bind": 8.0}.get(key, 1.4 + index * 1.45)
         d.box(key, 0.4, y, 7.1, height, heading, body)
         if index:
             d.arrow(boxes[index - 1][0], key)
@@ -357,7 +375,7 @@ def experiment_flow(name: str, title: str, calculation: str, detail: str, storag
     d.box("reuse", 8.1, 4.5, 3.5, 2.5, "Reuse", reuse)
     d.note(
         0.4,
-        9.25,
+        9.25 + extra,
         "This order belongs to this experiment kind. Other providers can supply different steps and dependencies.",
     )
     d.save(name)
@@ -405,12 +423,17 @@ def main() -> None:
         "Observations under the alternative\n"
         "\n"
         "power_calibration: frozen bounds\n"
-        "power_result: binomial counts",
+        "power_result: binomial counts\n"
+        "power_execution_result: run references",
         "Retain frozen calibrations\n"
         "and completed aggregates.\n"
         "Recompute incomplete aggregates\n"
         "from saved samples.\n"
         "No intermediate statistic table.",
+        binding=(
+            "Bind results to this execution",
+            "Record references to all new and reused aggregates in one transaction.",
+        ),
     )
     efficiency()
 
@@ -426,8 +449,8 @@ def efficiency() -> None:
     steps = [
         (
             "source",
-            "Select and validate a successful power execution",
-            "PowerCurveReader resolves the source; the planner checks scenario and levels.",
+            "Select the latest successful power execution",
+            "Check stored bindings, scenario, significance levels and sample sizes.",
         ),
         (
             "delete",
@@ -437,7 +460,7 @@ def efficiency() -> None:
         (
             "calculate",
             "Calculate efficiency estimates",
-            "Read saved power curves; persist estimates and source execution identity.",
+            "Read bound aggregates and save estimates with their source execution ID.",
         ),
         ("report", "Build reports sequentially", "One task per configured report; HTML or PDF output."),
     ]

@@ -818,18 +818,29 @@ power configuration's minimum requirement. If no source exists, power creates
 one using the scenario's null generator and
 <code>execute.calibration_min_samples</code> Monte Carlo simulations, then saves the source and caches
 bounds. An existing undersized source is an error. Run critical value first when
-you need to control calibration generation and seed.</p>
+you need a separate calibration seed. The same seed is safe for calibration
+and evaluation because their random streams are distinct.</p>
 <p>The power starter uses uniform alternative observations against a normal null
 hypothesis. Edit the scenarios to represent the alternatives relevant to your
 research. Changing the shared catalog does not replace a power experiment's
 already frozen calibration in reuse mode.</p>
 <h2 id="3-estimate-efficiency-from-saved-power">3. Estimate efficiency from saved power<a class="headerlink" href="#3-estimate-efficiency-from-saved-power" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>init<span class="w"> </span>configs/efficiency.yaml<span class="w"> </span>--type<span class="w"> </span>efficiency
-poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>plan<span class="w"> </span>configs/efficiency.yaml
+</code></pre></div>
+<p>Before planning, edit these two fields in <code>configs/efficiency.yaml</code> for the
+starter experiment from step 2.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">power_experiment</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
+<span class="nt">min_power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+</code></pre></div>
+<p>The source name comes from <code>power.yaml</code>. The starter has only three sample
+sizes, and the smallest can have power below the default cutoff of 0.4.
+Setting the cutoff to zero lets this demonstration use all three points
+with power strictly between zero and one. For a research study, choose a
+range of sizes that meets your intended cutoff.</p>
+<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>plan<span class="w"> </span>configs/efficiency.yaml
 poetry<span class="w"> </span>run<span class="w"> </span>experiment<span class="w"> </span>run<span class="w"> </span>configs/efficiency.yaml
 </code></pre></div>
-<p>Set <code>power_experiment: power</code> if the source was created as <code>configs/power.yaml</code>.
-Verify the scenario name and significance levels match that source. The plan
+<p>Verify the scenario name and significance levels match the latest successful power run. The plan
 uses the power result counts, and the report shows the estimated exponent,
 its approximate interval, and the points used. See the
 <a href="../configuration/#hodgeslehmann-efficiency">efficiency settings</a> for the

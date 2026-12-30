@@ -1285,9 +1285,16 @@ the library's whole-array operation (default 100000).</p>
 <p>Generate a starter with <code>experiment init efficiency.yaml --type efficiency</code>.
 Set <code>storage_connection</code> to the same database as the source power experiment.
 Select its name with <code>power_experiment</code>, one configured <code>scenario</code>, and the
-<code>significance_levels</code> to fit. The latest attempt for the source must have
-succeeded. Run the power experiment again if that attempt failed or its exact
-aggregates are missing.</p>
+<code>significance_levels</code> to fit. The planner selects the most recently started
+successful power execution. Later failed or running attempts do not change
+the selection. Each point comes from the exact aggregate linked to that run,
+even when the installed generator or criterion version has changed.</p>
+<p>The selected execution must cover the requested scenario and levels. Missing
+links or checkpoints cause an error. The planner never combines runs or
+falls back to an older successful execution. Run power again with <code>reuse</code> to
+link compatible checkpoints in a supported database. An overwrite removes
+previous bindings and checkpoints even if a later step fails. In that
+case complete a new power run before estimating efficiency.</p>
 <p>The <code>hl</code> measure with the <code>numeric</code> method fits the decay of
 <code>log(1 - power)</code> against sample size. It requires at least three distinct
 sizes with empirical power strictly between zero and one and at least
@@ -1328,9 +1335,10 @@ Reuse retains exact estimates for the selected source and settings. Overwrite
 clears estimates owned by the efficiency experiment before recalculating.
 Use <code>efficiency_template</code> or custom templates for HTML or PDF reports.</p>
 <h2 id="numerical-bahadur-efficiency">Numerical Bahadur efficiency<a class="headerlink" href="#numerical-bahadur-efficiency" title="Permanent link">&para;</a></h2>
-<p>Run the <a href="https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/efficiency/bahadur_demo.json">small KS and CvM example</a>
+<p>Run the <a href="https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/efficiency/bahadur_demo.json">KS and CvM example</a>
 with <code>poetry run experiment run experiment_example/configs/efficiency/bahadur_demo.json</code>.
-This is a smoke test with 1,000 null trials per size. The PDF and database are
+The first full run uses 30,000 null trials at each of eight sample sizes
+for each of two criteria (480,000 null statistic evaluations). The PDF and database are
 written under <code>user_data/</code>. Use the printed report path. Running the same
 configuration again reuses completed points, including zero counts.
 The interactive efficiency wizard also offers Bahadur in the source section.</p>
@@ -1656,22 +1664,25 @@ Monte Carlo simulations using the generator and parameters from <code>hypothesis
 It saves the resulting distribution and caches the critical values. If an
 existing entry falls outside the configured limits, the step reports an error
 and leaves the entry unchanged.</p>
-<p><code>generate.seed</code> controls the samples for the scenario under test. To set the
-calibration seed, run a <code>critical_value</code> experiment first. The experiment stores
-its own critical values, so catalog updates do not change them in <code>reuse</code> mode.</p>
+<p><code>generate.seed</code> controls the evaluation samples and, on a catalog miss,
+a separate Monte Carlo stream for the null distribution. Running
+<code>critical_value</code> first lets you choose a separate calibration seed and count.
+Changing the power seed leaves existing catalog entries and frozen bounds
+intact. In <code>reuse</code> mode, a power experiment keeps its saved critical values
+even after catalog updates.</p>
 <p>Power checkpoints preserve the existing <code>power_result</code> and <code>power_calibration</code>
 keys. Parameter mapping order does not affect identity. Array order matters.
 On SQLite and PostgreSQL, concurrent writes of identical counts or frozen
 calibrations reuse the stored row. A different value for the same key raises
 a conflict and rolls back the entire batch. Previously committed batches remain
-available. The current schema needs no migration. Rows from the retired
-<code>AlchemyPower</code> schema are not imported. Regenerate those results with a current
-power configuration before using them for efficiency calculations.</p>
+available. In a <a href="../architecture/#experiment-schema-version">compatible database</a>,
+a power run creates the <code>power_execution_result</code> table if absent and records
+links for that execution only.</p>
 <p>The <code>power_template</code> report includes a plot and tables. The example uses
 <code>output_format: pdf</code>. Wilson intervals quantify only the sampling uncertainty
 in the rejection rate for a fixed calibration. To estimate the test's size,
-add a control scenario that generates samples under H₀ using a seed different
-from the calibration seed.</p>
+add a control scenario that generates samples under H₀. Calibration and
+evaluation use separate streams even with identical seeds and distributions.</p>
 <h2 id="experiment-identity-and-permanent-deletion">Experiment identity and permanent deletion<a class="headerlink" href="#experiment-identity-and-permanent-deletion" title="Permanent link">&para;</a></h2>
 <p>The CLI registers a validated configuration before execution. An experiment
 name identifies one kind, configuration file, and database in the user registry;
@@ -1696,8 +1707,9 @@ commands managing the same experiments. It records absolute configuration paths
 and database URLs, so it should stay with the user's execution environment.</p>
 <p>An active CLI run reserves its name, preventing concurrent runs and permanent
 deletion. Reservations are released on success or failure; a crashed local
-process is detected by its PID and creation time. If deletion fails, its
-registration is retained, and new runs are blocked until <code>delete</code> is retried.
+process is detected by its PID and creation time. The schema check precedes the deletion reservation. Incompatible storage
+leaves the registration unchanged. If cleanup fails after reservation, new
+runs are blocked until <code>delete</code> is retried.
 A missing configuration or SQLite database does not prevent cleanup. Database
 and filesystem changes are not one atomic transaction. If the configuration
 path now contains another experiment, deletion refuses to remove it.</p>
@@ -1746,19 +1758,33 @@ criteria or producing reports. The normal distribution example is available in
 </code></pre></div>
 <p>This creates 100 samples of each size, 200 in total. Numeric arguments are
 constant. Each uniform argument is drawn independently for every sample.
-Uniform rules now use the <code>labelled-v2</code> series identifier. Earlier <code>labelled-v1</code>
-rows may contain the lower bound for every draw. Reuse creates a separate
-series and leaves old rows untouched. Select the current series ID when
-reading a mixed database or back up the data and use overwrite to regenerate
-the experiment. Constant-only configurations keep their original identifiers.
+Uniform rules use the <code>labelled-v2</code> series identifier. Constant-only
+configurations use <code>labelled-v1</code>. Start with new storage for pre-release data.
 Both bounds must satisfy the generator's parameter constraints. Omitted
 arguments use generator defaults. Planning checks the installed generator
 before any overwrite.</p>
-<p>Each <code>labelled_sample</code> row contains the experiment name, series ID, size,
-zero-based index, distribution type, effective parameters as JSON, observation
-seed and binary observations. Decode the payload with
-<code>SampleBinaryCodec().decode(row.sample_payload, size=row.sample_size)</code> from
-<code>pysatl_experiment.persistence.sqlalchemy</code>.</p>
+<p>Run and read a configuration directly from Python with the same registry and
+storage conventions as the CLI. An explicit <code>registry_path</code> takes precedence over
+<code>PYSATL_EXPERIMENT_REGISTRY</code>, then <code>~/.pysatl-experiment/registry.sqlite</code> is the
+fallback. Both entry points honor <code>PYSATL_EXPERIMENT_LOCK_DIRECTORY</code>.
+Reading stored samples does not require a registry.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_experiment.generation</span><span class="w"> </span><span class="kn">import</span> <span class="n">iter_labelled_samples</span><span class="p">,</span> <span class="n">run_generation</span>
+
+<span class="n">path</span> <span class="o">=</span> <span class="s2">"training.yaml"</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">run_generation</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">registry_path</span><span class="o">=</span><span class="s2">"registry.sqlite"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"succeeded"</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">iter_labelled_samples</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">key</span><span class="p">,</span> <span class="n">row</span><span class="o">.</span><span class="n">distribution_type</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">parameters</span><span class="p">),</span> <span class="n">row</span><span class="o">.</span><span class="n">sample_seed</span><span class="p">)</span>
+        <span class="n">observations</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">sample</span><span class="o">.</span><span class="n">values</span>
+</code></pre></div>
+<p>The reader selects the experiment, distribution, series and index range from
+the config. Omitting <code>sample_size</code> streams all configured sizes in their listed
+order, then by zero-based index. It opens storage for reading only. Finish
+generation before reading and keep the config and database unchanged while
+iterating. Each size is read in pages using the same bounded query. The DAO
+returns a <code>DataBatch</code> with an opaque <code>next_cursor</code> valid only for that query and
+read operation. A missing index raises <code>ValueError</code>, even after earlier batches
+have been delivered. Each row carries a detached, read-only sample.</p>
 <p>With <code>reuse</code>, increasing the count fills missing indices. Changing worker or
 batch settings preserves the series. Changing the seed, parameter rules or
 generator revision creates a new series. Use <code>overwrite</code> to replace all
