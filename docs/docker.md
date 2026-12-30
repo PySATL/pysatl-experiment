@@ -258,11 +258,13 @@ without publishing it.
 To enable publishing, add repository secrets in GitHub under
 **Settings → Secrets and variables → Actions**:
 
-- `DOCKERHUB_TOKEN`: a Docker Hub access token with write access to
+- Set `DOCKERHUB_TOKEN` to a Docker Hub access token with write access to
   `pysatl/pysatl-experiment`.
-- `DOCKERHUB_USERNAME`: the Docker Hub account owning the token; defaults to
-  `pysatl` if omitted. An account publishing to the `pysatl` organization must
-  have permission to push to this repository.
+- Set `DOCKERHUB_USERNAME` to the owner's Docker ID for a personal access
+  token or the organization name for an organization access token.
+
+Both secrets are required. Before each login, CI reports any missing or blank
+secret by name and stops the job. There is no default username.
 
 Create the `pysatl-experiment` repository in the `pysatl` Docker Hub namespace
 before the first release. Authentication does not change the destination namespace.

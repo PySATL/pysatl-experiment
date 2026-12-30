@@ -264,9 +264,24 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
+      - &check-dockerhub-credentials
+        name: Check required Docker Hub secrets
+        shell: bash
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          missing=0
+          for key in DOCKERHUB_USERNAME DOCKERHUB_TOKEN; do
+            if [[ -z "${!key//[[:space:]]/}" ]]; then
+              echo "::error::Required GitHub Actions secret $key is missing or blank."
+              missing=1
+            fi
+          done
+          exit "$missing"
       - uses: docker/login-action@v4
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME || 'pysatl' }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Verify the public Docker Hub repository exists
         run: |
@@ -336,9 +351,10 @@ jobs:
           docker load --input image.tar
           version=$(docker run --rm "$DOCKER_IMAGE:smoke" --version)
           test "$version" = "experiment, version ${TAG#v}"
+      - *check-dockerhub-credentials
       - uses: docker/login-action@v4
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME || 'pysatl' }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Publish version before latest
         run: |
