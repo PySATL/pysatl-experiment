@@ -1,0 +1,1242 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="PySATL is a free and open source statistics lib written in Python, designed to support all major researcher demands">
+      
+      
+      
+        <link rel="canonical" href="https://pysatl.github.io/pysatl-experiment/en/stable/docker/">
+      
+      
+        <link rel="prev" href="../criterion_caching/">
+      
+      
+        <link rel="next" href="../experiments/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../images/logo.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Docker - PySATL</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/ft.extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="tear">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#running-experiments-in-docker" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="PySATL" class="md-header__button md-logo" aria-label="PySATL" data-md-component="logo">
+      
+  <img src="../images/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PySATL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Docker
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="tear"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="tear"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/PySATL/pysatl-experiment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+
+  <!-- Main navigation -->
+  
+  
+  <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+    <div class="md-sidebar__scrollwrap">
+      <div class="md-sidebar__inner">
+        
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="PySATL" class="md-nav__button md-logo" aria-label="PySATL" data-md-component="logo">
+      
+  <img src="../images/logo.png" alt="logo">
+
+    </a>
+    PySATL
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/PySATL/pysatl-experiment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging and task failures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../custom_experiment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom experiments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../criterion_caching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Criterion caching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Quick start">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#optional-second-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional second experiment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Image contents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inspect-the-configuration-and-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inspect the configuration and plan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#concurrent-containers-and-lock-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concurrent containers and lock storage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#postgresql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PostgreSQL
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paths-and-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paths and persistence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-without-compose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run without Compose
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#delete-an-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delete an experiment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify-an-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify an image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#published-image-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Published image tags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interactive-configuration-wizard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interactive configuration wizard
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Experiments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+      </div>
+    </div>
+  </div>
+  
+
+  <!-- Table of contents -->
+  
+  
+  <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+    <div class="md-sidebar__scrollwrap">
+      <div class="md-sidebar__inner">
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Quick start">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#optional-second-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional second experiment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Image contents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inspect-the-configuration-and-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inspect the configuration and plan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#concurrent-containers-and-lock-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concurrent containers and lock storage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#postgresql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PostgreSQL
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paths-and-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paths and persistence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-without-compose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run without Compose
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#delete-an-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delete an experiment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify-an-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify an image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#published-image-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Published image tags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interactive-configuration-wizard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interactive configuration wizard
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      </div>
+    </div>
+  </div>
+  
+
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="running-experiments-in-docker">Running experiments in Docker<a class="headerlink" href="#running-experiments-in-docker" title="Permanent link">&para;</a></h1>
+<p>The image runs the <code>experiment</code> CLI as a non-root user.</p>
+<h2 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
+<p>Use Docker Desktop or Docker Engine with the Compose plugin. Start in a fresh
+checkout, next to <code>docker-compose.yml</code>. These commands use a local image and
+leave the results in <code>user_data/</code> on the host. No host Python installation is needed.</p>
+<p><strong>1. Build the image</strong> in the repository root. Keep the same shell for all steps.</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>user_data
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYSATL_EXPERIMENT_IMAGE</span><span class="o">=</span>pysatl-experiment:local
+docker<span class="w"> </span>compose<span class="w"> </span>build
+</code></pre></div>
+<p><strong>2. Create and run the first experiment.</strong> The starter estimates critical
+values for the Shapiro–Wilk test at a significance level of 0.05 using
+1,000 normal samples at each size (16, 32 and 64).</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>init<span class="w"> </span>user_data/critical.yaml<span class="w"> </span>--type<span class="w"> </span>critical_value
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>run<span class="w"> </span>user_data/critical.yaml<span class="w"> </span>--json
+</code></pre></div>
+<p><strong>3. Check the result</strong> in a new container.</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>runs<span class="w"> </span>list<span class="w"> </span>critical
+</code></pre></div>
+<p>Look for <code>succeeded</code> and open the HTML report in <code>user_data/reports/</code> on the
+host. The JSON output uses container paths. Replace the prefix
+<code>/app/user_data/</code> with <code>user_data/</code> to locate the same file on the host.
+To repeat a run, use the <code>run</code> command again and skip <code>init</code>.</p>
+<h3 id="optional-second-experiment">Optional second experiment<a class="headerlink" href="#optional-second-experiment" title="Permanent link">&para;</a></h3>
+<p>Use the same directory and database to estimate power against a uniform
+alternative with the same criterion, sample sizes and significance level.</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>init<span class="w"> </span>user_data/power.yaml<span class="w"> </span>--type<span class="w"> </span>power
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>run<span class="w"> </span>user_data/power.yaml<span class="w"> </span>--json
+</code></pre></div>
+<p>For reproducible comparisons, record the image tag and digest alongside
+the configuration. The generator series includes the versions of NumPy,
+SciPy and pysatl-criterion. Changing a version can change the samples and
+the resulting estimates even with the same seed.</p>
+<h2 id="image-contents">Image contents<a class="headerlink" href="#image-contents" title="Permanent link">&para;</a></h2>
+<p>The image installs a wheel with bundled configuration and report templates.
+It does not require a source checkout inside the running container.</p>
+<p>Before copying installed packages into the runtime image, the build removes
+reviewed <code>tests</code> directories from NumPy, SciPy, pandas, Matplotlib, and NetworkX.
+Numba tests and <code>scipy.special.tests</code> remain because library modules import
+helpers from them. Public <code>testing</code> helpers, native modules, and package data
+are preserved. This cleanup affects only the Docker image, not published wheels
+or local development environments.</p>
+<h2 id="inspect-the-configuration-and-plan">Inspect the configuration and plan<a class="headerlink" href="#inspect-the-configuration-and-plan" title="Permanent link">&para;</a></h2>
+<p>Compose mounts <code>./user_data</code> at <code>/app/user_data</code> and persists the registry there.
+After creating a configuration, you can inspect it before running it.</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>validate<span class="w"> </span>user_data/critical.yaml
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>plan<span class="w"> </span>user_data/critical.yaml
+</code></pre></div>
+<p><code>init</code> supports <code>critical_value</code>, <code>power</code>, <code>efficiency</code>, <code>time_complexity</code> and
+<code>generation_only</code>. To configure PDF reports, set <code>output_format: pdf</code> in the report definition. To keep logs:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>--log-level<span class="w"> </span>INFO<span class="w"> </span>--log-file<span class="w"> </span>user_data/critical.log<span class="w"> </span>run<span class="w"> </span>user_data/critical.yaml
+</code></pre></div>
+<p>Reuse mode fills missing checkpoints. Each run creates its own history entry
+and report artifacts. For power experiments, an absent calibration source can
+be simulated automatically; a critical-value experiment can also prepare the
+shared catalog first. See <a href="../experiments/">the experiment workflow</a>.</p>
+<h2 id="concurrent-containers-and-lock-storage">Concurrent containers and lock storage<a class="headerlink" href="#concurrent-containers-and-lock-storage" title="Permanent link">&para;</a></h2>
+<p>Compose mounts the named volume <code>experiment-locks</code> at <code>/app/locks</code> and sets
+<code>PYSATL_EXPERIMENT_LOCK_DIRECTORY=/app/locks</code>. All containers accessing the same
+registry must share this lock volume. Configurations, the existing registry,
+databases, and reports keep their previous paths under <code>/app/user_data</code>.</p>
+<p>Ownership uses separate SQLite transactions through <code>SQLAlchemyExperimentLock</code>
+for each experiment, independently of PID visibility. A second run or deletion fails while an owner is active; process
+termination releases its lock. Failed deletions retain their <code>deleting</code> state
+and must be retried. A short separate lock serializes registry metadata access.</p>
+<p>Some shared filesystems do not propagate advisory locks between containers.
+This was reproduced on a <code>fakeowner</code> bind mount; that filesystem is rejected
+for lock storage. Native Docker volumes provide the required locking semantics.
+Do not put the lock volume on the host bind mount or remove lock files while
+containers are running. For multi-host deployment, supply an
+<code>AbstractExperimentLock</code> implementation backed by the shared coordination service.</p>
+<h2 id="postgresql">PostgreSQL<a class="headerlink" href="#postgresql" title="Permanent link">&para;</a></h2>
+<p>The official image includes the <code>postgres</code> extra: source-built <code>psycopg2</code>
+linked to system libpq. No driver installation is needed at container startup.
+Run PostgreSQL separately and set the configuration field, for example:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">storage_connection</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgresql+psycopg2://experiment:password@postgres:5432/experiments</span>
+</code></pre></div>
+<p>Here <code>postgres</code> is the database service name on a shared Docker network.
+For PostgreSQL running on the Docker Desktop host, use <code>host.docker.internal</code>.
+<code>localhost</code> inside the experiment container refers to that container.
+The user must have permission to create the experiment tables.
+The CLI registry remains SQLite in <code>/app/user_data/registry.sqlite</code>.</p>
+<h2 id="paths-and-persistence">Paths and persistence<a class="headerlink" href="#paths-and-persistence" title="Permanent link">&para;</a></h2>
+<p>Paths inside a configuration resolve relative to its directory. The starter
+configuration at <code>user_data/critical.yaml</code> uses these locations:</p>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Host path</th>
+<th>Container path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configuration</td>
+<td><code>user_data/critical.yaml</code></td>
+<td><code>/app/user_data/critical.yaml</code></td>
+</tr>
+<tr>
+<td>Registry</td>
+<td><code>user_data/registry.sqlite</code></td>
+<td><code>/app/user_data/registry.sqlite</code></td>
+</tr>
+<tr>
+<td>Database</td>
+<td><code>user_data/data/experiments.sqlite</code></td>
+<td><code>/app/user_data/data/experiments.sqlite</code></td>
+</tr>
+<tr>
+<td>Reports</td>
+<td><code>user_data/reports/</code></td>
+<td><code>/app/user_data/reports/</code></td>
+</tr>
+<tr>
+<td>Optional log</td>
+<td><code>user_data/critical.log</code></td>
+<td><code>/app/user_data/critical.log</code></td>
+</tr>
+</tbody>
+</table>
+<p>The image defaults <code>PYSATL_EXPERIMENT_REGISTRY</code> to
+<code>/app/user_data/registry.sqlite</code>. Override it with the environment variable or
+<code>--registry PATH</code> before the command. Keep it on a persistent mount.</p>
+<p>Custom templates should also be inside the mounted directory, referenced by
+<code>template_path</code> relative to the configuration. Built-in names such as
+<code>template: critical_value_template</code> resolve from the installed package.</p>
+<p>A different working directory does not change paths inside the configuration.
+Use an absolute container path for the configuration argument in that case:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--workdir<span class="w"> </span>/tmp<span class="w"> </span>pysatl-experiment<span class="w"> </span>validate<span class="w"> </span>/app/user_data/critical.yaml
+</code></pre></div>
+<p>Keep the same container mount location across runs: registrations and history
+store absolute container paths. Configurations with host-specific absolute paths
+must be adapted to paths available inside the container. Merely moving an old
+database does not convert its configuration or schema.</p>
+<p>The default container user has UID 1000. The host mount must be writable by the
+container user. On Linux, if necessary, run with your host UID and GID. First give that UID
+ownership of the native lock volume (all participating containers should use
+that same UID):</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span><span class="m">0</span><span class="w"> </span>--entrypoint<span class="w"> </span>sh<span class="w"> </span>pysatl-experiment<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-c<span class="w"> </span><span class="s1">'touch /app/locks/.initialized &amp;&amp; chown "$1:$2" /app/locks'</span><span class="w"> </span>sh<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span>
+</code></pre></div>
+<p>Then run commands with your host UID and GID:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>pysatl-experiment<span class="w"> </span>init<span class="w"> </span>user_data/power.yaml<span class="w"> </span>--type<span class="w"> </span>power
+</code></pre></div>
+<p>Numba and Matplotlib caches use writable directories under <code>/tmp</code>, including
+when a custom UID is supplied. These disposable caches are not experiment data.</p>
+<h2 id="run-without-compose">Run without Compose<a class="headerlink" href="#run-without-compose" title="Permanent link">&para;</a></h2>
+<p>Use the locally built image with the same persistent directory:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>pysatl-experiment:local<span class="w"> </span>.
+mkdir<span class="w"> </span>-p<span class="w"> </span>user_data
+docker<span class="w"> </span>volume<span class="w"> </span>create<span class="w"> </span>pysatl-experiment-locks
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/user_data:/app/user_data"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span>pysatl-experiment-locks:/app/locks<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">PYSATL_EXPERIMENT_LOCK_DIRECTORY</span><span class="o">=</span>/app/locks<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>pysatl-experiment:local<span class="w"> </span>--help
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/user_data:/app/user_data"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span>pysatl-experiment-locks:/app/locks<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">PYSATL_EXPERIMENT_LOCK_DIRECTORY</span><span class="o">=</span>/app/locks<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>pysatl-experiment:local<span class="w"> </span>run<span class="w"> </span>/app/user_data/critical.yaml
+</code></pre></div>
+<h2 id="delete-an-experiment">Delete an experiment<a class="headerlink" href="#delete-an-experiment" title="Permanent link">&para;</a></h2>
+<p>Deletion requires an interactive confirmation:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>delete<span class="w"> </span>critical
+</code></pre></div>
+<p>It removes experiment-owned database records, the configuration, and registry
+entry. Reports, the database file, other experiments, and the shared calibration
+catalog remain. See <a href="../configuration/#experiment-identity-and-permanent-deletion">configuration and deletion</a>.</p>
+<h2 id="verify-an-image">Verify an image<a class="headerlink" href="#verify-an-image" title="Permanent link">&para;</a></h2>
+<p>The smoke check uses an isolated temporary host directory. It runs all four
+experiment types, validates and plans from another working directory, repeats
+a run in separate containers, checks PDF output and history, and confirms
+experiment deletion.</p>
+<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>scripts/smoke_docker.sh<span class="w"> </span>pysatl-experiment:local
+</code></pre></div>
+<p>The script requires Docker and Python 3 on the host. CI runs the same check
+before publishing Docker images.</p>
+<h2 id="published-image-tags">Published image tags<a class="headerlink" href="#published-image-tags" title="Permanent link">&para;</a></h2>
+<p>Images are published to
+<a href="https://hub.docker.com/r/pysatl/pysatl-experiment"><code>pysatl/pysatl-experiment</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>latest</code></td>
+<td>Last stable release</td>
+</tr>
+<tr>
+<td><code>vX.Y.Z</code></td>
+<td>Specific release</td>
+</tr>
+</tbody>
+</table>
+<p>The repository's <code>docker-compose.yml</code> defaults to the published <code>latest</code> image. Use
+<code>docker compose pull pysatl-experiment</code> from the directory containing the file.
+Set <code>PYSATL_EXPERIMENT_IMAGE</code> to select a different tag.</p>
+<p>To pull and run the image directly with Docker:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>pull<span class="w"> </span>pysatl/pysatl-experiment:latest
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl/pysatl-experiment:latest<span class="w"> </span>--help
+</code></pre></div>
+<p>For stable GitHub releases tagged <code>vX.Y.Z</code>, CI builds the
+<code>linux/amd64</code> image from the verified wheel. It checks the CLI version, runs
+the Docker smoke tests and saves the tested image as a workflow artifact.
+PyPI publication waits for these checks, Docker Hub login and the public
+repository check. After PyPI succeeds, CI restores the image, verifies the
+version again and pushes <code>vX.Y.Z</code> before <code>latest</code>. Prereleases and pushes
+to <code>main</code> do not publish Docker images.</p>
+<p>To check login and repository visibility before release, run <strong>PySATL CI</strong>
+manually on <code>main</code>. This run does not publish anything. Login alone cannot
+confirm write permission. If the Docker push fails after PyPI succeeds,
+fix the Docker Hub settings and rerun only the failed job while the image
+artifact is available (up to 10 days).</p>
+<p>Docker smoke checks run automatically for stable releases. Use <strong>Run workflow</strong>
+in <strong>Docker image</strong> to build and test an image for a PR or any selected branch
+without publishing it.</p>
+<p>To enable publishing, add repository secrets in GitHub under
+<strong>Settings → Secrets and variables → Actions</strong>:</p>
+<ul>
+<li><code>DOCKERHUB_TOKEN</code>: a Docker Hub access token with write access to
+  <code>pysatl/pysatl-experiment</code>.</li>
+<li><code>DOCKERHUB_USERNAME</code>: the Docker Hub account owning the token; defaults to
+  <code>pysatl</code> if omitted. An account publishing to the <code>pysatl</code> organization must
+  have permission to push to this repository.</li>
+</ul>
+<p>Create the <code>pysatl-experiment</code> repository in the <code>pysatl</code> Docker Hub namespace
+before the first release. Authentication does not change the destination namespace.
+The local build commands above do not require Docker Hub credentials.</p>
+<h2 id="interactive-configuration-wizard">Interactive configuration wizard<a class="headerlink" href="#interactive-configuration-wizard" title="Permanent link">&para;</a></h2>
+<p>Run the wizard in an interactive terminal (do not pass <code>-T</code>):</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pysatl-experiment<span class="w"> </span>init<span class="w"> </span>user_data/experiment.yaml<span class="w"> </span>--interactive
+</code></pre></div>
+<p>Use arrow keys and Enter to select an experiment and options; Space toggles
+criteria. Review the settings, preview the file, and choose <strong>Validate and save</strong>.
+Cancel or Ctrl+C writes no configuration. Compose must mount the configuration
+workspace as described above; paths inside the file remain relative to its
+location. For scripts or redirected input use <code>init CONFIG --type KIND</code> without
+<code>--interactive</code>. See the <a href="../cli/#create-and-edit-configurations">CLI guide</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+    
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../criterion_caching/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Criterion caching">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Criterion caching
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../experiments/" class="md-footer__link md-footer__link--next" aria-label="Next: Experiments">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Experiments
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+
+    <!-- Place this tag in your head or just before your close body tag. -->
+    <script async defer src="https://buttons.github.io/buttons.js"></script>
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"
+      integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
+
+
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.annotate", "search.share", "content.code.copy", "navigation.top", "navigation.footer"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../javascripts/config.js"></script>
+      
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
