@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## v1.0.0 — 2026-12-30
 
-### Upgrading
+The first stable release supports reproducible statistical experiments
+with JSON or YAML configurations, SQLite or PostgreSQL storage, and
+HTML or PDF reports.
+
+### Requirements and upgrading from pre-release builds
 
 - Start with a new experiment database or PostgreSQL schema. Alembic revision
   `0001_initial` applies to new storage only. Pre-release experiment databases
@@ -19,16 +23,19 @@
 
 ### Experiments and results
 
-- Calibration, power evaluation, timing and Bahadur simulation now use
-  purpose-specific random streams. Existing configurations work unchanged.
-  The first run generates new indexed series and subsequent runs can reuse
-  them. Labelled series and frozen calibrations retain their identities.
+- Calibration, power evaluation, timing and Bahadur simulation use separate
+  random streams. Calibration and evaluation samples remain distinct even
+  when both configurations specify the same seed and distribution.
   When the catalog lacks a calibration, power uses a separate Monte Carlo
   stream derived from `generate.seed`.
 - Generate labelled samples with `generation_only` using fixed parameters
   or parameters drawn for each sample.
 - Share critical-value calibrations across experiments. Power calculations
   retain the selected bounds when a run resumes.
+- Measure criterion execution time with `time_complexity`. Each scenario
+  pairs a distribution with the criteria to benchmark.
+- Estimate Bahadur efficiency from simulated null tail probabilities
+  without a prior power run.
 - Each power run links its `execution_id` to the exact results it used,
   including reused counts. Hodges–Lehmann efficiency reads the latest
   successful power run and ignores later failed or running attempts.
