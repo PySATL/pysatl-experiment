@@ -54,8 +54,11 @@ and aggregates are separate result types.
 ![Provider registration, configuration and execution components](diagrams/experiment_architecture.svg)
 
 `ExperimentProviderRegistry` holds one `AbstractExperimentProvider` per kind and
-rejects duplicates. `CLIApplicationFactory` uses that same registry to assemble
-command handlers, permanent-deletion handlers and optional configuration dialogs.
+rejects duplicates. Both `CLIApplicationFactory` and the public Python API use
+`ExperimentCommandFactory` to bind registered commands to the same registry
+and lock settings. The CLI adds progress observers and uses the same providers
+for permanent deletion and interactive dialogs. Python's `run_generation`
+selects only the `generation_only` handler and does not initialize terminal UI.
 Generic dispatch and execution contain no branch for each built-in kind.
 
 `SQLAlchemyExperimentProvider[ConfigT]` reuses configuration and command
@@ -179,6 +182,21 @@ processing tasks with bounded pending work. `BufferedSaver` writes accumulated
 results in configured batches. Steps can use other mechanisms when appropriate,
 such as a single scoped deletion query.
 
+The planner includes the sampling purpose in each indexed series ID.
+`GenerationStep` verifies that ID and uses it to generate each sample by
+size and index. Calibration, power evaluation, timing and Bahadur null
+simulation use separate streams. Criteria within a scenario share observations.
+Execution IDs, worker counts, batch boundaries and requested counts do not
+affect the stream. Labelled generation keeps its own versioned series IDs
+and separate parameter and observation streams.
+
+`service.generation.GeneratedSampleReader` streams a bounded interval for one
+experiment, series and size. Its `read()` method and iteration share a position.
+By default it requests observations without metadata. With `labelled=True`
+it requests `LabelledSample` records, including parameters and seeds.
+Both paths validate the full key sequence before releasing each page and raise
+`SampleIntervalError` (a `ValueError`) on gaps, duplicates or unexpected keys.
+
 Worker contexts are created once per worker. Process factories, tasks and results
 must be serializable; sessions remain owned by persistence operations.
 Parallelism is configured within steps, not by starting all dependent steps at
@@ -223,6 +241,60 @@ lifecycles. Dashed arrows show logical references, not declared SQL foreign keys
 SQLAlchemy implementations. Services receive records and queries, not live ORM
 sessions.
 
+### Experiment schema version
+
+The packaged Alembic environment under `persistence/sqlalchemy/migrations`
+contains one baseline, `0001_initial`. It owns the `alembic_version` marker
+in the experiment database or active PostgreSQL schema. Use a separate schema
+if another application already owns that table. The user registry, lock
+databases and criterion catalog keep their own lifecycles.
+
+`SQLAlchemySchemaManager` runs the baseline on a connection supplied by the
+application. The first history scope requests only execution, step and scope
+tables. At the current revision, each provider can add its missing tables
+and the shared identity table without rerunning the migration. Extensions
+can supply their own SQLAlchemy metadata. A revision identifies the schema
+format and does not imply that every provider has been used. SQLite uses
+an immediate transaction and PostgreSQL a transaction-scoped advisory lock
+to serialize initialization. Failed initialization rolls back its DDL.
+
+`validate` reads configuration only. Planning and history inspection check
+compatibility without creating tables. Execution, recovery and deletion
+reject unversioned experiment tables, the retired `labelled_sample` table,
+empty or unknown revision markers and missing required columns in existing
+managed tables. Unrelated tables can coexist in the same database.
+
+Pre-release databases have no supported upgrade path. Preserve the old
+database and configuration for export using the original build. Choose
+a fresh database and a new experiment name or a separate registry. Never
+stamp a legacy database as current. Overwrite and deletion preserve the
+version marker.
+
+### Labelled sample access
+
+The `generation_only` provider supplies a `LabelledSeriesResolver` to the
+planner and the Python reader. Both use the same resolved generator defaults,
+seed and sorted uniform bounds to select a series. The resolver validates both
+endpoints before overwrite. Reading a completed series requires no plan.
+The series identifier excludes sample counts, sizes and execution batch settings.
+
+For Python reads, `GenerationOnlyExperimentProvider.open_samples(config)` owns
+the inspection session manager and supplies a `LabelledSampleReadService`.
+The service validates the size filter and page limit, resolves the series once
+and passes one bounded query per requested size to `GeneratedSampleReader`.
+Exhausting or closing the public iterator releases the inspection resources.
+This path creates no experiment registration, execution history or schema.
+
+All sample producers share `generated_sample` and its composite primary key.
+For `generation_only`, each row also stores `distribution_type`, `parameters`
+and `sample_seed`. A check constraint requires all three fields together or
+all three SQL NULLs. `AbstractGeneratedSampleDAO` exposes key-only pages, observations without
+metadata and fully labelled samples through `read_keys_batch`, `read_batch`
+and `read_labelled_batch`. The last operation requires a bounded series and size.
+The `generation_only` planner and overwrite step use `labelled_only=True` on
+`GeneratedSampleQuery` to exclude unlabelled rows from checkpoints and deletion.
+Repeating a write is safe only when both observations and labels match.
+
 A name identifies its experiment kind, configuration path and database in the
 registry. `experiment_identity` also fixes the kind for that name in the result
 database. Overwrite retains both registrations. A name cannot change kind until
@@ -239,8 +311,8 @@ execution excludes a competing run, recovery or deletion of the same name.
 The lock database persists a random UUID before granting its first lease.
 The registry combines it with the registration UUID to identify the recovery
 scope. The history DAO saves that scope in `experiment_execution_scope` in
-the transaction that starts a registered attempt. The separate table lets
-older databases keep their existing history without inferring ownership.
+the transaction that starts a registered attempt. Recovery skips attempts without a recorded
+scope because their ownership cannot be verified.
 `ExecutionRecoveryService` holds the same name lock through the history
 transaction. A conditional update checks each selected attempt is still
 running before updating its steps. A conflict aborts the transaction.
@@ -266,9 +338,9 @@ remove stray rows under the same globally unique name.
 | --- | --- | --- |
 | Time complexity | `generated_sample` retains observations; `time_complexity_result` stores raw timing blocks under exact measurement identities. Reports aggregate saved timings. | [Time complexity](diagrams/time_complexity_flow.svg) |
 | Critical value | `PreparedStatisticDistributionResolver` supplies sample statistics to the library without another Monte Carlo simulation. `critical_value_reference` links work identities to immutable library calculations; sources and bounds belong to the library. | [Critical values](diagrams/critical_value_flow.svg) |
-| Power | `PowerCalibrationService` restores or durably freezes bounds before statistic processing. `power_calibration` retains bounds and provenance; `power_result` stores binomial counts. Intermediate statistics are not persisted. | [Power](diagrams/power_flow.svg) |
-| Efficiency | Hodges–Lehmann reads a successful power execution. Bahadur plans quantile thresholds and indexed null trials, storing counts in `efficiency_p_value`. Both store estimates and provenance in `efficiency_result`. | [Efficiency](diagrams/efficiency_flow.svg) |
-| Generation only | `labelled_sample` stores observations, effective distribution parameters and seeds. The experiment ends after generation. | [Configuration](configuration.md#labelled-sample-generation) |
+| Power | `PowerCalibrationService` restores or durably freezes bounds before statistic processing. `power_calibration` retains bounds and provenance; `power_result` stores binomial counts. The bind_power_results step streams references and resolved series metadata into `power_execution_result` in one transaction before reports. Reuse creates new references to existing counts. Overwrite clears references and checkpoints while preserving history. | [Power](diagrams/power_flow.svg) |
+| Efficiency | Hodges–Lehmann reads the latest successful power execution through its saved bindings and checks the source before and after reading each curve. Bahadur plans quantile thresholds and indexed null trials, storing counts in `efficiency_p_value`. Both store estimates and provenance in `efficiency_result`. | [Efficiency](diagrams/efficiency_flow.svg) |
+| Generation only | `generated_sample` stores observations, effective distribution parameters and seeds. The experiment ends after generation. | [Configuration](configuration.md#labelled-sample-generation) |
 
 Power calibration resolution reuses a library source or simulates a missing one
 through `AbstractCalibrationResolver`. Planners do not call catalog operations

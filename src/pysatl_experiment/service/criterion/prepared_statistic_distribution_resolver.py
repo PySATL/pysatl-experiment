@@ -14,10 +14,10 @@ from pysatl_experiment.persistence.queries.generated_sample_query import Generat
 from pysatl_experiment.service.abstract_item_processor import AbstractItemProcessor
 from pysatl_experiment.service.batch.writer.db_batch_item_writer import DbBatchItemWriter
 from pysatl_experiment.service.criterion.native_statistic_processor import NativeStatisticProcessor
+from pysatl_experiment.service.generation.generated_sample_reader import GeneratedSampleReader
 from pysatl_experiment.service.progress.abstract_progress_observer import AbstractProgressObserver
 from pysatl_experiment.service.progress.batch_progress_observer import BatchProgressObserver
 from pysatl_experiment.service.progress.null_progress_observer import NullProgressObserver
-from pysatl_experiment.service.statistics.generated_sample_reader import GeneratedSampleReader
 from pysatl_experiment.types.task_failure_policy import TaskFailurePolicy
 
 

@@ -1,19 +1,30 @@
 # See https://pre-commit.com for more information
 # See https://pre-commit.com/hooks.html for more hooks
 repos:
-
-  - repo: https://github.com/pycqa/isort
-    rev: "8.0.1"
+  # Use the locked project environment so hooks and CI run identical tools.
+  - repo: local
     hooks:
+      - id: mypy
+        name: mypy
+        entry: poetry run mypy src/pysatl_experiment tests experiment_example/custom_experiment/integer_sum.py resources/__init__.py
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: false
       - id: isort
-        name: isort (python)
-        # stages: [push]
-
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.16
-    hooks:
-      - id: ruff-check
+        name: isort
+        entry: poetry run isort
+        language: system
+        types: [python]
+      - id: ruff
+        name: Ruff lint
+        entry: poetry run ruff check
+        language: system
+        types_or: [python, pyi]
       - id: ruff-format
+        name: Ruff format
+        entry: poetry run ruff format
+        language: system
+        types_or: [python, pyi]
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
@@ -47,14 +58,10 @@ repos:
         )$
   - repo: local
     hooks:
-      - id: mypy
-        name: mypy (project environment)
-        entry: poetry run python -m mypy
-        language: system
-        types: [python]
       - id: check-poetry-lock
         name: Check poetry.lock consistency
         entry: poetry check --lock
         language: system
+        pass_filenames: false
         always_run: true
         stages: [pre-push]

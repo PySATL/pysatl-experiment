@@ -44,11 +44,11 @@ def test_labelled_generation_lifecycle(tmp_path: Path) -> None:
     with sqlite3.connect(storage) as db:
         query = (
             "SELECT sample_size, sample_index, parameters, sample_seed, sample_payload "
-            "FROM labelled_sample ORDER BY 1,2"
+            "FROM generated_sample ORDER BY 1,2"
         )
         rows = db.execute(query).fetchall()
         assert len(rows) == 8
-        assert db.execute("SELECT DISTINCT substr(series_id,1,11) FROM labelled_sample").fetchall() == [
+        assert db.execute("SELECT DISTINCT substr(series_id,1,11) FROM generated_sample").fetchall() == [
             ("labelled-v2",)
         ]
         assert len({row[2] for row in rows}) == 8
@@ -60,7 +60,7 @@ def test_labelled_generation_lifecycle(tmp_path: Path) -> None:
             spec = generators.resolve(DistributionConfig(distribution_type="normal", distribution_params=parameters))
             replay = generators.create(spec).generate(size, np.random.default_rng(seed))
             assert SampleBinaryCodec().encode(replay) == payload
-        db.execute("DELETE FROM labelled_sample WHERE sample_size=10 AND sample_index=1")
+        db.execute("DELETE FROM generated_sample WHERE sample_size=10 AND sample_index=1")
         db.commit()
         assert plan() == ["generate"]
         invoke("run", str(source))
@@ -113,7 +113,7 @@ def test_overwrite_rolls_back_all_batches_and_records_failure(tmp_path: Path, mo
     run = [*args, "run", str(source)]
     assert runner.invoke(cli, run).exit_code == 0
     storage = tmp_path / "training.sqlite"
-    query = "SELECT * FROM labelled_sample ORDER BY sample_size,sample_index"
+    query = "SELECT * FROM generated_sample ORDER BY sample_size,sample_index"
     with sqlite3.connect(storage) as db:
         before = db.execute(query).fetchall()
     assert len(before) == 20

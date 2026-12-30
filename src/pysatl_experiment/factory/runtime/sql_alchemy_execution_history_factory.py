@@ -15,6 +15,7 @@ from pysatl_experiment.persistence.sqlalchemy.models.experiment_execution_orm im
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_experiment_execution_dao import (
     SQLAlchemyExperimentExecutionDAO,
 )
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_schema_manager import SQLAlchemySchemaManager
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
 
 
@@ -29,14 +30,14 @@ class SQLAlchemyExecutionHistoryFactory:
             Path(url.database).parent.mkdir(parents=True, exist_ok=True)
         sessions = SQLAlchemySessionManager(url)
         try:
-            ExperimentExecutionORM.metadata.create_all(
-                sessions.engine,
+            SQLAlchemySchemaManager(
+                sessions,
                 tables=[
                     cast(Table, ExecutionScopeORM.__table__),
                     cast(Table, ExecutionStepORM.__table__),
                     cast(Table, ExperimentExecutionORM.__table__),
                 ],
-            )
+            ).create_schema()
             yield SQLAlchemyExperimentExecutionDAO(sessions)
         finally:
             sessions.close()

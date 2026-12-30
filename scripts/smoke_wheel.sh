@@ -8,8 +8,8 @@ if [[ $# -gt 2 || ! -f "$wheel" ]]; then
     echo "Expected exactly one wheel" >&2
     exit 1
 fi
-if [[ -n "$tag" && ! "$tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo "Expected a stable release tag X.Y.Z or vX.Y.Z" >&2
+if [[ -n "$tag" && ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "Expected a stable release tag vX.Y.Z" >&2
     exit 1
 fi
 

@@ -124,18 +124,20 @@ class SQLAlchemyExperimentExecutionDAO(AbstractExperimentExecutionDAO):
             return self._record(row) if row is not None else None
 
     @override
-    def latest(self, experiment_name: str) -> ExperimentExecution | None:
+    def latest(self, experiment_name: str, *, successful_only: bool = False) -> ExperimentExecution | None:
         """Select the latest start time without scanning or sorting UUIDs in memory."""
         with self._sessions.session() as session:
             if self._missing_tables_empty and not inspect(session.connection()).has_table(
                 ExperimentExecutionORM.__tablename__
             ):
                 return None
+            statement = select(ExperimentExecutionORM).where(ExperimentExecutionORM.experiment_name == experiment_name)
+            if successful_only:
+                statement = statement.where(ExperimentExecutionORM.status == "succeeded")
             row = session.scalars(
-                select(ExperimentExecutionORM)
-                .where(ExperimentExecutionORM.experiment_name == experiment_name)
-                .order_by(ExperimentExecutionORM.started_at.desc(), ExperimentExecutionORM.execution_id.desc())
-                .limit(1)
+                statement.order_by(
+                    ExperimentExecutionORM.started_at.desc(), ExperimentExecutionORM.execution_id.desc()
+                ).limit(1)
             ).one_or_none()
             return self._record(row) if row is not None else None
 

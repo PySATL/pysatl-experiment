@@ -69,9 +69,17 @@ the library's whole-array operation (default 100000).
 Generate a starter with `experiment init efficiency.yaml --type efficiency`.
 Set `storage_connection` to the same database as the source power experiment.
 Select its name with `power_experiment`, one configured `scenario`, and the
-`significance_levels` to fit. The latest attempt for the source must have
-succeeded. Run the power experiment again if that attempt failed or its exact
-aggregates are missing.
+`significance_levels` to fit. The planner selects the most recently started
+successful power execution. Later failed or running attempts do not change
+the selection. Each point comes from the exact aggregate linked to that run,
+even when the installed generator or criterion version has changed.
+
+The selected execution must cover the requested scenario and levels. Missing
+links or checkpoints cause an error. The planner never combines runs or
+falls back to an older successful execution. Run power again with `reuse` to
+link compatible checkpoints in a supported database. An overwrite removes
+previous bindings and checkpoints even if a later step fails. In that
+case complete a new power run before estimating efficiency.
 
 The `hl` measure with the `numeric` method fits the decay of
 `log(1 - power)` against sample size. It requires at least three distinct
@@ -121,9 +129,10 @@ Use `efficiency_template` or custom templates for HTML or PDF reports.
 
 ## Numerical Bahadur efficiency
 
-Run the [small KS and CvM example](https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/efficiency/bahadur_demo.json)
+Run the [KS and CvM example](https://github.com/PySATL/pysatl-experiment/blob/main/experiment_example/configs/efficiency/bahadur_demo.json)
 with `poetry run experiment run experiment_example/configs/efficiency/bahadur_demo.json`.
-This is a smoke test with 1,000 null trials per size. The PDF and database are
+The first full run uses 30,000 null trials at each of eight sample sizes
+for each of two criteria (480,000 null statistic evaluations). The PDF and database are
 written under `user_data/`. Use the printed report path. Running the same
 configuration again reuses completed points, including zero counts.
 The interactive efficiency wizard also offers Bahadur in the source section.
@@ -402,24 +411,27 @@ It saves the resulting distribution and caches the critical values. If an
 existing entry falls outside the configured limits, the step reports an error
 and leaves the entry unchanged.
 
-`generate.seed` controls the samples for the scenario under test. To set the
-calibration seed, run a `critical_value` experiment first. The experiment stores
-its own critical values, so catalog updates do not change them in `reuse` mode.
+`generate.seed` controls the evaluation samples and, on a catalog miss,
+a separate Monte Carlo stream for the null distribution. Running
+`critical_value` first lets you choose a separate calibration seed and count.
+Changing the power seed leaves existing catalog entries and frozen bounds
+intact. In `reuse` mode, a power experiment keeps its saved critical values
+even after catalog updates.
 
 Power checkpoints preserve the existing `power_result` and `power_calibration`
 keys. Parameter mapping order does not affect identity. Array order matters.
 On SQLite and PostgreSQL, concurrent writes of identical counts or frozen
 calibrations reuse the stored row. A different value for the same key raises
 a conflict and rolls back the entire batch. Previously committed batches remain
-available. The current schema needs no migration. Rows from the retired
-`AlchemyPower` schema are not imported. Regenerate those results with a current
-power configuration before using them for efficiency calculations.
+available. In a [compatible database](architecture.md#experiment-schema-version),
+a power run creates the `power_execution_result` table if absent and records
+links for that execution only.
 
 The `power_template` report includes a plot and tables. The example uses
 `output_format: pdf`. Wilson intervals quantify only the sampling uncertainty
 in the rejection rate for a fixed calibration. To estimate the test's size,
-add a control scenario that generates samples under H₀ using a seed different
-from the calibration seed.
+add a control scenario that generates samples under H₀. Calibration and
+evaluation use separate streams even with identical seeds and distributions.
 
 ## Experiment identity and permanent deletion
 
@@ -451,8 +463,9 @@ and database URLs, so it should stay with the user's execution environment.
 
 An active CLI run reserves its name, preventing concurrent runs and permanent
 deletion. Reservations are released on success or failure; a crashed local
-process is detected by its PID and creation time. If deletion fails, its
-registration is retained, and new runs are blocked until `delete` is retried.
+process is detected by its PID and creation time. The schema check precedes the deletion reservation. Incompatible storage
+leaves the registration unchanged. If cleanup fails after reservation, new
+runs are blocked until `delete` is retried.
 A missing configuration or SQLite database does not prevent cleanup. Database
 and filesystem changes are not one atomic transaction. If the configuration
 path now contains another experiment, deletion refuses to remove it.
@@ -514,20 +527,37 @@ distribution:
 
 This creates 100 samples of each size, 200 in total. Numeric arguments are
 constant. Each uniform argument is drawn independently for every sample.
-Uniform rules now use the `labelled-v2` series identifier. Earlier `labelled-v1`
-rows may contain the lower bound for every draw. Reuse creates a separate
-series and leaves old rows untouched. Select the current series ID when
-reading a mixed database or back up the data and use overwrite to regenerate
-the experiment. Constant-only configurations keep their original identifiers.
+Uniform rules use the `labelled-v2` series identifier. Constant-only
+configurations use `labelled-v1`. Start with new storage for pre-release data.
 Both bounds must satisfy the generator's parameter constraints. Omitted
 arguments use generator defaults. Planning checks the installed generator
 before any overwrite.
 
-Each `labelled_sample` row contains the experiment name, series ID, size,
-zero-based index, distribution type, effective parameters as JSON, observation
-seed and binary observations. Decode the payload with
-`SampleBinaryCodec().decode(row.sample_payload, size=row.sample_size)` from
-`pysatl_experiment.persistence.sqlalchemy`.
+Run and read a configuration directly from Python with the same registry and
+storage conventions as the CLI. An explicit `registry_path` takes precedence over
+`PYSATL_EXPERIMENT_REGISTRY`, then `~/.pysatl-experiment/registry.sqlite` is the
+fallback. Both entry points honor `PYSATL_EXPERIMENT_LOCK_DIRECTORY`.
+Reading stored samples does not require a registry.
+
+```python
+from pysatl_experiment.generation import iter_labelled_samples, run_generation
+
+path = "training.yaml"
+result = run_generation(path, registry_path="registry.sqlite")
+if result.status == "succeeded":
+    for row in iter_labelled_samples(path, sample_size=50, batch_size=32):
+        print(row.key, row.distribution_type, dict(row.parameters), row.sample_seed)
+        observations = row.sample.values
+```
+
+The reader selects the experiment, distribution, series and index range from
+the config. Omitting `sample_size` streams all configured sizes in their listed
+order, then by zero-based index. It opens storage for reading only. Finish
+generation before reading and keep the config and database unchanged while
+iterating. Each size is read in pages using the same bounded query. The DAO
+returns a `DataBatch` with an opaque `next_cursor` valid only for that query and
+read operation. A missing index raises `ValueError`, even after earlier batches
+have been delivered. Each row carries a detached, read-only sample.
 
 With `reuse`, increasing the count fills missing indices. Changing worker or
 batch settings preserves the series. Changing the seed, parameter rules or

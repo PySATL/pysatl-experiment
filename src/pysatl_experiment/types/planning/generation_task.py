@@ -1,6 +1,6 @@
 """Reusable generation work independent of an experiment family."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from pysatl_experiment.persistence.queries.generated_sample_query import GeneratedSampleQuery
 from pysatl_experiment.types.generation.resolved_generator_spec import ResolvedGeneratorSpec
@@ -19,6 +19,7 @@ class GenerationTask(ExperimentTask):
     parallel_workers: int = 1
     failure_policy: TaskFailurePolicy = TaskFailurePolicy.FAIL_FAST
     failure_threshold: float = 0.01
+    purpose: str = field(default="", kw_only=True)
 
     def __post_init__(self) -> None:
         """Require exact selection and valid generation execution settings."""

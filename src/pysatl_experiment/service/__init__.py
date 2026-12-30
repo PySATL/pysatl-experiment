@@ -21,6 +21,7 @@ from pysatl_experiment.service.abstract_html_to_pdf_converter import AbstractHTM
 from pysatl_experiment.service.abstract_item_processor import AbstractItemProcessor
 from pysatl_experiment.service.abstract_item_reader import AbstractItemReader
 from pysatl_experiment.service.abstract_item_writer import AbstractItemWriter
+from pysatl_experiment.service.abstract_labelled_series_resolver import AbstractLabelledSeriesResolver
 from pysatl_experiment.service.abstract_measurement_session import AbstractMeasurementSession
 from pysatl_experiment.service.abstract_report_step import AbstractReportStep
 from pysatl_experiment.service.abstract_sample_generator import AbstractSampleGenerator
@@ -32,6 +33,7 @@ from pysatl_experiment.service.progress.abstract_progress_scope import AbstractP
 
 
 __all__ = [
+    "AbstractLabelledSeriesResolver",
     "AbstractEfficiencyEstimator",
     "AbstractProgressObserver",
     "AbstractProgressScope",

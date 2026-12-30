@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from pysatl_experiment.persistence.abstract_power_result_dao import AbstractPowerResultDAO
 from pysatl_experiment.persistence.models.power_calibration import PowerCalibration
+from pysatl_experiment.persistence.models.power_execution_result import PowerExecutionResult
 from pysatl_experiment.persistence.models.power_result import PowerResult
 from pysatl_experiment.service.power.power_calculation_service import PowerCalculationService
 from pysatl_experiment.types.planning.power_report_task import PowerReportTask
@@ -31,7 +32,9 @@ class PowerResultReader:
                     series, calibration, result, result.rejected_count / result.samples_count, lower, upper
                 )
 
-    def read_result(self, series: PowerSeries, alpha: Decimal) -> tuple[PowerCalibration, PowerResult]:
+    def read_result(
+        self, series: PowerSeries, alpha: Decimal, *, binding: PowerExecutionResult | None = None
+    ) -> tuple[PowerCalibration, PowerResult]:
         """Load and validate one exact aggregate and its frozen calibration."""
         samples = series.samples
         if samples.experiment_name is None:
@@ -42,7 +45,12 @@ class PowerResultReader:
         )
         if calibration is None:
             raise ValueError(f"Missing saved power calibration for {label}")
-        result = self._results.read(samples.experiment_name, PowerResult.key_for(series, calibration))
+        result_id = PowerResult.key_for(series, calibration)
+        if binding is not None:
+            if binding.calibration_id != calibration.calibration_id or binding.result_id != result_id:
+                raise ValueError(f"Inconsistent saved power binding for {label}")
+            result_id = binding.result_id
+        result = self._results.read(samples.experiment_name, result_id)
         if result is None:
             raise ValueError(f"Missing saved power result for {label}")
         if (

@@ -30,7 +30,7 @@ WORKDIR /app
 # `appuser` and never runs as root.
 FROM base AS python-deps
 
-ENV POETRY_VERSION=2.1.1 \
+ENV POETRY_VERSION=2.4.1 \
   POETRY_HOME=/opt/poetry \
   POETRY_VIRTUALENVS_CREATE=false \
   POETRY_NO_INTERACTION=1 \
@@ -53,7 +53,7 @@ COPY pyproject.toml poetry.lock README.md /app/
 # Two steps for cache efficiency: dependencies first (rebuilt only when the
 # lock changes), then the project itself (rebuilt on every source edit, but
 # fast since dependencies are already satisfied).
-RUN poetry install --no-root --only main --extras postgres
+RUN poetry --no-plugins install --no-root --only main --extras postgres
 
 FROM python-deps AS local-wheel
 # Project source is small and changes often — copy it last for cache efficiency.
@@ -61,7 +61,7 @@ COPY src/pysatl_experiment /app/src/pysatl_experiment
 COPY resources /app/resources
 
 # Local Docker contexts exclude .git. Only this stage uses the fallback version.
-RUN POETRY_DYNAMIC_VERSIONING_BYPASS="$(poetry version -s)" poetry build --format wheel
+RUN POETRY_DYNAMIC_VERSIONING_BYPASS="$(poetry --no-plugins version -s)" poetry build --format wheel
 
 # Release builds consume the same tested wheel as PyPI.
 FROM scratch AS release-wheel

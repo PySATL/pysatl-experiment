@@ -145,10 +145,10 @@ z
     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="28.8" y="65.958047" transform="rotate(-0 28.8 65.958047)">No sample-generation step is needed for this experiment kind</text>
    </g>
    <g id="text_3">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="118.518047" transform="rotate(-0 37.44 118.518047)">Select and validate a successful power execution</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="118.518047" transform="rotate(-0 37.44 118.518047)">Select the latest successful power execution</text>
    </g>
    <g id="text_4">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="151.073438" transform="rotate(-0 37.44 151.073438)">PowerCurveReader resolves the source; the planner checks scenario and levels.</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="151.073438" transform="rotate(-0 37.44 151.073438)">Check stored bindings, scenario, significance levels and sample sizes.</text>
    </g>
    <g id="text_5">
     <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="222.918047" transform="rotate(-0 37.44 222.918047)">Delete owned efficiency estimates  [overwrite only]</text>
@@ -160,7 +160,7 @@ z
     <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="327.318047" transform="rotate(-0 37.44 327.318047)">Calculate efficiency estimates</text>
    </g>
    <g id="text_8">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="359.873438" transform="rotate(-0 37.44 359.873438)">Read saved power curves; persist estimates and source execution identity.</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="359.873438" transform="rotate(-0 37.44 359.873438)">Read bound aggregates and save estimates with their source execution ID.</text>
    </g>
    <g id="text_9">
     <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #243746" x="37.44" y="431.718047" transform="rotate(-0 37.44 431.718047)">Build reports sequentially</text>

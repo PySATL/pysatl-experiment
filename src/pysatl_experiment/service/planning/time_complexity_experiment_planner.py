@@ -117,7 +117,9 @@ class TimeComplexityExperimentPlanner(AbstractExperimentPlanner[TimeComplexityEx
         series: list[TimeComplexityReportSeries] = []
         for scenario in config.scenarios:
             series_id = self._identities.create_series_id(scenario.distribution, config.generate.seed)
-            if series_id != IndexedSampleGenerator.series_id_for(specs[scenario.name], config.generate.seed):
+            if series_id != IndexedSampleGenerator.series_id_for(
+                specs[scenario.name], config.generate.seed, purpose=IndexedSampleGenerator.MEASUREMENT
+            ):
                 raise GeneratorResolutionError("Identity service does not match the resolved generator specification")
             hypothesis = (
                 scenario.hypothesis if scenario.hypothesis is not None else scenario.distribution.distribution_type
@@ -169,6 +171,7 @@ class TimeComplexityExperimentPlanner(AbstractExperimentPlanner[TimeComplexityEx
                         config.generate.parallel_workers,
                         config.generate.failure_policy,
                         config.generate.failure_threshold,
+                        purpose=IndexedSampleGenerator.MEASUREMENT,
                     ),
                 )
 

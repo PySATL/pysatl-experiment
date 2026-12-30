@@ -86,7 +86,7 @@ with patch.object(LabelledSampleProcessor, "process", side_effect=lambda key: (P
                 .where(ExecutionStepORM.execution_id == f"{failed.execution_id:039d}")
                 .order_by(ExecutionStepORM.position)
             ).all() == ["failed", "pending"]
-            assert session.scalar(text("SELECT count(*) FROM labelled_sample")) == 4
+            assert session.scalar(text("SELECT count(*) FROM generated_sample")) == 4
         assert invoke(registry, "delete", "training").exit_code == 0
         with sessions.session() as session:
             assert session.scalar(select(func.count()).select_from(ExecutionScopeORM)) == 0

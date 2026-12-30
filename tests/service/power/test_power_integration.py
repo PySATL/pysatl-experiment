@@ -30,7 +30,7 @@ def configurations(tmp_path: Path, workers: int = 1) -> tuple[CriticalValueExper
             "experiment_name": "null_calibration",
             "storage_connection": connection,
             "run_mode": "reuse",
-            "generate": {"seed": 11, "samples_count": 30, "sample_sizes": [8, 16], "write_batch_size": 7},
+            "generate": {"seed": 42, "samples_count": 30, "sample_sizes": [8, 16], "write_batch_size": 7},
             "scenarios": [
                 {
                     "name": "null",
@@ -93,12 +93,26 @@ def test_power_counts_pdf_reuse_recovery_and_overwrite(tmp_path: Path, workers: 
     with PowerExperimentProvider().open(power) as factory:
         planner = factory.create_planner(power)
         plan = planner.plan(power)
-        assert list(dict.fromkeys(item.step_id for item in plan.items)) == ["generate", "calculate_power", "report"]
+        assert list(dict.fromkeys(item.step_id for item in plan.items)) == [
+            "generate",
+            "calculate_power",
+            "bind_power_results",
+            "report",
+        ]
         with sqlite3.connect(tmp_path / "power.sqlite") as connection:
             assert connection.execute("select count(*) from power_calibration").fetchone()[0] == 0
             assert connection.execute("select count(*) from critical_values").fetchone()[0] == 4
         steps = factory.create_steps(power, execution_id=101)
         executor.execute(plan, steps)
+        with sqlite3.connect(tmp_path / "power.sqlite") as connection:
+            pairs = connection.execute(
+                """
+                SELECT COUNT(*), SUM(c.series_id = p.series_id), SUM(c.sample_payload = p.sample_payload)
+                FROM generated_sample c JOIN generated_sample p USING (sample_size, sample_index)
+                WHERE c.experiment_name = 'null_calibration' AND p.experiment_name = 'power'
+                """
+            ).fetchone()
+            assert pairs == (48, 0, 0)
         paths = tuple(
             path for step in steps.values() if isinstance(step, AbstractReportStep) for path in step.report_paths
         )
@@ -311,3 +325,32 @@ def test_isolated_failure_leaves_incomplete_aggregate_for_reuse(tmp_path: Path) 
             assert connection.execute("SELECT COUNT(*) FROM power_result").fetchone() == (15,)
             executor.execute(planner.plan(power), factory.create_steps(power))
             assert connection.execute("SELECT COUNT(*) FROM power_result WHERE samples_count = 12").fetchone() == (16,)
+
+
+def test_monte_carlo_reproduces_cold_catalog_across_runs(tmp_path: Path) -> None:
+    def run(name: str, seed: int, workers: int) -> list[bytes]:
+        directory = tmp_path / name
+        directory.mkdir()
+        _, power = configurations(directory, workers)
+        power = power.model_copy(
+            update={
+                "experiment_name": name,
+                "generate": power.generate.model_copy(update={"seed": seed, "parallel_workers": workers}),
+                "reports": [],
+            }
+        )
+        with PowerExperimentProvider().open(power) as factory:
+            SequentialExperimentExecutor().execute(
+                factory.create_planner(power).plan(power), factory.create_steps(power)
+            )
+        with sqlite3.connect(directory / "power.sqlite") as connection:
+            rows = connection.execute(
+                "SELECT results_statistics FROM limit_distributions ORDER BY criterion_code, sample_size"
+            ).fetchall()
+            assert len(rows) == 4
+            return [row[0] for row in rows]
+
+    reference = run("first", 42, 1)
+    assert reference == run("parallel", 42, 2)
+    changed = run("changed", 43, 1)
+    assert all(a != b for a, b in zip(reference, changed, strict=True))

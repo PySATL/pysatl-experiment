@@ -20,6 +20,7 @@ from pysatl_experiment.service.abstract_calibration_resolver import AbstractCali
 from pysatl_experiment.service.criterion.unavailable_limit_distribution_resolver import (
     UnavailableLimitDistributionResolver,
 )
+from pysatl_experiment.service.generation.indexed_sample_generator import IndexedSampleGenerator
 from pysatl_experiment.types.criterion.resolved_criterion_spec import ResolvedCriterionSpec
 from pysatl_experiment.types.critical_value.calibration_identity import CalibrationIdentity
 from pysatl_experiment.types.generation.resolved_generator_spec import ResolvedGeneratorSpec
@@ -43,10 +44,12 @@ class PysatlCalibrationResolver(AbstractCalibrationResolver):
         methods: PysatlCachedDecisionMethodFactory,
         database: AlchemyDatabase,
         *,
+        seed: int = 42,
         create_generator: Callable[[ResolvedGeneratorSpec], AbstractRVSGenerator] | None = None,
     ) -> None:
         self._criteria, self._methods, self._database = criteria, methods, database
         self._create_generator = create_generator
+        self._seed = seed
 
     @override
     def resolve(
@@ -75,7 +78,7 @@ class PysatlCalibrationResolver(AbstractCalibrationResolver):
             or native.alternative().type().value != identity.alternative
         ):
             raise ValueError("Criterion does not match calibration identity")
-        fallback: AbstractLimitDistributionResolver | None = None
+        fallback: AbstractLimitDistributionResolver
         if not allow_simulation:
             fallback = UnavailableLimitDistributionResolver()
         elif null_generator is not None:
@@ -83,7 +86,14 @@ class PysatlCalibrationResolver(AbstractCalibrationResolver):
             if create_generator is None:
                 raise ValueError("A null generator factory is required for an explicit null generator")
             fallback = MonteCarloLimitDistributionResolver(
-                minimum, generator_factory=lambda _: create_generator(null_generator)
+                minimum,
+                seed=IndexedSampleGenerator.monte_carlo_seed(null_generator, self._seed, identity.sample_size),
+                generator_factory=lambda _: create_generator(null_generator),
+            )
+        else:
+            fallback = MonteCarloLimitDistributionResolver(
+                minimum,
+                seed=IndexedSampleGenerator.monte_carlo_seed(criterion.hypothesis, self._seed, identity.sample_size),
             )
         service = self._methods.create_service(
             minimum,

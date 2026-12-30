@@ -10,9 +10,11 @@ from random import Random
 from typing_extensions import override
 
 from pysatl_experiment.exception.measurement_error import MeasurementError
+from pysatl_experiment.exception.sample_interval_error import SampleIntervalError
 from pysatl_experiment.persistence.abstract_generated_sample_dao import AbstractGeneratedSampleDAO
 from pysatl_experiment.persistence.queries.generated_sample_query import GeneratedSampleQuery
 from pysatl_experiment.service.abstract_item_reader import AbstractItemReader
+from pysatl_experiment.service.generation.generated_sample_reader import GeneratedSampleReader
 from pysatl_experiment.service.measurement.measurement_repeat_range_index import MeasurementRepeatRangeIndex
 from pysatl_experiment.types.criterion.resolved_criterion_spec import ResolvedCriterionSpec
 from pysatl_experiment.types.measurement.statistic_measurement_work import StatisticMeasurementWork
@@ -86,25 +88,9 @@ class MeasurementSampleReader(AbstractItemReader[StatisticMeasurementWork]):
         measurement_id: str,
         repeats: tuple[int, ...],
     ) -> Iterator[StatisticMeasurementWork]:
-        if selection.sample_index_start is None or selection.sample_index_stop is None:
-            raise ValueError("Expected a bounded sample window")
-        expected = set(range(selection.sample_index_start, selection.sample_index_stop))
-        cursor = None
-        while True:
-            batch = self._samples.read_batch(selection, cursor=cursor, limit=self._task.read_batch_size)
-            for sample in batch.items:
-                key = sample.key
-                if (
-                    key.experiment_name != selection.experiment_name
-                    or key.series_id != selection.series_id
-                    or key.sample_size != selection.sample_size
-                    or key.sample_index not in expected
-                ):
-                    raise MeasurementError("Sample DAO returned an unexpected or duplicate sample")
-                expected.remove(key.sample_index)
+        reader = GeneratedSampleReader(self._samples, selection, self._task.read_batch_size)
+        try:
+            for sample in reader:
                 yield StatisticMeasurementWork(sample, spec, measurement_id, self._task.process_run, repeats)
-            if batch.next_cursor is None:
-                break
-            cursor = batch.next_cursor
-        if expected:
-            raise MeasurementError(f"Missing planned samples in {selection}: {sorted(expected)}")
+        except SampleIntervalError as error:
+            raise MeasurementError(f"Missing planned samples or unexpected keys: {error}") from error

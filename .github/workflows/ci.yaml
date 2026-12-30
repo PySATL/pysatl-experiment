@@ -2,50 +2,50 @@ name: PySATL CI
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
   pull_request:
-    branches:
-      - main
-    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
   release:
     types: [published]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  MPLBACKEND: Agg
+
 jobs:
   build-linux:
+    name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
+      fail-fast: false
       matrix:
-        python-version: [ "3.10", "3.11", "3.12" ]
-
+        python-version: ["3.10", "3.11", "3.12"]
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
-          fetch-tags: true
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-
-      - name: Install system dependencies
+      - name: Install PDF dependencies
         run: |
-            sudo apt-get update
-            sudo apt-get install -y libcairo2-dev pkg-config
-
+          sudo apt-get update
+          sudo apt-get install -y libcairo2-dev pkg-config
       - name: Install Poetry
-        run: pip install poetry==2.1.1
-
-      - name: Install dependencies with Poetry
-        run: poetry install --with dev
-
-      - name: Check documentation and internal links
-        if: matrix.python-version == '3.12'
-        run: poetry run mkdocs build --strict
-
+        run: python -m pip install poetry==2.4.1
+      - name: Validate locked dependencies
+        run: poetry check --lock
+      - name: Install locked dependencies
+        run: poetry sync --only main,lint,test
       - name: Run Ruff lint
         run: poetry run ruff check src/pysatl_experiment tests --output-format=github
 
@@ -53,8 +53,8 @@ jobs:
         run: poetry run ruff format --check src/pysatl_experiment tests
 
       - name: Run tests
-        if: hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != ''
-        run: poetry run pytest --random-order --ignore=tests/integration/test_configuration_examples.py tests
+        if: matrix.python-version != '3.12'
+        run: poetry run pytest --random-order --ignore=tests/integration/test_configuration_examples.py --junitxml="${{ runner.temp }}/pytest-results.xml" tests
 
       - name: Run configuration examples end to end
         if: matrix.python-version == '3.11'
@@ -72,7 +72,17 @@ jobs:
         if: matrix.python-version == '3.12' && hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != ''
         run: >-
           poetry run pytest --random-order --ignore=tests/integration/test_configuration_examples.py
-          --cov=src/pysatl_experiment --cov-config=.coveragerc
+          --cov=src/pysatl_experiment --cov-config=.coveragerc --cov-report=term-missing
+          --cov-report=xml --junitxml="${{ runner.temp }}/pytest-results.xml"
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-python-${{ matrix.python-version }}
+          path: |
+            ${{ runner.temp }}/pytest-results.xml
+            coverage.xml
 
       - name: Coveralls
         if: matrix.python-version == '3.12' && hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != ''
@@ -101,6 +111,9 @@ jobs:
       PYSATL_TEST_POSTGRES_URL: postgresql+psycopg2://experiment:experiment@127.0.0.1:5432/experiments
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -110,78 +123,132 @@ jobs:
           sudo apt-get install -y libpq-dev libcairo2-dev pkg-config
       - name: Install Poetry and PostgreSQL extra
         run: |
-          pip install poetry==2.1.1
-          poetry install --with dev --extras postgres
+          python -m pip install poetry==2.4.1
+          poetry check --lock
+          poetry sync --only main,test --extras postgres
       - name: Verify transactions and all experiment lifecycles
-        run: poetry run pytest tests/integration/test_postgresql_lifecycle.py tests/integration/test_power_writes.py tests/integration/test_execution_recovery.py -q
+        run: >-
+          poetry run pytest tests/integration/test_postgresql_lifecycle.py
+          tests/integration/test_power_writes.py tests/integration/test_execution_recovery.py
+          tests/integration/test_schema_revision.py -q
 
-  build:
-    name: "Build"
-    needs: [ build-linux, pre-commit, postgres-integration ]
-    runs-on: ubuntu-22.04
-
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-          fetch-tags: true
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Install build tools and PDF dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libcairo2-dev pkg-config
-          pip install poetry==2.1.1 'poetry-dynamic-versioning[plugin]>=1.10.2,<2'
-
-      - name: Validate stable release tag
-        if: github.event_name == 'release' && !github.event.release.prerelease
-        env:
-          TAG: ${{ github.event.release.tag_name }}
-        run: |
-          if [[ ! "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Stable release tags must use X.Y.Z or vX.Y.Z."
-            exit 1
-          fi
-          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
-
-      - name: Build distribution from Git history
-        run: |
-          version=$(poetry version -s)
-          poetry build
-          test -f "dist/pysatl_experiment-$version.tar.gz"
-          test -f "dist/pysatl_experiment-$version-py3-none-any.whl"
-
-      - name: Verify installation from PyPI and generate a PDF
-        run: bash scripts/smoke_wheel.sh dist/*.whl "${RELEASE_TAG:-}"
-
-      - name: Upload artifacts 📦
-        uses: actions/upload-artifact@v7
-        with:
-          name: pysatl-experiment-build
-          path: |
-            dist
-          retention-days: 10
   pre-commit:
     runs-on: ubuntu-22.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
-          fetch-tags: true
-
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: pre-commit/action@v3.0.1
+      - name: Install Poetry
+        run: python -m pip install poetry==2.4.1
+      - name: Validate locked dependencies
+        run: poetry check --lock
+      - name: Install hooks
+        run: poetry sync --only main,lint,test
+      - name: Run pre-commit
+        run: poetry run pre-commit run --all-files --show-diff-on-failure
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install PDF dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2-dev pkg-config
+      - name: Install Poetry
+        run: python -m pip install poetry==2.4.1
+      - name: Validate locked dependencies
+        run: poetry check --lock
+      - name: Build documentation
+        run: |
+          poetry sync --only main,docs
+          poetry run mkdocs build --strict
+
+  build:
+    name: Build and check distributions
+    needs: [build-linux, pre-commit, docs, postgres-integration]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install PDF dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2-dev pkg-config
+      - name: Install Poetry
+        run: python -m pip install poetry==2.4.1
+      - name: Validate locked dependencies
+        run: poetry check --lock
+      - name: Build wheel and source archive
+        run: poetry build
+      - name: Check package metadata and release tag
+        id: package
         env:
-          # The build matrix runs mypy with the installed project dependencies.
-          SKIP: mypy
+          RELEASE_TAG: ${{ github.event_name == 'release' && !github.event.release.prerelease && github.event.release.tag_name || '' }}
+        shell: python
+        run: |
+          import os
+          import re
+          import tarfile
+          import zipfile
+          from email.parser import BytesParser
+          from pathlib import Path
+
+          package = "pysatl_experiment"
+          wheel, = Path("dist").glob("*.whl")
+          archive, = Path("dist").glob("*.tar.gz")
+          with zipfile.ZipFile(wheel) as z:
+              metadata, = (n for n in z.namelist() if n.endswith(".dist-info/METADATA"))
+              binary = BytesParser().parsebytes(z.read(metadata))
+          version = binary["Version"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:(?:a|b|rc)[0-9]+|\.dev[0-9]+)?", version):
+              raise SystemExit(f"Unexpected package version {version!r}")
+          with tarfile.open(archive) as tar:
+              source = BytesParser().parse(tar.extractfile(f"{package}-{version}/PKG-INFO"))
+          for info in (source, binary):
+              if info["Version"] != version or info["Name"] != package.replace("_", "-"):
+                  raise SystemExit("Inconsistent package name or version")
+          if wheel.name != f"{package}-{version}-py3-none-any.whl" or archive.name != f"{package}-{version}.tar.gz":
+              raise SystemExit("Unexpected distribution filenames")
+          tag = os.environ["RELEASE_TAG"]
+          if tag and (not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) or tag != f"v{version}"):
+              raise SystemExit(f"Expected stable release tag v{version}, got {tag}")
+          print(f"Verified {package} {version}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"version={version}", file=output)
+
+      - name: Install the wheel and generate a PDF
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'release' && !github.event.release.prerelease && github.event.release.tag_name || '' }}
+        run: bash scripts/smoke_wheel.sh dist/*.whl "$RELEASE_TAG"
+
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: pysatl-experiment-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 10
 
   docker-release-check:
     name: Build and test the release image
@@ -216,7 +283,7 @@ jobs:
 
   deploy-pypi:
     name: Publish to PyPI
-    needs: [ build, docker-release-check, docker-hub-check ]
+    needs: [build, docker-release-check, docker-hub-check]
     if: github.event_name == 'release' && !github.event.release.prerelease
     runs-on: ubuntu-22.04
     environment:
@@ -229,39 +296,24 @@ jobs:
         with:
           name: pysatl-experiment-build
           path: dist
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@v1.14.3
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
 
   deploy-testpypi:
-    name: "Publish Python 🐍 distribution 📦 to Test PyPI"
-    needs: [ build ]
+    name: Publish to TestPyPI
+    needs: [build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(needs.build.outputs.version, '.dev')
     runs-on: ubuntu-22.04
-
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
     environment:
       name: testpypi
       url: https://test.pypi.org/project/pysatl-experiment/
-
     permissions:
       id-token: write
-
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
-          persist-credentials: false
-          fetch-depth: 0
-          fetch-tags: true
-
-      - name: Download artifact 📦
-        uses: actions/download-artifact@v8
-        with:
-          pattern: pysatl*-build
+          name: pysatl-experiment-build
           path: dist
-          merge-multiple: true
-
-      - name: Publish to TestPyPI
-        uses: pypa/gh-action-pypi-publish@v1.14.3
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
           repository-url: https://test.pypi.org/legacy/
           skip-existing: true

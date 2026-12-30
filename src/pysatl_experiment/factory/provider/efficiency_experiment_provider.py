@@ -18,6 +18,9 @@ from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_experiment_execution_d
     SQLAlchemyExperimentExecutionDAO,
 )
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_p_value_dao import SQLAlchemyPValueDAO
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_power_execution_result_dao import (
+    SQLAlchemyPowerExecutionResultDAO,
+)
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_power_result_dao import SQLAlchemyPowerResultDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
 from pysatl_experiment.service.abstract_efficiency_estimator import AbstractEfficiencyEstimator
@@ -37,7 +40,6 @@ from pysatl_experiment.service.efficiency.power_curve_reader import PowerCurveRe
 from pysatl_experiment.service.planning.bahadur_experiment_planner import BahadurExperimentPlanner
 from pysatl_experiment.service.planning.efficiency_experiment_planner import EfficiencyExperimentPlanner
 from pysatl_experiment.service.power.power_result_reader import PowerResultReader
-from pysatl_experiment.service.power.power_series_resolver import PowerSeriesResolver
 from pysatl_experiment.service.reporting.criterion_label_resolver import CriterionLabelResolver
 from pysatl_experiment.service.reporting.xhtml2_pdf_converter import Xhtml2PDFConverter
 from pysatl_experiment.types.configuration.efficiency_experiment_config import EfficiencyExperimentConfig
@@ -83,14 +85,12 @@ class EfficiencyExperimentProvider(SQLAlchemyExperimentProvider[EfficiencyExperi
         source = PowerCurveReader(
             SQLAlchemyExperimentExecutionDAO(sessions, missing_tables_empty=inspection),
             PowerResultReader(SQLAlchemyPowerResultDAO(sessions)),
+            SQLAlchemyPowerExecutionResultDAO(sessions),
         )
         criteria = PysatlCriterionFactory()
         generators = PysatlSampleGeneratorFactory()
         calibrations = PysatlCalibrationIdentityResolver(criteria)
-        series = PowerSeriesResolver(generators, criteria, calibrations)
-        planner = EfficiencyExperimentPlanner(
-            source, series, BahadurExperimentPlanner(generators, criteria, calibrations)
-        )
+        planner = EfficiencyExperimentPlanner(source, BahadurExperimentPlanner(generators, criteria, calibrations))
 
         def steps(execution_id: int | None) -> Mapping[str, AbstractExperimentStep]:
             results = SQLAlchemyEfficiencyResultDAO(sessions)

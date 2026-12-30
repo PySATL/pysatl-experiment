@@ -91,6 +91,8 @@ def test_invalid_identity_and_stale_spec_fail_before_writing(task: GenerationTas
     step = GenerationStep(PysatlSampleGeneratorFactory(), DbBatchItemWriter(dao.write_batch), BatchRunnerFactory())
     with pytest.raises(GeneratorResolutionError):
         step.execute(replace(task, samples=replace(task.samples, series_id="different")))
+    with pytest.raises(GeneratorResolutionError):
+        step.execute(replace(task, purpose="another-stream"))
     stale = replace(task.generator_spec, implementation_revision="stale")
     query = replace(task.samples, series_id=IndexedSampleGenerator.series_id_for(stale, task.seed))
     with pytest.raises(GeneratorResolutionError):

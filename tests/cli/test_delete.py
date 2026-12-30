@@ -56,7 +56,11 @@ def populate(record: ExperimentRegistration) -> None:
         connection.execute("INSERT INTO shared_catalog VALUES (42)")
         for name in ("target", "other"):
             connection.execute("INSERT INTO experiment_identity VALUES (?, ?)", (name, record.experiment_type))
-            connection.execute("INSERT INTO generated_sample VALUES (?, 'series', 1, 0, X'00')", (name,))
+            connection.execute(
+                "INSERT INTO generated_sample (experiment_name, series_id, sample_size, sample_index, sample_payload) "
+                "VALUES (?, 'series', 1, 0, X'00')",
+                (name,),
+            )
             connection.execute(
                 "INSERT INTO time_complexity_result VALUES (?, 'series', 1, 0, 'criterion', 'timing', 0, 0, 10, 1)",
                 (name,),
@@ -224,7 +228,11 @@ def test_new_owned_table_can_be_registered_for_an_extension(tmp_path: Path) -> N
     table = Table("extension_data", metadata, Column("experiment_name", String), Column("value", Integer))
     engine = create_engine(record.storage_connection)
     try:
-        metadata.create_all(engine)
+        sessions = SQLAlchemySessionManager(record.storage_connection)
+        try:
+            SQLAlchemySchemaManager(sessions, [table]).create_schema()
+        finally:
+            sessions.close()
         with engine.begin() as connection:
             connection.execute(table.insert(), [{"experiment_name": "target", "value": 1}])
         registry = SQLAlchemyExperimentRegistryDAO(tmp_path / "registry.sqlite")

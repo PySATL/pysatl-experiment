@@ -35,7 +35,8 @@ power configuration's minimum requirement. If no source exists, power creates
 one using the scenario's null generator and
 `execute.calibration_min_samples` Monte Carlo simulations, then saves the source and caches
 bounds. An existing undersized source is an error. Run critical value first when
-you need to control calibration generation and seed.
+you need a separate calibration seed. The same seed is safe for calibration
+and evaluation because their random streams are distinct.
 
 The power starter uses uniform alternative observations against a normal null
 hypothesis. Edit the scenarios to represent the alternatives relevant to your
@@ -46,12 +47,28 @@ already frozen calibration in reuse mode.
 
 ```bash
 poetry run experiment init configs/efficiency.yaml --type efficiency
+```
+
+Before planning, edit these two fields in `configs/efficiency.yaml` for the
+starter experiment from step 2.
+
+```yaml
+power_experiment: power
+min_power: 0
+```
+
+The source name comes from `power.yaml`. The starter has only three sample
+sizes, and the smallest can have power below the default cutoff of 0.4.
+Setting the cutoff to zero lets this demonstration use all three points
+with power strictly between zero and one. For a research study, choose a
+range of sizes that meets your intended cutoff.
+
+```bash
 poetry run experiment plan configs/efficiency.yaml
 poetry run experiment run configs/efficiency.yaml
 ```
 
-Set `power_experiment: power` if the source was created as `configs/power.yaml`.
-Verify the scenario name and significance levels match that source. The plan
+Verify the scenario name and significance levels match the latest successful power run. The plan
 uses the power result counts, and the report shows the estimated exponent,
 its approximate interval, and the points used. See the
 [efficiency settings](configuration.md#hodgeslehmann-efficiency) for the

@@ -14,6 +14,7 @@ from pysatl_experiment.persistence.models.execution_recovery_result import Execu
 from pysatl_experiment.persistence.sqlalchemy.models.execution_scope_orm import ExecutionScopeORM
 from pysatl_experiment.persistence.sqlalchemy.models.execution_step_orm import ExecutionStepORM
 from pysatl_experiment.persistence.sqlalchemy.models.experiment_execution_orm import ExperimentExecutionORM
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_schema_manager import SQLAlchemySchemaManager
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
 
 
@@ -24,7 +25,7 @@ class SQLAlchemyExecutionRecoveryDAO(AbstractExecutionRecoveryDAO):
     def recover(
         self, connection: str, name: str, kind: str, scope_id: UUID, recovered_at: datetime
     ) -> ExecutionRecoveryResult:
-        """Keep old schemas readable and leave attempts without ownership untouched."""
+        """Check the schema and leave attempts without ownership untouched."""
         url = make_url(connection)
         if url.get_backend_name() == "sqlite" and url.database not in (None, "", ":memory:"):
             path = Path(url.database)
@@ -34,6 +35,7 @@ class SQLAlchemyExecutionRecoveryDAO(AbstractExecutionRecoveryDAO):
         sessions = SQLAlchemySessionManager(url)
         try:
             with sessions.transaction() as session:
+                SQLAlchemySchemaManager.check_connection(session.connection())
                 schema = inspect(session.connection())
                 run = ExperimentExecutionORM
                 if not schema.has_table(run.__tablename__):

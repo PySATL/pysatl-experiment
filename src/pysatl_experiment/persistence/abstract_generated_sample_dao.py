@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from pysatl_experiment.persistence.models.data_batch import DataBatch
 from pysatl_experiment.persistence.models.generated_sample import GeneratedSample
 from pysatl_experiment.persistence.models.generated_sample_key import GeneratedSampleKey
+from pysatl_experiment.persistence.models.labelled_sample import LabelledSample
 from pysatl_experiment.persistence.queries.generated_sample_delete_scope import GeneratedSampleDeleteScope
 from pysatl_experiment.persistence.queries.generated_sample_query import GeneratedSampleQuery
 
@@ -27,7 +28,13 @@ class AbstractGeneratedSampleDAO(ABC):
     def read_batch(
         self, query: GeneratedSampleQuery, *, cursor: str | None = None, limit: int = 100
     ) -> DataBatch[GeneratedSample]:
-        """Read at most limit samples; None starts a new traversal."""
+        """Read observations without labels, including observations from labelled rows."""
+
+    @abstractmethod
+    def read_labelled_batch(
+        self, query: GeneratedSampleQuery, *, cursor: str | None = None, limit: int = 100
+    ) -> DataBatch[LabelledSample]:
+        """Read only labelled samples in one bounded series and size."""
 
     @abstractmethod
     def read_keys_batch(
@@ -39,7 +46,7 @@ class AbstractGeneratedSampleDAO(ABC):
     def write_batch(self, samples: Sequence[GeneratedSample]) -> None:
         """Atomically insert one batch; an empty batch is a no-op.
 
-        Repeating an identical record is a no-op. A key with different values,
+        Repeating an identical record is a no-op. A key with different values or labels,
         including conflicts within this batch, raises ValueError and rolls
         back the entire batch. Previously committed batches remain intact.
         """

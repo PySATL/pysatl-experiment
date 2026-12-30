@@ -99,3 +99,16 @@ def test_invalid_seeds_are_rejected(seed: int | float) -> None:
     spec = factory.resolve(DistributionConfig(distribution_type="normal"))
     with pytest.raises(ValueError, match="seed"):
         IndexedSampleGenerator(factory.create(spec), spec, cast(int, seed))
+
+
+def test_purpose_separates_series_and_observations() -> None:
+    factory = PysatlSampleGeneratorFactory()
+    spec = factory.resolve(DistributionConfig(distribution_type="normal"))
+    purposes = ("", "calibration", "evaluation", "measurement", "bahadur_null", "custom")
+    sources = [IndexedSampleGenerator(factory.create(spec), spec, 42, purpose=purpose) for purpose in purposes]
+    assert len({source.series_id for source in sources}) == len(purposes)
+    draws = {source.generate(16, 0).values.tobytes() for source in sources}
+    assert len(draws) == len(purposes)
+    seed = IndexedSampleGenerator.monte_carlo_seed(spec, 42, 16)
+    assert seed != IndexedSampleGenerator.monte_carlo_seed(spec, 42, 32)
+    assert factory.create(spec).generate(16, np.random.default_rng(seed)).values.tobytes() not in draws

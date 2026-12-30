@@ -45,7 +45,7 @@ class BahadurExperimentPlanner:
             raise ValueError("Bahadur requires an explicit scenario")
         null = self._generators.resolve(scenario.hypothesis)
         alternative = self._generators.resolve(scenario.distribution)
-        series = IndexedSampleGenerator.series_id_for(null, config.seed)
+        series = IndexedSampleGenerator.series_id_for(null, config.seed, purpose=IndexedSampleGenerator.BAHADUR_NULL)
         results = []
         resolved = self._criteria.resolve(null.distribution_type, scenario.criteria, scenario_name=scenario.name)
         for spec in resolved:

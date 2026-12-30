@@ -9,6 +9,10 @@ from typing_extensions import override
 
 from pysatl_experiment.persistence.abstract_experiment_deletion_dao import AbstractExperimentDeletionDAO
 from pysatl_experiment.persistence.models.experiment_registration import ExperimentRegistration
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_inspection_session_factory import (
+    SQLAlchemyInspectionSessionFactory,
+)
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_schema_manager import SQLAlchemySchemaManager
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
 
 
@@ -27,6 +31,11 @@ class SQLAlchemyExperimentDeletionDAO(AbstractExperimentDeletionDAO):
             raise ValueError("Experiment-owned tables require an experiment_name column")
 
     @override
+    def validate(self, registration: ExperimentRegistration) -> None:
+        """Check compatibility before entering the retryable deletion state."""
+        SQLAlchemyInspectionSessionFactory().validate(registration.storage_connection, self._tables)
+
+    @override
     def delete(self, registration: ExperimentRegistration) -> None:
         """Delete owned records in one transaction, including interrupted-run checkpoints."""
         url = make_url(registration.storage_connection)
@@ -36,6 +45,7 @@ class SQLAlchemyExperimentDeletionDAO(AbstractExperimentDeletionDAO):
         sessions = SQLAlchemySessionManager(url)
         try:
             with sessions.transaction() as session:
+                SQLAlchemySchemaManager.check_connection(session.connection(), self._tables)
                 inspector = inspect(session.connection())
                 identity = self._identity_table
                 if identity is not None and inspector.has_table(identity.name, schema=identity.schema):

@@ -2,73 +2,43 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from collections.abc import Iterator
 from contextlib import nullcontext
-from typing import TYPE_CHECKING
 
 from typing_extensions import override
 
-from pysatl_experiment.persistence.abstract_labelled_sample_dao import AbstractLabelledSampleDAO
+from pysatl_experiment.persistence.abstract_generated_sample_dao import AbstractGeneratedSampleDAO
 from pysatl_experiment.persistence.queries.generated_sample_query import GeneratedSampleQuery
 from pysatl_experiment.service.abstract_experiment_planner import AbstractExperimentPlanner
-from pysatl_experiment.service.generation.indexed_sample_generator import IndexedSampleGenerator
+from pysatl_experiment.service.abstract_labelled_series_resolver import AbstractLabelledSeriesResolver
+from pysatl_experiment.service.planning.checkpoint_range_planner import CheckpointRangePlanner
 from pysatl_experiment.service.planning.experiment_plan_builder import ExperimentPlanBuilder
-from pysatl_experiment.service.planning.missing_range_planner import MissingRangePlanner
-from pysatl_experiment.types.configuration.distribution_config import DistributionConfig
 from pysatl_experiment.types.configuration.generation_only_experiment_config import GenerationOnlyExperimentConfig
-from pysatl_experiment.types.configuration.uniform_parameter_config import UniformParameterConfig
 from pysatl_experiment.types.planning.experiment_plan import AtomicScope, ExperimentPlan
 from pysatl_experiment.types.planning.experiment_plan_item import ExperimentPlanItem
 from pysatl_experiment.types.planning.generation_only_deletion_task import GenerationOnlyDeletionTask
 from pysatl_experiment.types.planning.labelled_generation_task import LabelledGenerationTask
 
 
-if TYPE_CHECKING:
-    from pysatl_experiment.factory.abstract_sample_generator_factory import AbstractSampleGeneratorFactory
-
-
 class GenerationOnlyExperimentPlanner(AbstractExperimentPlanner[GenerationOnlyExperimentConfig]):
-    """Identify series by effective arguments, parameter rules and RNG revision."""
+    """Plan cleanup and missing intervals for a resolved labelled series."""
 
     def __init__(
         self,
-        samples: AbstractLabelledSampleDAO,
-        generators: AbstractSampleGeneratorFactory,
+        samples: AbstractGeneratedSampleDAO,
+        resolver: AbstractLabelledSeriesResolver,
         *,
         atomic: AtomicScope = nullcontext,
     ) -> None:
         self._atomic = atomic
-        self._samples = samples
-        self._generators = generators
+        self._checkpoints = CheckpointRangePlanner(samples)
+        self._resolver = resolver
 
     @override
     def plan(self, config: GenerationOnlyExperimentConfig) -> ExperimentPlan:
         """Resolve parameter bounds before scheduling cleanup or missing intervals."""
         settings = config.generate
-        distribution = config.distribution
-        args = distribution.distribution_params
-        intervals = tuple(
-            (name, value.low, value.high)
-            for name, value in sorted(args.items())
-            if isinstance(value, UniformParameterConfig)
-        )
-        params = {
-            name: value.low if isinstance(value, UniformParameterConfig) else value for name, value in args.items()
-        }
-        spec = self._generators.resolve(
-            DistributionConfig(distribution_type=distribution.distribution_type, distribution_params=params)
-        )
-        if intervals:
-            params.update({name: high for name, _, high in intervals})
-            self._generators.resolve(
-                DistributionConfig(distribution_type=distribution.distribution_type, distribution_params=params)
-            )
-        base = IndexedSampleGenerator.series_id_for(spec, settings.seed)
-        digest = hashlib.sha256(json.dumps([base, intervals]).encode()).hexdigest()
-        revision = "labelled-v2" if intervals else "labelled-v1"
-        series = f"{revision}:{digest}"
+        series = self._resolver.resolve(config)
         empty = config.run_mode == "overwrite"
         with ExperimentPlanBuilder(atomic=self._atomic) as work:
             if empty:
@@ -78,25 +48,24 @@ class GenerationOnlyExperimentPlanner(AbstractExperimentPlanner[GenerationOnlyEx
                 for size in settings.sample_sizes:
                     query = GeneratedSampleQuery(
                         experiment_name=config.experiment_name,
-                        series_id=series,
+                        series_id=series.series_id,
                         sample_size=size,
                         sample_index_start=0,
+                        labelled_only=True,
                         sample_index_stop=settings.samples_count,
                     )
-                    for gap in MissingRangePlanner.plan(
-                        query, settings.write_batch_size, self._samples.read_indices, empty
-                    ):
+                    for gap in self._checkpoints.missing_samples(query, settings.write_batch_size, empty=empty):
                         yield ExperimentPlanItem(
                             "generate",
                             LabelledGenerationTask(
                                 gap,
-                                spec,
+                                series.generator_spec,
                                 settings.seed,
                                 settings.write_batch_size,
                                 settings.parallel_workers,
                                 failure_policy=settings.failure_policy,
                                 failure_threshold=settings.failure_threshold,
-                                intervals=intervals,
+                                intervals=series.intervals,
                             ),
                         )
 

@@ -1,24 +1,33 @@
 """Compose labelled generation with the shared SQLAlchemy lifecycle."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from functools import cached_property
 from typing import TYPE_CHECKING, cast
 
 from sqlalchemy import Table
 from typing_extensions import override
 
 from pysatl_experiment.factory.abstract_experiment_factory import AbstractExperimentFactory
+from pysatl_experiment.factory.abstract_sample_generator_factory import AbstractSampleGeneratorFactory
 from pysatl_experiment.factory.batch.batch_runner_factory import BatchRunnerFactory
 from pysatl_experiment.factory.generation.pysatl_labelled_generator_factory import PysatlLabelledGeneratorFactory
 from pysatl_experiment.factory.provider.experiment_components_factory import ExperimentComponentsFactory
 from pysatl_experiment.factory.provider.sql_alchemy_experiment_provider import SQLAlchemyExperimentProvider
-from pysatl_experiment.persistence.sqlalchemy.models.labelled_sample_orm import LabelledSampleORM
-from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_labelled_sample_dao import SQLAlchemyLabelledSampleDAO
+from pysatl_experiment.persistence.sqlalchemy.models.generated_sample_orm import GeneratedSampleORM
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_generated_sample_dao import SQLAlchemyGeneratedSampleDAO
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_inspection_session_factory import (
+    SQLAlchemyInspectionSessionFactory,
+)
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
 from pysatl_experiment.service.abstract_experiment_step import AbstractExperimentStep
+from pysatl_experiment.service.abstract_labelled_series_resolver import AbstractLabelledSeriesResolver
 from pysatl_experiment.service.batch.writer.db_batch_item_writer import DbBatchItemWriter
 from pysatl_experiment.service.configuration.generation_only_config_parser import GenerationOnlyConfigParser
 from pysatl_experiment.service.generation.generation_only_deletion_step import GenerationOnlyDeletionStep
 from pysatl_experiment.service.generation.labelled_generation_step import LabelledGenerationStep
+from pysatl_experiment.service.generation.labelled_sample_read_service import LabelledSampleReadService
+from pysatl_experiment.service.generation.labelled_series_resolver import LabelledSeriesResolver
 from pysatl_experiment.service.planning.generation_only_experiment_planner import GenerationOnlyExperimentPlanner
 from pysatl_experiment.types.configuration.generation_only_experiment_config import GenerationOnlyExperimentConfig
 
@@ -48,23 +57,37 @@ class GenerationOnlyExperimentProvider(SQLAlchemyExperimentProvider[GenerationOn
 
     @override
     def owned_tables(self) -> Sequence[Table]:
-        """Declare only the labelled sample table."""
-        return (cast(Table, LabelledSampleORM.__table__),)
+        """Use the shared generated sample table."""
+        return (cast(Table, GeneratedSampleORM.__table__),)
+
+    @cached_property
+    def _generators(self) -> AbstractSampleGeneratorFactory:
+        return PysatlLabelledGeneratorFactory()
+
+    def create_series_resolver(self) -> AbstractLabelledSeriesResolver:
+        """Use the same generator metadata for planning, generation and reading."""
+        return LabelledSeriesResolver(self._generators)
+
+    @contextmanager
+    def open_samples(self, config: GenerationOnlyExperimentConfig) -> Iterator[LabelledSampleReadService]:
+        """Open existing samples for inspection without creating tables or recording a run."""
+        with SQLAlchemyInspectionSessionFactory().open(self.storage_connection(config)) as sessions:
+            samples = SQLAlchemyGeneratedSampleDAO(sessions, missing_tables_empty=True)
+            yield LabelledSampleReadService(samples, self.create_series_resolver())
 
     @override
     def assemble(
         self, config: GenerationOnlyExperimentConfig, sessions: SQLAlchemySessionManager, *, inspection: bool = False
     ) -> AbstractExperimentFactory[GenerationOnlyExperimentConfig]:
         """Build a planner and lazily supply the execution steps."""
-        samples = SQLAlchemyLabelledSampleDAO(sessions, missing_tables_empty=inspection)
-        generators = PysatlLabelledGeneratorFactory()
-        planner = GenerationOnlyExperimentPlanner(samples, generators, atomic=sessions.atomic)
+        samples = SQLAlchemyGeneratedSampleDAO(sessions, missing_tables_empty=inspection)
+        planner = GenerationOnlyExperimentPlanner(samples, self.create_series_resolver(), atomic=sessions.atomic)
 
         def steps(execution_id: int | None) -> Mapping[str, AbstractExperimentStep]:
             return {
                 "delete": GenerationOnlyDeletionStep(samples),
                 "generate": LabelledGenerationStep(
-                    generators,
+                    self._generators,
                     DbBatchItemWriter(samples.write_batch),
                     BatchRunnerFactory(),
                     progress=self._progress,

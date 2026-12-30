@@ -41,7 +41,9 @@ class ResolvedTimeComplexityIdentityService(ConfigurationTimeComplexityIdentityS
     @override
     def create_series_id(self, distribution: DistributionConfig, seed: int) -> str:
         """Use the exact same resolved-series identity as indexed generation."""
-        return IndexedSampleGenerator.series_id_for(self._generator_factory.resolve(distribution), seed)
+        return IndexedSampleGenerator.series_id_for(
+            self._generator_factory.resolve(distribution), seed, purpose=IndexedSampleGenerator.MEASUREMENT
+        )
 
     @override
     def create_criterion_id(self, hypothesis: str, criterion: CriterionConfig) -> str:

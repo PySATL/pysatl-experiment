@@ -5,12 +5,13 @@ from decimal import Decimal
 from pathlib import Path
 from unittest.mock import MagicMock, create_autospec
 
-from pysatl_experiment.persistence.models import ExperimentExecution
+import pytest
+
+from pysatl_experiment.persistence.models import ExperimentExecution, PowerExecutionResult
 from pysatl_experiment.persistence.queries import GeneratedSampleQuery
 from pysatl_experiment.service.efficiency.power_curve_reader import PowerCurveReader
 from pysatl_experiment.service.planning.bahadur_experiment_planner import BahadurExperimentPlanner
 from pysatl_experiment.service.planning.efficiency_experiment_planner import EfficiencyExperimentPlanner
-from pysatl_experiment.service.power.power_series_resolver import PowerSeriesResolver
 from pysatl_experiment.types.configuration import EfficiencyExperimentConfig, PowerExperimentConfig
 from pysatl_experiment.types.criterion.resolved_criterion_spec import ResolvedCriterionSpec
 from pysatl_experiment.types.critical_value import CalibrationIdentity
@@ -108,17 +109,19 @@ def _planner(
     source.read.return_value = ()
     alt = _generator("normal", 1.0)
     sw, ks = _criterion("SW"), _criterion("KS")
-    resolver: MagicMock = create_autospec(PowerSeriesResolver, instance=True)
-    resolver.generators.return_value = {"shift": alt}
     # Deliberately provide sizes out of order; the planner must sort the curve.
-    resolver.resolve.return_value = (
+    series = (
         _series(sw, 12, alternative=alt),
         _series(sw, 8, alternative=alt),
         _series(ks, 8, alternative=alt),
         _series(ks, 12, alternative=alt),
     )
+    source.bindings.side_effect = [
+        tuple(PowerExecutionResult(7, item, alpha, "calibration", "result") for item in series)
+        for alpha in power.execute.significance_levels
+    ]
     bahadur: MagicMock = create_autospec(BahadurExperimentPlanner, instance=True)
-    return EfficiencyExperimentPlanner(source, resolver, bahadur), power, source
+    return EfficiencyExperimentPlanner(source, bahadur), power, source
 
 
 def test_power_curve_plan_groups_by_criterion_orders_sizes_and_attaches_reports(tmp_path: Path) -> None:
@@ -162,3 +165,14 @@ def test_power_curve_plan_groups_by_criterion_orders_sizes_and_attaches_reports(
     assert report.experiment_name == "efficiency"
     assert report.report == config.reports[0]
     assert report.estimates == tuple(tasks)
+
+
+@pytest.mark.parametrize("missing", [1, 2])
+def test_incomplete_execution_fails_before_any_estimate(tmp_path: Path, missing: int) -> None:
+    planner, _, source = _planner(tmp_path)
+    config = _efficiency_config(tmp_path)
+    source.bindings.return_value = next(source.bindings.side_effect)[:-missing]
+    source.bindings.side_effect = None
+    with pytest.raises(ValueError, match="Incomplete power execution bindings"):
+        planner.plan(config)
+    source.read.assert_not_called()

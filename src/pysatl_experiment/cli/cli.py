@@ -13,11 +13,8 @@ from pysatl_experiment.cli.history_commands import runs
 from pysatl_experiment.cli.output import command_errors
 from pysatl_experiment.cli.registry_commands import delete, list_experiments, register, show
 from pysatl_experiment.factory.cli_application_factory import CLIApplicationFactory
+from pysatl_experiment.factory.experiment_command_factory import REGISTRY_ENVVAR, default_registry_path
 from pysatl_experiment.loggers import setup_exception_logging, setup_logging
-
-
-def _default_registry_path() -> Path:
-    return Path.home() / ".pysatl-experiment" / "registry.sqlite"
 
 
 def _configure_logging(level: str, destination: Path | None) -> None:
@@ -40,8 +37,8 @@ def create_cli(application_factory: Callable[[Path], CLIApplication] | None = No
     @click.option(
         "--registry",
         type=click.Path(path_type=Path, dir_okay=False),
-        default=_default_registry_path,
-        envvar="PYSATL_EXPERIMENT_REGISTRY",
+        default=default_registry_path,
+        envvar=REGISTRY_ENVVAR,
         help="Path to the user-level experiment registry.",
     )
     @click.option(

@@ -109,6 +109,7 @@ def test_single_registration_covers_plan_run_schema_history_and_delete(tmp_path:
     engine = create_engine(connection)
     try:
         assert set(inspect(engine).get_table_names()) == {
+            "alembic_version",
             "extension_result",
             "experiment_identity",
             "experiment_execution",

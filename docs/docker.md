@@ -2,15 +2,56 @@
 
 The image runs the `experiment` CLI as a non-root user.
 
-## Build and inspect
+## Quick start
 
-From the repository root, select a local image tag and build using the committed dependency lock file:
+Use Docker Desktop or Docker Engine with the Compose plugin. Start in a fresh
+checkout, next to `docker-compose.yml`. These commands use a local image and
+leave the results in `user_data/` on the host. No host Python installation is needed.
+
+**1. Build the image** in the repository root. Keep the same shell for all steps.
 
 ```bash
+mkdir -p user_data
 export PYSATL_EXPERIMENT_IMAGE=pysatl-experiment:local
 docker compose build
-docker compose run --rm pysatl-experiment --help
 ```
+
+**2. Create and run the first experiment.** The starter estimates critical
+values for the Shapiro–Wilk test at a significance level of 0.05 using
+1,000 normal samples at each size (16, 32 and 64).
+
+```bash
+docker compose run --rm pysatl-experiment init user_data/critical.yaml --type critical_value
+docker compose run --rm pysatl-experiment run user_data/critical.yaml --json
+```
+
+**3. Check the result** in a new container.
+
+```bash
+docker compose run --rm pysatl-experiment runs list critical
+```
+
+Look for `succeeded` and open the HTML report in `user_data/reports/` on the
+host. The JSON output uses container paths. Replace the prefix
+`/app/user_data/` with `user_data/` to locate the same file on the host.
+To repeat a run, use the `run` command again and skip `init`.
+
+### Optional second experiment
+
+Use the same directory and database to estimate power against a uniform
+alternative with the same criterion, sample sizes and significance level.
+
+```bash
+docker compose run --rm pysatl-experiment init user_data/power.yaml --type power
+docker compose run --rm pysatl-experiment run user_data/power.yaml --json
+```
+
+For reproducible comparisons, record the image tag and digest alongside
+the configuration. The generator series includes the versions of NumPy,
+SciPy and pysatl-criterion. Changing a version can change the samples and
+the resulting estimates even with the same seed.
+
+## Image contents
 
 The image installs a wheel with bundled configuration and report templates.
 It does not require a source checkout inside the running container.
@@ -22,24 +63,18 @@ helpers from them. Public `testing` helpers, native modules, and package data
 are preserved. This cleanup affects only the Docker image, not published wheels
 or local development environments.
 
-## Run an experiment
+## Inspect the configuration and plan
 
 Compose mounts `./user_data` at `/app/user_data` and persists the registry there.
-Create the host directory before starting:
+After creating a configuration, you can inspect it before running it.
 
 ```bash
-mkdir -p user_data
-docker compose run --rm pysatl-experiment init user_data/critical.yaml --type critical_value
-# Review and edit user_data/critical.yaml on the host.
 docker compose run --rm pysatl-experiment validate user_data/critical.yaml
 docker compose run --rm pysatl-experiment plan user_data/critical.yaml
-docker compose run --rm pysatl-experiment run user_data/critical.yaml
-docker compose run --rm pysatl-experiment list
-docker compose run --rm pysatl-experiment runs list critical
 ```
 
-`init` supports `critical_value`, `power`, and `time_complexity`. To configure
-PDF reports, set `output_format: pdf` in the report definition. To keep logs:
+`init` supports `critical_value`, `power`, `efficiency`, `time_complexity` and
+`generation_only`. To configure PDF reports, set `output_format: pdf` in the report definition. To keep logs:
 
 ```bash
 docker compose run --rm pysatl-experiment --log-level INFO --log-file user_data/critical.log run user_data/critical.yaml
@@ -202,7 +237,7 @@ docker pull pysatl/pysatl-experiment:latest
 docker run --rm pysatl/pysatl-experiment:latest --help
 ```
 
-For stable GitHub releases tagged `X.Y.Z` or `vX.Y.Z`, CI builds the
+For stable GitHub releases tagged `vX.Y.Z`, CI builds the
 `linux/amd64` image from the verified wheel. It checks the CLI version, runs
 the Docker smoke tests and saves the tested image as a workflow artifact.
 PyPI publication waits for these checks, Docker Hub login and the public

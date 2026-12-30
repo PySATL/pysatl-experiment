@@ -121,7 +121,7 @@ def test_resolved_planning_identity_matches_generation_and_normalizes_defaults()
     implicit = DistributionConfig(distribution_type="normal")
     explicit = DistributionConfig(distribution_type="normal", distribution_params={"mean": 0.0, "var": 1.0})
     spec = factory.resolve(implicit)
-    generator = IndexedSampleGenerator(factory.create(spec), spec, 42)
+    generator = IndexedSampleGenerator(factory.create(spec), spec, 42, purpose=IndexedSampleGenerator.MEASUREMENT)
     assert identity.create_series_id(implicit, 42) == generator.series_id
     assert identity.create_series_id(explicit, 42) == generator.series_id
     assert identity.create_series_id(implicit, 43) != generator.series_id

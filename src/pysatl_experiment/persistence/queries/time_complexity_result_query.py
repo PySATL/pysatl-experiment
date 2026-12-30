@@ -14,6 +14,7 @@ class TimeComplexityResultQuery:
     reading sample payloads or joining against existing sample rows. None
     leaves a timing dimension unrestricted; zero selects the first process
     session or repeat. All supplied filters must match simultaneously.
+    The labelled_only filter requires sample metadata and is rejected here.
     """
 
     samples: GeneratedSampleQuery
@@ -24,6 +25,8 @@ class TimeComplexityResultQuery:
 
     def __post_init__(self) -> None:
         """Validate persistence data before it reaches a DAO."""
+        if self.samples.labelled_only:
+            raise ValueError("Timing results cannot be filtered by labelled_only")
         if self.criterion_id is not None:
             require_name(self.criterion_id, "criterion_id")
         if self.measurement_id is not None:

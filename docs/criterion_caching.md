@@ -36,8 +36,11 @@ service. A missing source triggers native Monte Carlo; an existing source must
 meet the configured minimum and maximum. `PowerCalibrationService` freezes the
 result as an experiment input before computing rejection counts. These input
 snapshots keep partial power runs consistent across catalog changes. Reuse
-retains them; overwrite obtains a new calibration. `generate.seed` controls
-experiment samples, not the default Power Monte Carlo fallback.
+retains them; overwrite obtains a new calibration. On a catalog miss, the native Monte Carlo
+resolver receives a local seed derived from `generate.seed`, the resolved null
+generator, the Monte Carlo purpose and the sample size. Each criterion starts
+the same stream for a given null generator and size. The evaluation samples
+and the indexed samples from `critical_value` each use a separate stream.
 
 ## Source policy and limits
 

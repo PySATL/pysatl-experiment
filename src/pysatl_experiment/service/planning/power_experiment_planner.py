@@ -12,6 +12,7 @@ from pysatl_experiment.persistence.abstract_generated_sample_dao import Abstract
 from pysatl_experiment.persistence.queries.generated_sample_query import GeneratedSampleQuery
 from pysatl_experiment.service.abstract_calibration_identity_resolver import AbstractCalibrationIdentityResolver
 from pysatl_experiment.service.abstract_experiment_planner import AbstractExperimentPlanner
+from pysatl_experiment.service.generation.indexed_sample_generator import IndexedSampleGenerator
 from pysatl_experiment.service.planning.checkpoint_range_planner import CheckpointRangePlanner
 from pysatl_experiment.service.planning.experiment_plan_builder import ExperimentPlanBuilder
 from pysatl_experiment.service.power.power_series_resolver import PowerSeriesResolver
@@ -73,6 +74,7 @@ class PowerExperimentPlanner(AbstractExperimentPlanner[PowerExperimentConfig]):
                                 config.generate.parallel_workers,
                                 config.generate.failure_policy,
                                 config.generate.failure_threshold,
+                                purpose=IndexedSampleGenerator.EVALUATION,
                             ),
                         )
 
@@ -91,6 +93,7 @@ class PowerExperimentPlanner(AbstractExperimentPlanner[PowerExperimentConfig]):
                 config.execute.failure_threshold,
             )
             work.append(ExperimentPlanItem("calculate_power", task))
+            work.append(ExperimentPlanItem("bind_power_results", task))
             for report in config.reports:
                 work.append(
                     ExperimentPlanItem(

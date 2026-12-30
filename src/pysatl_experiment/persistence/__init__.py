@@ -13,16 +13,17 @@ from pysatl_experiment.persistence.abstract_experiment_identity_dao import Abstr
 from pysatl_experiment.persistence.abstract_experiment_lock import AbstractExperimentLock
 from pysatl_experiment.persistence.abstract_experiment_registry_dao import AbstractExperimentRegistryDAO
 from pysatl_experiment.persistence.abstract_generated_sample_dao import AbstractGeneratedSampleDAO
-from pysatl_experiment.persistence.abstract_labelled_sample_dao import AbstractLabelledSampleDAO
 from pysatl_experiment.persistence.abstract_p_value_dao import AbstractPValueDAO
+from pysatl_experiment.persistence.abstract_power_execution_result_dao import AbstractPowerExecutionResultDAO
 from pysatl_experiment.persistence.abstract_power_result_dao import AbstractPowerResultDAO
+from pysatl_experiment.persistence.abstract_schema_manager import AbstractSchemaManager
 from pysatl_experiment.persistence.abstract_time_complexity_result_dao import AbstractTimeComplexityResultDAO
 
 
 __all__ = [
+    "AbstractSchemaManager",
     "AbstractExecutionRecoveryDAO",
     "AbstractPValueDAO",
-    "AbstractLabelledSampleDAO",
     "AbstractEfficiencyResultDAO",
     "AbstractCriticalValueReferenceDAO",
     "AbstractExperimentExecutionReader",
@@ -32,6 +33,7 @@ __all__ = [
     "AbstractExperimentIdentityDAO",
     "AbstractExperimentRegistryDAO",
     "AbstractExperimentDeletionDAO",
+    "AbstractPowerExecutionResultDAO",
     "AbstractPowerResultDAO",
     "AbstractGeneratedSampleDAO",
     "AbstractTimeComplexityResultDAO",

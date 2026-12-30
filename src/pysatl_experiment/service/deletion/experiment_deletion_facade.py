@@ -42,9 +42,11 @@ class ExperimentDeletionFacade:
         if deleter is None:
             raise ValueError(f"No deletion handler for experiment type: {registration.experiment_type!r}")
         self._check_source(registration)
+        target = replace(registration, storage_connection=runtime_connection(self._loader, registration))
+        deleter.validate(target)
         self._registry.begin_deletion(registration)
         try:
-            deleter.delete(replace(registration, storage_connection=runtime_connection(self._loader, registration)))
+            deleter.delete(target)
             self._check_source(registration)
             registration.config_path.unlink(missing_ok=True)
             self._registry.remove(registration)

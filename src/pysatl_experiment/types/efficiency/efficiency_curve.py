@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
+from pysatl_experiment.persistence.models.power_execution_result import PowerExecutionResult
 from pysatl_experiment.types.power.power_series import PowerSeries
 
 
@@ -13,4 +14,9 @@ class EfficiencyCurve:
     result_id: str
     source_execution_id: int
     alpha: Decimal
-    series: tuple[PowerSeries, ...]
+    bindings: tuple[PowerExecutionResult, ...]
+
+    @property
+    def series(self) -> tuple[PowerSeries, ...]:
+        """Expose the original resolved metadata to report templates."""
+        return tuple(binding.series for binding in self.bindings)

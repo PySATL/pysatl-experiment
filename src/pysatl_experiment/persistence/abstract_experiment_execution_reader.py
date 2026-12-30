@@ -14,8 +14,8 @@ class AbstractExperimentExecutionReader(ABC):
         """Read one attempt by its public identifier."""
 
     @abstractmethod
-    def latest(self, experiment_name: str) -> ExperimentExecution | None:
-        """Read the most recently started attempt of one experiment."""
+    def latest(self, experiment_name: str, *, successful_only: bool = False) -> ExperimentExecution | None:
+        """Read the most recently started attempt, optionally restricted to successes."""
 
     @abstractmethod
     def read_batch(

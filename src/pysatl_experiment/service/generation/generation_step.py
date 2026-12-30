@@ -45,10 +45,12 @@ class GenerationStep(AbstractExperimentStep):
         """Validate the planned series and generate only its assigned index interval."""
         if not isinstance(task, GenerationTask):
             raise TypeError("GenerationStep requires a GenerationTask")
-        if task.samples.series_id != IndexedSampleGenerator.series_id_for(task.generator_spec, task.seed):
-            raise GeneratorResolutionError("Generation task series does not match its specification and seed")
+        if task.samples.series_id != IndexedSampleGenerator.series_id_for(
+            task.generator_spec, task.seed, purpose=task.purpose
+        ):
+            raise GeneratorResolutionError("Generation task series does not match its specification, seed and purpose")
         if task.samples.sample_index_start == task.samples.sample_index_stop:
             return
         native = self._generators.create(task.generator_spec)
-        generator = IndexedSampleGenerator(native, task.generator_spec, task.seed)
+        generator = IndexedSampleGenerator(native, task.generator_spec, task.seed, purpose=task.purpose)
         self._batch.run(task, SampleGenerationProcessor(generator))

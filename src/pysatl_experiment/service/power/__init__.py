@@ -7,10 +7,12 @@ from pysatl_experiment.service.power.power_calibration_step import PowerCalibrat
 from pysatl_experiment.service.power.power_deletion_step import PowerDeletionStep
 from pysatl_experiment.service.power.power_experiment_step import PowerExperimentStep
 from pysatl_experiment.service.power.power_report_step import PowerReportStep
+from pysatl_experiment.service.power.power_result_binding_step import PowerResultBindingStep
 from pysatl_experiment.service.power.power_result_reader import PowerResultReader
 
 
 __all__ = [
+    "PowerResultBindingStep",
     "PowerResultReader",
     "PowerExperimentStep",
     "PowerCalculationService",

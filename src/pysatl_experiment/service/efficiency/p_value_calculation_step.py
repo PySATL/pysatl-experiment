@@ -65,7 +65,12 @@ class PValueCalculationStep(AbstractExperimentStep):
         threshold = criterion.execute_statistic(quantiles(alternative, n))
         if not isfinite(threshold):
             raise ValueError(f"Nonfinite threshold for {task.criterion.criterion_code}, n={n}")
-        source = IndexedSampleGenerator(self._generators.create(task.hypothesis), task.hypothesis, task.seed)
+        source = IndexedSampleGenerator(
+            self._generators.create(task.hypothesis),
+            task.hypothesis,
+            task.seed,
+            purpose=IndexedSampleGenerator.BAHADUR_NULL,
+        )
         null = (criterion.execute_statistic(source.generate(n, i)) for i in range(task.samples_count))
         count = tail_count(null, threshold, task.tail, self._runner)
         self._points.write(

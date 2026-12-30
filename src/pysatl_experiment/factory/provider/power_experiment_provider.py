@@ -16,8 +16,12 @@ from pysatl_experiment.factory.provider.experiment_components_factory import Exp
 from pysatl_experiment.factory.provider.sql_alchemy_experiment_provider import SQLAlchemyExperimentProvider
 from pysatl_experiment.persistence.sqlalchemy.models.generated_sample_orm import GeneratedSampleORM
 from pysatl_experiment.persistence.sqlalchemy.models.power_calibration_orm import PowerCalibrationORM
+from pysatl_experiment.persistence.sqlalchemy.models.power_execution_result_orm import PowerExecutionResultORM
 from pysatl_experiment.persistence.sqlalchemy.models.power_result_orm import PowerResultORM
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_generated_sample_dao import SQLAlchemyGeneratedSampleDAO
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_power_execution_result_dao import (
+    SQLAlchemyPowerExecutionResultDAO,
+)
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_power_result_dao import SQLAlchemyPowerResultDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
 from pysatl_experiment.service.abstract_config_parser import AbstractConfigParser
@@ -33,6 +37,8 @@ from pysatl_experiment.service.power.power_calibration_service import PowerCalib
 from pysatl_experiment.service.power.power_deletion_step import PowerDeletionStep
 from pysatl_experiment.service.power.power_experiment_step import PowerExperimentStep
 from pysatl_experiment.service.power.power_report_step import PowerReportStep
+from pysatl_experiment.service.power.power_result_binding_step import PowerResultBindingStep
+from pysatl_experiment.service.power.power_result_reader import PowerResultReader
 from pysatl_experiment.service.reporting.xhtml2_pdf_converter import Xhtml2PDFConverter
 from pysatl_experiment.types.configuration.power_experiment_config import PowerExperimentConfig
 
@@ -66,6 +72,7 @@ class PowerExperimentProvider(SQLAlchemyExperimentProvider[PowerExperimentConfig
     def owned_tables(self) -> Sequence[Table]:
         """Return owned tables in foreign-key-safe deletion order."""
         return (
+            cast(Table, PowerExecutionResultORM.__table__),
             cast(Table, PowerResultORM.__table__),
             cast(Table, PowerCalibrationORM.__table__),
             cast(Table, GeneratedSampleORM.__table__),
@@ -111,7 +118,11 @@ class PowerExperimentProvider(SQLAlchemyExperimentProvider[PowerExperimentConfig
             if catalog is None:
                 raise RuntimeError("Execution components require an open criterion catalog")
             calibration_resolver = PysatlCalibrationResolver(
-                criteria, PysatlCachedDecisionMethodFactory(catalog), catalog, create_generator=generators.create_native
+                criteria,
+                PysatlCachedDecisionMethodFactory(catalog),
+                catalog,
+                seed=config.generate.seed,
+                create_generator=generators.create_native,
             )
             runners, converter = BatchRunnerFactory(), Xhtml2PDFConverter()
             return {
@@ -126,6 +137,9 @@ class PowerExperimentProvider(SQLAlchemyExperimentProvider[PowerExperimentConfig
                 "calculate_power": PowerExperimentStep(
                     PowerCalibrationService(results, calibration_resolver, progress=self._progress),
                     PowerCalculationService(samples, criteria, results, runners, progress=self._progress),
+                ),
+                "bind_power_results": PowerResultBindingStep(
+                    PowerResultReader(results), SQLAlchemyPowerExecutionResultDAO(sessions), execution_id
                 ),
                 "report": PowerReportStep(results, converter, execution_id=execution_id, progress=self._progress),
             }

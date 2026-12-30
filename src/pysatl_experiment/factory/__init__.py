@@ -8,6 +8,7 @@ from pysatl_experiment.factory.abstract_sample_generator_factory import Abstract
 from pysatl_experiment.factory.batch.batch_runner_factory import BatchRunnerFactory
 from pysatl_experiment.factory.cli_application_factory import CLIApplicationFactory
 from pysatl_experiment.factory.criterion.pysatl_criterion_factory import PysatlCriterionFactory
+from pysatl_experiment.factory.experiment_command_factory import ExperimentCommandFactory
 from pysatl_experiment.factory.generation.pysatl_sample_generator_factory import PysatlSampleGeneratorFactory
 from pysatl_experiment.factory.provider import (
     AbstractExperimentProvider,
@@ -32,6 +33,7 @@ __all__ = [
     "TimeComplexityExperimentProvider",
     "default_experiment_providers",
     "CLIApplicationFactory",
+    "ExperimentCommandFactory",
     "AbstractExperimentRuntimeFactory",
     "AbstractCriterionFactory",
     "PysatlCriterionFactory",

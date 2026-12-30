@@ -166,7 +166,7 @@ When updating dependencies:
 
 ### Common scenarios
 
-- **Adding a new dependency**: `poetry add <package> --group dev` then `poetry lock`
+- **Adding a new dependency**: `poetry add <package> --group test` then `poetry lock`
 - **Minor version bump**: `poetry update <package>` then `poetry lock`
 - **Major version change**: Review changes carefully, run full test suite, discuss in team if breaking changes are expected
 
@@ -191,13 +191,13 @@ when the script exits.
 
 ## Build and verify a release
 
-Use a full Git checkout with tags. CI installs the
-[Poetry dynamic versioning plugin](https://github.com/mtkennerly/poetry-dynamic-versioning)
-alongside Poetry. To make `poetry version` display the Git version locally,
-install the plugin into Poetry once.
+Use Poetry 2.4.1 and a full Git checkout with tags. Poetry installs the
+declared versioning plugin during sync. Use the `lint`, `test` and `docs`
+groups for individual tools. The `dev` group includes all three.
 
 ```bash
-poetry self add 'poetry-dynamic-versioning[plugin]>=1.10.2,<2'
+poetry check --lock
+poetry sync --with dev
 poetry version -s
 poetry build
 ```
@@ -208,12 +208,12 @@ version. Check the wheel and source archive names in `dist/`.
 
 | Git state | Package version |
 | --- | --- |
-| Tag `v1.2.3` or `1.2.3` | `1.2.3` |
+| Tag `v1.2.3` | `1.2.3` |
 | Two commits after `v1.2.3` | `1.3.0.dev2` |
 | Tag `v1.3.0-rc.1` | `1.3.0rc1` |
 
 Before the first version tag, the development version is `0.1.0.devN`,
-where `N` is the commit count. Choose the stable version with a Git tag.
+where `N` is the commit count. Choose the stable version with a `vX.Y.Z` Git tag.
 Leave the fallback version in `pyproject.toml` unchanged. Local Docker
 builds use that fallback because the build context excludes Git history.
 Release images install the verified wheel. Published source distributions

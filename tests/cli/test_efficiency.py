@@ -25,7 +25,7 @@ def test_efficiency_reuses_and_overwrites_its_results_without_touching_power(tmp
     efficiency.write_text(json.dumps(config), encoding="utf-8")
     result = invoke("plan", str(efficiency), "--json")
     assert result.exit_code != 0
-    assert "successful latest execution" in result.output
+    assert "successful execution" in result.output
     assert not (tmp_path / "data.sqlite").exists()
 
     alternative = {

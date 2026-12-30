@@ -83,6 +83,7 @@ class CriticalValueExperimentPlanner(AbstractExperimentPlanner[CriticalValueExpe
                                 config.generate.parallel_workers,
                                 config.generate.failure_policy,
                                 config.generate.failure_threshold,
+                                purpose=IndexedSampleGenerator.CALIBRATION,
                             ),
                         )
 
@@ -115,7 +116,9 @@ class CriticalValueExperimentPlanner(AbstractExperimentPlanner[CriticalValueExpe
         series = []
         for scenario in config.scenarios:
             generator = generators[scenario.name]
-            series_id = IndexedSampleGenerator.series_id_for(generator, config.generate.seed)
+            series_id = IndexedSampleGenerator.series_id_for(
+                generator, config.generate.seed, purpose=IndexedSampleGenerator.CALIBRATION
+            )
             hypothesis = scenario.hypothesis or scenario.distribution.distribution_type
             resolved = self._criteria.resolve(hypothesis, scenario.criteria, scenario_name=scenario.name)
             for spec in resolved:

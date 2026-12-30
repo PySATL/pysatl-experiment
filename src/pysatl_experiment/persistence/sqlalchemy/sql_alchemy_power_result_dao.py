@@ -16,6 +16,7 @@ from pysatl_experiment.persistence.abstract_power_result_dao import AbstractPowe
 from pysatl_experiment.persistence.models.power_calibration import PowerCalibration
 from pysatl_experiment.persistence.models.power_result import PowerResult
 from pysatl_experiment.persistence.sqlalchemy.models.power_calibration_orm import PowerCalibrationORM
+from pysatl_experiment.persistence.sqlalchemy.models.power_execution_result_orm import PowerExecutionResultORM
 from pysatl_experiment.persistence.sqlalchemy.models.power_result_orm import PowerResultORM
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
 from pysatl_experiment.types.critical_value.calibration_identity import CalibrationIdentity
@@ -110,5 +111,8 @@ class SQLAlchemyPowerResultDAO(AbstractPowerResultDAO):
     def delete(self, experiment_name: str) -> None:
         """Remove only experiment-owned power records in one transaction."""
         with self._sessions.transaction() as session:
+            session.execute(
+                delete(PowerExecutionResultORM).where(PowerExecutionResultORM.experiment_name == experiment_name)
+            )
             session.execute(delete(PowerResultORM).where(PowerResultORM.experiment_name == experiment_name))
             session.execute(delete(PowerCalibrationORM).where(PowerCalibrationORM.experiment_name == experiment_name))

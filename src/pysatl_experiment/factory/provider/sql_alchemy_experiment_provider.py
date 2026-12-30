@@ -29,6 +29,7 @@ from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_experiment_identity_da
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_inspection_session_factory import (
     SQLAlchemyInspectionSessionFactory,
 )
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_schema_manager import SQLAlchemySchemaManager
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
 from pysatl_experiment.service.abstract_config_parser import AbstractConfigParser
 from pysatl_experiment.service.abstract_config_path_resolver import AbstractConfigPathResolver
@@ -116,7 +117,7 @@ class SQLAlchemyExperimentProvider(
             Path(url.database).parent.mkdir(parents=True, exist_ok=True)
         sessions = SQLAlchemySessionManager(url)
         try:
-            ExperimentIdentityORM.metadata.create_all(sessions.engine, tables=list(self._tables()))
+            SQLAlchemySchemaManager(sessions, self._tables()).create_schema()
             SQLAlchemyExperimentIdentityDAO(sessions).claim(config.experiment_name, config.experiment_type)
             with self.open_components(config, sessions) as factory:
                 yield factory
@@ -131,7 +132,9 @@ class SQLAlchemyExperimentProvider(
     @contextmanager
     def open_planner(self, config: ConfigT) -> Iterator[AbstractExperimentPlanner[ConfigT]]:
         """Inspect checkpoints without initializing storage or computation services."""
-        with SQLAlchemyInspectionSessionFactory().open(self.storage_connection(config)) as sessions:
+        with SQLAlchemyInspectionSessionFactory().open(
+            self.storage_connection(config), tables=self._tables()
+        ) as sessions:
             yield self.assemble(config, sessions, inspection=True).create_planner(config)
 
     def create_draft(self, name: str) -> RawConfig:
@@ -164,6 +167,7 @@ class SQLAlchemyExperimentProvider(
         parser = provider.create_config_parser()
 
         def registration_scope(config: ConfigT, source: Path) -> AbstractContextManager[UUID | None]:
+            SQLAlchemyInspectionSessionFactory().validate(provider.storage_connection(config), provider._tables())
             return registry.execution(
                 ExperimentRegistration(
                     config.experiment_name, config.experiment_type, source, provider.storage_connection(config)

@@ -350,7 +350,9 @@ def test_resolved_generation_shares_defaults_and_matches_planned_series(
     )
     plan = planner.plan(config)
     spec = generators.resolve(implicit.distribution)
-    generator = IndexedSampleGenerator(generators.create(spec), spec, config.generate.seed)
+    generator = IndexedSampleGenerator(
+        generators.create(spec), spec, config.generate.seed, purpose=IndexedSampleGenerator.MEASUREMENT
+    )
     samples = planned_samples(plan)
     assert len(samples) == config.generate.samples_count
     assert {sample.series_id for sample in samples} == {generator.series_id}

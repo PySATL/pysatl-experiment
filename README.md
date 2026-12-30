@@ -12,7 +12,7 @@ builds HTML or PDF reports.
 | --- | --- |
 | `critical_value` | Critical bounds for a test under a null distribution. |
 | `power` | The proportion of rejections under a specified alternative. |
-| `efficiency` | A numerical Hodges–Lehmann estimate from saved power results. |
+| `efficiency` | Hodges–Lehmann efficiency from saved power results or Bahadur efficiency directly. |
 | `time_complexity` | The time needed to evaluate a test statistic across sample sizes. |
 | `generation_only` | Labelled samples with fixed or randomly drawn distribution parameters. |
 
@@ -33,6 +33,10 @@ development files including `pg_config`.
 ```bash
 python -m pip install "pysatl-experiment[postgres]"
 ```
+
+Use a fresh SQLite file or PostgreSQL schema for the first release. The first
+run initializes [Alembic revision 0001_initial](docs/architecture.md#experiment-schema-version).
+Pre-release experiment databases are unsupported and are never migrated.
 
 ## Run your first experiment
 
@@ -82,6 +86,7 @@ When working from a checkout, prefix the CLI commands above with `poetry run`.
 
 ## Run with Docker Compose
 
+For a guided example, follow the [three-step Docker quick start](https://github.com/PySATL/pysatl-experiment/blob/main/docs/docker.md#quick-start).
 Use Docker Engine or Docker Desktop with the Compose plugin. Choose an image
 below, then run the experiment from the directory containing the Compose file.
 

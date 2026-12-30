@@ -93,3 +93,11 @@ def test_query_preserves_all_filters_and_zero_indices() -> None:
         0,
         0,
     )
+
+
+def test_label_filter_is_explicit_and_cannot_be_ignored_by_timing_queries() -> None:
+    with pytest.raises(ValueError, match="labelled_only"):
+        GeneratedSampleQuery(experiment_name="experiment-a", labelled_only=1)  # type: ignore[arg-type]
+    samples = GeneratedSampleQuery(experiment_name="experiment-a", labelled_only=True)
+    with pytest.raises(ValueError, match="labelled_only"):
+        TimeComplexityResultQuery(samples=samples)

@@ -1,6 +1,7 @@
 """Public SQLAlchemy persistence components with explicit resource ownership."""
 
 from pysatl_experiment.persistence.sqlalchemy.sample_binary_codec import SampleBinaryCodec
+from pysatl_experiment.persistence.sqlalchemy.sample_cursor_codec import SampleCursorCodec
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_critical_value_reference_dao import (
     SQLAlchemyCriticalValueReferenceDAO,
 )
@@ -20,8 +21,10 @@ from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_generated_sample_dao i
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_inspection_session_factory import (
     SQLAlchemyInspectionSessionFactory,
 )
-from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_labelled_sample_dao import SQLAlchemyLabelledSampleDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_p_value_dao import SQLAlchemyPValueDAO
+from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_power_execution_result_dao import (
+    SQLAlchemyPowerExecutionResultDAO,
+)
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_power_result_dao import SQLAlchemyPowerResultDAO
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_schema_manager import SQLAlchemySchemaManager
 from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_session_manager import SQLAlchemySessionManager
@@ -33,7 +36,6 @@ from pysatl_experiment.persistence.sqlalchemy.sql_alchemy_time_complexity_result
 __all__ = [
     "SQLAlchemyExecutionRecoveryDAO",
     "SQLAlchemyPValueDAO",
-    "SQLAlchemyLabelledSampleDAO",
     "SQLAlchemyEfficiencyResultDAO",
     "SQLAlchemyExperimentRegistryDAO",
     "SQLAlchemyExperimentLock",
@@ -43,10 +45,12 @@ __all__ = [
     "SQLAlchemyExperimentExecutionDAO",
     "SQLAlchemyExperimentDeletionDAO",
     "SQLAlchemyExperimentIdentityDAO",
+    "SQLAlchemyPowerExecutionResultDAO",
     "SQLAlchemyPowerResultDAO",
     "SQLAlchemyTimeComplexityResultDAO",
     "SQLAlchemyGeneratedSampleDAO",
     "SQLAlchemySchemaManager",
     "SQLAlchemySessionManager",
     "SampleBinaryCodec",
+    "SampleCursorCodec",
 ]

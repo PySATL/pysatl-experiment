@@ -43,7 +43,9 @@ class PowerSeriesResolver:
         for scenario in config.scenarios:
             null = self._generators.resolve(scenario.hypothesis)
             generator = generators[scenario.name]
-            series_id = IndexedSampleGenerator.series_id_for(generator, config.generate.seed)
+            series_id = IndexedSampleGenerator.series_id_for(
+                generator, config.generate.seed, purpose=IndexedSampleGenerator.EVALUATION
+            )
             resolved = self._criteria.resolve(
                 scenario.hypothesis.distribution_type, scenario.criteria, scenario_name=scenario.name
             )
