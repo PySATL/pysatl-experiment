@@ -1,5 +1,6 @@
 """Registry ORM isolation and read-only access through SQLAlchemy."""
 
+import os
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,8 @@ from pysatl_experiment.persistence.sqlalchemy import SQLAlchemyExperimentRegistr
 
 
 def test_registry_initializes_only_its_own_table_and_reads_escaped_paths(tmp_path: Path) -> None:
-    path = tmp_path / "registry ? # %.sqlite"
+    filename = "registry # %.sqlite" if os.name == "nt" else "registry ? # %.sqlite"
+    path = tmp_path / filename
     registry = SQLAlchemyExperimentRegistryDAO(path)
     record = ExperimentRegistration("example", "power", tmp_path / "config.json", "sqlite://")
     assert registry.register(record) == record

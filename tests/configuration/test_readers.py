@@ -81,7 +81,7 @@ def test_loader_records_absolute_source_and_syntax_location(tmp_path: Path) -> N
 @pytest.mark.parametrize("suffix", [".yaml", ".yml", ".JSON"])
 def test_loader_handles_extensions_and_utf8_bom(tmp_path: Path, suffix: str) -> None:
     path = tmp_path / ("config" + suffix)
-    path.write_text("\ufeff" + json.dumps({"preserved": 1}))
+    path.write_text("\ufeff" + json.dumps({"preserved": 1}), encoding="utf-8")
     loaded = ConfigLoader().load(path)
     assert loaded.raw.get("preserved") == 1
     assert loaded.source_path == path

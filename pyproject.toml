@@ -114,6 +114,8 @@ ignore = [
   "S101", "S104", "S311", "S105", "S106", "S110", "D101", "D102", "D103",
 ]
 "**/__init__.py" = ["D104"]
+# Long literal tables and small document-building helpers are intentional in generators.
+"design-docs/**/*.py" = ["D103", "E501"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"

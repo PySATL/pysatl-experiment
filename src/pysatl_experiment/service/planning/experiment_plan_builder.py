@@ -5,7 +5,7 @@ from contextlib import ExitStack, nullcontext
 from itertools import chain, islice
 from tempfile import TemporaryFile
 from types import TracebackType
-from typing import TypeVar
+from typing import BinaryIO, TypeVar, cast
 
 from typing_extensions import Self
 
@@ -40,8 +40,8 @@ class ExperimentPlanBuilder:
         return _PagedSnapshot(
             first[:-1],
             chain(first[-1:], iterator),
-            self._resources.enter_context(TemporaryFile()),
-            self._resources.enter_context(TemporaryFile()),
+            cast("BinaryIO", self._resources.enter_context(TemporaryFile())),
+            cast("BinaryIO", self._resources.enter_context(TemporaryFile())),
         )
 
     def extend(self, items: Iterable[ExperimentPlanItem]) -> None:

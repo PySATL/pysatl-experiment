@@ -1,0 +1,160 @@
+# Тестирование PySATL Experiment
+
+Состояние и план относятся к `main @ 2ed1762` и локальным исправлениям из этого аудита. Процент покрытия — это индикатор непроверенных ветвей, а не доказательство отсутствия ошибок.
+
+## 1. Что уже проверено
+
+- Текущее дерево содержит **1 022 собранных теста** (`pytest --collect-only -q tests`).
+- Большой сквозной smoke добавлен в `tests/integration/test_full_smoke.py`.
+- Он запускает настоящий `experiment` в отдельных CLI-процессах, с изолированными реестром и рабочими каталогами, без чтения состояния пользователя.
+- Сценарий проверяет все пять видов: `critical_value`, `power`, `efficiency`, `time_complexity`, `generation_only`.
+- Проверяются `validate` и read-only `plan`, запуски, история, HTML/PDF-сигнатуры, записи БД, связанная цепочка critical value → power → efficiency, reuse с теми же `result_id`, overwrite timing, экспорт конфигурации и подтверждённое удаление generation-only.
+- Повторный запуск после синхронизации зависимостей: **1 passed за 404,21 с**.
+- Регрессионный набор исправленных Windows-сценариев: **33 passed**.
+
+Запуск большого smoke:
+
+```bash
+poetry run pytest tests/integration/test_full_smoke.py -q
+```
+
+Он занимает несколько минут: это намеренно полный экспериментный сценарий, а не быстрый unit-тест. Таймаут каждого отдельного CLI-вызова — 180 секунд.
+
+## 2. Измерение покрытия
+
+Базовый прогон без integration до текущего аудита дал **9 486 statements, 471 missed, 95,0% statements**. Тогда было собрано 947 тестов: 942 прошли, 5 падений исправлены; повторный targeted-набор дал 30 passed. Эти 95,0% — базовая точка для плана, а не окончательный результат повторного прогона.
+
+`.coveragerc` исключает тесты и `src/pysatl_experiment/__main__.py`. По умолчанию branches не учитывались. Поэтому для цели 100% нужно измерять оба показателя и отдельно закрыть вход `__main__.py`.
+
+Полная локальная команда с branch coverage:
+
+```bash
+poetry run pytest tests --ignore=tests/integration \
+  --cov=src/pysatl_experiment --cov-config=.coveragerc --cov-branch \
+  --cov-report=term-missing --cov-report=xml:coverage.xml \
+  --cov-report=html:htmlcov
+```
+
+Полный набор, включая integration:
+
+```bash
+poetry run pytest --random-order tests
+```
+
+PostgreSQL требует `PYSATL_TEST_POSTGRES_URL`; иначе PostgreSQL-специфичные проверки не считаются пройденными. Docker smoke — отдельный обязательный релизный gate, а не замена pytest.
+
+## 3. Какие бывают тесты и что подходит проекту
+
+| Вид | Назначение | Применение в PySATL Experiment |
+| --- | --- | --- |
+| Unit | Одна функция/класс, быстрые граничные случаи | `Sample`, identity, planners, readers, estimators |
+| Contract | Одинаковый контракт разных реализаций | DAO SQLite/PostgreSQL, config readers, report publishers |
+| Integration | Несколько компонентов и реальное хранилище | SQLAlchemy, миграции, history, reuse/rollback |
+| End-to-end | Пользовательский сценарий целиком | CLI critical → power → efficiency |
+| Smoke | Быстро ответить, работает ли основной путь | Текущий полный smoke, clean wheel и Docker smoke |
+| Regression | Зафиксировать уже найденный дефект | Windows-пути/BOM/tempfiles, точные power bindings |
+| Parametric | Один сценарий для многих входов | Все виды, размеры, форматы, tail direction |
+| Property-based | Свойства для большого набора сгенерированных входов | `Sample`, cursor codec, диапазоны checkpoints |
+| Metamorphic | Связь результатов при контролируемом изменении входа | Смена batch size не меняет данные и identity |
+| Concurrency | Гонки, блокировки, атомарность | Два run/delete, конкурентные power writes |
+| Fault injection | Сбой БД, процесса, writer/report | Rollback, failed history, recovery, повторный reuse |
+| Migration/schema | Новая БД и несовместимое старое хранилище | Alembic `0001_initial`, явный rejection prerelease DB |
+| Compatibility | Матрица окружений | Python 3.10–3.12, Windows/Linux, SQLite/PostgreSQL |
+| Performance/memory | Время и ограниченная память | Порционные читатели, большие диапазоны без полного RAM |
+| Packaging | Проверка поставляемого артефакта | Wheel resources, clean install, PDF, версии |
+| Security | Секреты, небезопасные пути и входы | Redaction DSN/паролей, malformed YAML/cursor |
+| Fuzz | Случайные/повреждённые входы | JSON/YAML, DSN, base64 cursor, serialized identity |
+| Mutation | Проверка силы assertions | Маленькие дефекты должны ломать хотя бы один тест |
+
+100% statements не означает 100% branches, а оба вместе не означают корректность статистики. Для статистических формул нужны эталонные значения и независимые оракулы, а не только выполнение строк.
+
+## 4. Рекомендуемый новый класс тестов
+
+### Property-based + metamorphic
+
+Добавить `hypothesis` в test-зависимости и начать с детерминированных компонентов:
+
+1. **`Sample`**: произвольные конечные float64-массивы; размер и равенство сохраняются, исходный массив отсоединяется, значения доступны только для чтения; NaN/Inf, wrong dtype и wrong ndim отклоняются.
+2. **`SampleCursorCodec`**: `decode(encode(...))` восстанавливает ключ; другая операция, query или выход за границы всегда отклоняются; повреждённый base64 не приводит к неожиданному типу исключения.
+3. **`MissingRangePlanner`**: для случайного подмножества индексов результат равен эталонному списку полуоткрытых пробелов независимо от page/window size; чужие индексы отклоняются.
+4. **Batch-size metamorphic test**: один seed и конфигурация, разные `read_batch_size`/`write_batch_size`; серии выборок, identity, checkpoint ranges и вычисленные результаты совпадают.
+5. **Reuse metamorphic test**: повторный run меняет `execution_id` и историю, но не меняет переиспользованные `result_id`/`calibration_id` и не дублирует выборки.
+6. **Redaction property test**: пароли и известные credential-параметры не появляются в registry, snapshot, `config show` и export при произвольных безопасных значениях остальных полей.
+
+### Mutation testing
+
+После достижения высокого statement/branch coverage подключить `mutmut` или `cosmic-ray` к небольшим наборам:
+
+- `calibration_identity.py`, `sample_cursor_codec.py`, `missing_range_planner.py`;
+- `power_execution_result` и power binding/rollback;
+- `ExperimentExecutionDAO`, recovery и блокировки;
+- path resolution и credential redaction.
+
+Смотреть не только killed mutants, но и выжившие эквивалентные мутанты. Каждый содержательный выживший мутант — кандидат на новый regression/property-тест. Не ставить mutation-прогон в каждый PR целиком: сначала nightly или изменённые модули.
+
+## 5. План до 100% statements и branches
+
+### Этап 1. Сделать метрику честной
+
+- Включить `branch = true` в конфигурацию coverage.
+- Убрать исключение `__main__.py`; тесты по-прежнему не входят в измеряемый production-код.
+- Публиковать XML/HTML и сводку statements + branches для Python 3.12.
+- Хранить baseline по непокрытым строкам и ветвям; не добавлять `# pragma: no cover` ради процента.
+- После закрытия пробелов установить `--cov-fail-under=100`; до этого не выдавать промежуточный процент за завершённую цель.
+
+### Этап 2. Закрыть нулевые и самые низкие зоны
+
+По базовому отчёту:
+
+- `generation/__init__.py`, `generation/iter_labelled_samples.py`, `generation/run_generation.py`: публичный generation API и empty/non-empty batches;
+- `service/statistics/generated_sample_reader.py`: обе строки адаптера;
+- `sql_alchemy_execution_recovery_dao.py` (36,2%): нет владельца, живой/умерший PID, чужой lock scope, повторный recovery, ошибки БД;
+- `perf_counter_statistic_timer.py` (44,4%): пустой/одиночный вызов, повторы, исключение статистики, границы `perf_counter`.
+
+### Этап 3. CLI и интерактивный мастер
+
+- `history_commands.py` (72,1%): list/show/recover, pagination, пустая история, failed/running, JSON и человекочитаемый вывод, ошибки registry;
+- `significance_execution_editor.py` (72,7%), `questionary_wizard_ui.py` (75,7%), `time_complexity_configuration_flow.py` (83,3%): отмена, повторный ввод, невалидные значения, пустые списки, выход без сохранения;
+- остальные CLI output/registry/configuration flows: все early returns, ошибки записи и отказ от перезаписи.
+
+UI тестировать через заменяемый интерфейс/fake, а не реальным интерактивным вводом в CI.
+
+### Этап 4. Измерения и конкурентность
+
+- `process_measurement_session.py` (78,9%): исключение worker, timeout, повторное использование, завершение процесса, восстановление после failed session;
+- `time_complexity_measurement_step.py` (87,0%): partial checkpoints, reuse, overwrite, environment mismatch, пустые диапазоны;
+- lock/recovery: конкурентные run/delete, устаревший lease, чужой эксперимент, сбой освобождения;
+- power writes: обе СУБД, уникальные ограничения, откат prefix rows, повторная запись и конфликт содержимого.
+
+Timing-тесты не должны полагаться на абсолютную скорость машины; проверять вызовы, порядок, диапазоны и устойчивость к фейковым часам.
+
+### Этап 5. Предметная логика и хранение
+
+По XML отчёту пройти каждый файл с missed lines, начиная с больших чисел:
+
+- power result DAO/calculation/calibration/binding и `PowerTask`;
+- reporting, особенно `time_complexity_report_step.py`, ошибки шаблонов и PDF;
+- registry/config path/DSN redaction;
+- identity/result models, enum validators и abstract methods;
+- efficiency HL/Bahadur: недостаток точек, неподдерживаемые семейства, NaN/Inf, rollback;
+- миграция `0001_initial` и rejection существующего несовместимого хранилища.
+
+Для каждой ветки `if`/`except` нужен хотя бы один вход, который её реально выбирает. Для `match`/enum — все варианты и неизвестное значение. Для DAO — успех, пустой результат, конфликт и rollback.
+
+### Этап 6. Внешние и комбинированные проверки
+
+- Прогнать весь набор на Python 3.10, 3.11 и 3.12.
+- Прогнать PostgreSQL integration в service container; локальный skip не засчитывать как покрытие.
+- Прогнать clean wheel и Docker smoke; для subprocess coverage при необходимости включить `coverage.process_startup` и объединять данные через `coverage combine`.
+- Отдельно учитывать Windows-специфичные пути; объединять coverage ОС только после проверки соответствия исходников.
+- Добавить nightly property/fuzz и модульный mutation-прогон.
+
+### Этап 7. Приёмка 100%
+
+Цель считается достигнутой только когда одновременно:
+
+1. statements = 100% и branches = 100% для всего `src/pysatl_experiment`, включая `__main__.py`;
+2. полный pytest зелёный на всех поддерживаемых Python;
+3. PostgreSQL, clean wheel и Docker gates зелёные;
+4. нет новых исключений строк/ветвей без письменного обоснования;
+5. для статистических формул есть эталонные оракулы, а для критичной логики — regression/property-тесты.
