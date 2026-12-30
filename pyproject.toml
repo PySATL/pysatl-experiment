@@ -35,7 +35,7 @@ typing-extensions = ">=4.4"
 psycopg2 = { version = ">=2.9.12,<3", optional = true }
 pysatl-criterion = ">=2.0.0,<3.0.0"
 psutil = "^7.1.1"
-pyyaml = ">=6.0.3,<7"
+pyyaml = ">=6.0.5,<7"
 
 [dependency-groups]
 dev = [
@@ -47,7 +47,7 @@ lint = [
     "isort==8.0.1",
     "ruff==0.15.16",
     "pre-commit==4.6.0",
-    "mypy>=1.15,<3.0",
+    "mypy>=2.5.0,<3.0",
 ]
 test = [
     "coveralls==4.1.0",
