@@ -55,6 +55,8 @@ test = [
     "pytest-cov==7.1.0",
     "pytest-random-order==1.2.0",
     "pytest-mock==3.15.1",
+    "hypothesis (<6.179)",
+    "mutmut (>=3.10.0,<4.0.0)",
 ]
 docs = [
     "markdown==3.10.2",
@@ -138,7 +140,7 @@ explicit_package_bases = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-norecursedirs = [".git", ".venv", "build", "dist"]
+norecursedirs = [".git", ".venv", ".hypothesis", "build", "dist", "mutants"]
 
 [tool.pydantic-mypy]
 init_forbid_extra = true
@@ -164,3 +166,17 @@ source = ["pysatl_experiment"]
 omit = [
   "*/__main__.py",
 ]
+
+[tool.mutmut]
+# Keep the first mutation gate focused on a small, security-relevant codec.
+source_paths = ["src"]
+only_mutate = ["src/pysatl_experiment/persistence/sqlalchemy/sample_cursor_codec.py"]
+pytest_add_cli_args = ["-q"]
+pytest_add_cli_args_test_selection = [
+  "tests/persistence/sqlalchemy/test_sample_cursor_properties.py",
+  "tests/persistence/sqlalchemy/test_generated_sample_dao.py",
+]
+track_dependencies = false
+use_git_change_detection = false
+timeout_multiplier = 10.0
+timeout_constant = 5.0

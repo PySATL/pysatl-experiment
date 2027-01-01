@@ -26,6 +26,8 @@ poetry run pytest tests/integration/test_full_smoke.py -q
 
 `.coveragerc` исключает тесты и `src/pysatl_experiment/__main__.py`. По умолчанию branches не учитывались. Поэтому для цели 100% нужно измерять оба показателя и отдельно закрыть вход `__main__.py`.
 
+Адресный повторный coverage-прогон новых тестов не дал достоверной метрики: в текущем Windows-окружении pytest-cov/coverage вызывает `ImportError: cannot load module more than once per process` при загрузке NumPy. Смена coverage core проблему не устранила. Поэтому базовые **95,0% statements** не переоценивались; общий и branch coverage по-прежнему нужно проверить в CI.
+
 Полная локальная команда с branch coverage:
 
 ```bash
@@ -72,14 +74,38 @@ PostgreSQL требует `PYSATL_TEST_POSTGRES_URL`; иначе PostgreSQL-сп
 
 ### Property-based + metamorphic
 
-Добавить `hypothesis` в test-зависимости и начать с детерминированных компонентов:
+`hypothesis` и `mutmut` добавлены в test-зависимости. Реализован первый набор детерминированных проверок:
 
-1. **`Sample`**: произвольные конечные float64-массивы; размер и равенство сохраняются, исходный массив отсоединяется, значения доступны только для чтения; NaN/Inf, wrong dtype и wrong ndim отклоняются.
-2. **`SampleCursorCodec`**: `decode(encode(...))` восстанавливает ключ; другая операция, query или выход за границы всегда отклоняются; повреждённый base64 не приводит к неожиданному типу исключения.
-3. **`MissingRangePlanner`**: для случайного подмножества индексов результат равен эталонному списку полуоткрытых пробелов независимо от page/window size; чужие индексы отклоняются.
-4. **Batch-size metamorphic test**: один seed и конфигурация, разные `read_batch_size`/`write_batch_size`; серии выборок, identity, checkpoint ranges и вычисленные результаты совпадают.
-5. **Reuse metamorphic test**: повторный run меняет `execution_id` и историю, но не меняет переиспользованные `result_id`/`calibration_id` и не дублирует выборки.
-6. **Redaction property test**: пароли и известные credential-параметры не появляются в registry, snapshot, `config show` и export при произвольных безопасных значениях остальных полей.
+- `tests/types/test_sample_properties.py`: владение исходным массивом, сохранение значений и read-only представление `Sample`;
+- `tests/persistence/sqlalchemy/test_sample_cursor_properties.py`: round-trip, канонический payload, URL-safe base64, строгая валидация, привязка query/operation и каждого измерения ключа, fuzz повреждённых входов;
+- `tests/service/planning/test_missing_range_properties.py`: сравнение пробелов с математическим дополнением и неизменность результата при смене window/page size;
+- `tests/service/measurement/test_perf_counter_statistic_timer.py`: одиночные и повторные вызовы, фейковые часы, невалидные `calls_count`, исключение статистики;
+- `tests/service/generation/test_public_generation_api.py`: `run_generation`, `iter_labelled_samples` и compatibility import общего reader.
+
+Пять новых файлов: **34 passed**, в том числе отдельный запуск с `--random-order`. Вместе с исходными тестами `Sample`, cursor/DAO, planner и generation reader: **75 passed**. Ruff, mypy и `ruff format --check` для пяти файлов прошли без ошибок.
+
+Воспроизведение полного адресного набора:
+
+```bash
+.venv/Scripts/python.exe -m pytest -q \
+  tests/types/test_sample_properties.py \
+  tests/types/test_sample.py \
+  tests/persistence/sqlalchemy/test_sample_cursor_properties.py \
+  tests/persistence/sqlalchemy/test_generated_sample_dao.py \
+  tests/service/planning/test_missing_range_properties.py \
+  tests/service/planning/test_missing_range_planner.py \
+  tests/service/measurement/test_perf_counter_statistic_timer.py \
+  tests/service/generation/test_public_generation_api.py \
+  tests/service/generation/test_generated_sample_reader.py
+```
+
+В CI используй `poetry run pytest` с тем же списком файлов.
+
+Следующие кандидаты:
+
+1. **Batch-size metamorphic test**: один seed и конфигурация, разные `read_batch_size`/`write_batch_size`; серии выборок, identity, checkpoint ranges и вычисленные результаты совпадают.
+2. **Reuse metamorphic test**: повторный run меняет `execution_id` и историю, но не меняет переиспользованные `result_id`/`calibration_id` и не дублирует выборки.
+3. **Redaction property test**: пароли и известные credential-параметры не появляются в registry, snapshot, `config show` и export при произвольных безопасных значениях остальных полей.
 
 ### Mutation testing
 
@@ -91,6 +117,17 @@ PostgreSQL требует `PYSATL_TEST_POSTGRES_URL`; иначе PostgreSQL-сп
 - path resolution и credential redaction.
 
 Смотреть не только killed mutants, но и выжившие эквивалентные мутанты. Каждый содержательный выживший мутант — кандидат на новый regression/property-тест. Не ставить mutation-прогон в каждый PR целиком: сначала nightly или изменённые модули.
+
+Первый модульный gate настроен для `sample_cursor_codec.py`; тестовый набор включает property-тесты курсора и DAO:
+
+```bash
+.venv/Scripts/mutmut.exe run --max-children 1
+.venv/Scripts/mutmut.exe results
+```
+
+Полный локальный прогон после усиления assertions: **73/73 killed, 0 survived, 0 not checked, 0 timeout**, длительность **683,25 с** (около 11 минут). Пустой вывод `mutmut results` подтверждает отсутствие необработанных статусов. Это результат только для `sample_cursor_codec.py`, а не mutation score всего проекта.
+
+В CI команду следует заменить на `poetry run mutmut ...`. Каталог `mutants/` исключён из pytest и Git.
 
 ## 5. План до 100% statements и branches
 
@@ -106,10 +143,8 @@ PostgreSQL требует `PYSATL_TEST_POSTGRES_URL`; иначе PostgreSQL-сп
 
 По базовому отчёту:
 
-- `generation/__init__.py`, `generation/iter_labelled_samples.py`, `generation/run_generation.py`: публичный generation API и empty/non-empty batches;
-- `service/statistics/generated_sample_reader.py`: обе строки адаптера;
-- `sql_alchemy_execution_recovery_dao.py` (36,2%): нет владельца, живой/умерший PID, чужой lock scope, повторный recovery, ошибки БД;
-- `perf_counter_statistic_timer.py` (44,4%): пустой/одиночный вызов, повторы, исключение статистики, границы `perf_counter`.
+- Закрыты новыми тестами: `generation/__init__.py`, `generation/iter_labelled_samples.py`, `generation/run_generation.py`, compatibility import `service/statistics/generated_sample_reader.py` и основные ветви `perf_counter_statistic_timer.py`.
+- Остаётся `sql_alchemy_execution_recovery_dao.py` (36,2% в старом baseline): нет владельца, живой/умерший PID, чужой lock scope, повторный recovery, ошибки БД. Это отдельный recovery/process-набор, в текущую быструю итерацию он не входил.
 
 ### Этап 3. CLI и интерактивный мастер
 
