@@ -24,15 +24,6 @@ class ExperimentContextAdapter(logging.LoggerAdapter):
     """
     Logger adapter that injects experiment context into log records.
 
-    Parameters
-    ----------
-    logger : logging.Logger
-        Underlying logger instance.
-    extra : dict[str, Any]
-        Base context merged into every record. Typically contains
-        ``experiment_id``. Per-call context (e.g. ``step``) can be added
-        through the standard ``extra`` keyword argument of logging calls.
-
     Notes
     -----
     The adapter prepends a ``[key=value, ...]`` prefix built from the

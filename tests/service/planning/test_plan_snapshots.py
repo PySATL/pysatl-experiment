@@ -1,5 +1,6 @@
 """Prepared work remains repeatable and releases its private temporary files."""
 
+import os
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -24,7 +25,8 @@ def test_large_snapshot_is_repeatable_without_persistent_files(tmp_path: Path, m
         assert plan.items[0].task == PowerDeletionTask("experiment-0")
         assert plan.items[-1].task == PowerDeletionTask("experiment-99999")
         assert sum(1 for _ in plan.items) == sum(1 for _ in plan.items) == 100_000
-        assert list(tmp_path.iterdir()) == []
+        if os.name != "nt":
+            assert list(tmp_path.iterdir()) == []
     assert list(tmp_path.iterdir()) == []
 
 

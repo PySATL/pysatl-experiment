@@ -54,7 +54,8 @@ repos:
         - tomli
       exclude: |
         (?x)^(
-            poetry\.lock
+            poetry\.lock|
+            .*\.drawio
         )$
   - repo: local
     hooks:
